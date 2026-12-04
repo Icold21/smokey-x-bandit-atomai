@@ -1,5 +1,4 @@
 """Thin adapters around open detectors. Each model keeps its native preprocessing."""
-import os
 from pathlib import Path
 
 ALL = ["apple", "banana", "orange", "pear"]
@@ -7,14 +6,22 @@ COCO3 = ["apple", "banana", "orange"]
 
 # COCO class names for closed-set models. Pear is intentionally absent: COCO
 # has no pear class, so those models cannot detect it without fine-tuning.
+# RF-DETR returns COCO category ids (apple=53); D-FINE returns contiguous
+# indices (apple=47). The label maps below hide that difference.
 MODELS = {
     "yolo11m": dict(kind="ultra", weights="yolo11m.pt", classes=COCO3, open_vocab=False),
     "rfdetr-s": dict(kind="peace", weights="rfdetr-s-coco", classes=COCO3, open_vocab=False,
                      label_map={52: "banana", 53: "apple", 55: "orange"}),
+    "rfdetr-m": dict(kind="peace", weights="rfdetr-m-coco", classes=COCO3, open_vocab=False,
+                     label_map={52: "banana", 53: "apple", 55: "orange"}),
     "dfine-s": dict(kind="peace", weights="dfine-s-coco", classes=COCO3, open_vocab=False,
                     label_map={46: "banana", 47: "apple", 49: "orange"}),
+    "dfine-m": dict(kind="peace", weights="dfine-m-coco", classes=COCO3, open_vocab=False,
+                    label_map={46: "banana", 47: "apple", 49: "orange"}),
     "yoloworld-s": dict(kind="ultra", weights="yolov8s-worldv2.pt", classes=ALL, open_vocab=True),
-    "grounding-dino-t": dict(kind="grounding", model="IDEA-Research/grounding-dino-tiny", classes=ALL, open_vocab=True),
+    "yoloworld-l": dict(kind="ultra", weights="yolov8l-worldv2.pt", classes=ALL, open_vocab=True),
+    "grounding-dino-t": dict(kind="grounding", model="IDEA-Research/grounding-dino-tiny",
+                             local="data/models/grounding-dino-tiny", classes=ALL, open_vocab=True),
     "owlv2-b": dict(kind="owlv2", model="google/owlv2-base-patch16-ensemble", classes=ALL, open_vocab=True),
 }
 
@@ -48,8 +55,13 @@ class GroundingDino:
         self.torch = torch
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.classes = spec["classes"]
-        self.processor = AutoProcessor.from_pretrained(spec["model"])
-        self.model = AutoModelForZeroShotObjectDetection.from_pretrained(spec["model"]).to(self.device).eval()
+        src = spec["model"]
+        if spec.get("local"):
+            local = Path(__file__).resolve().parents[1] / spec["local"]
+            if (local / "config.json").exists():
+                src = str(local)
+        self.processor = AutoProcessor.from_pretrained(src)
+        self.model = AutoModelForZeroShotObjectDetection.from_pretrained(src).to(self.device).eval()
         self.text = ". ".join(self.classes) + "."
 
     def predict(self, path, conf=0.01):

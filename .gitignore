@@ -11,6 +11,7 @@ data/qa/
 weights/
 runs/
 results/preds/
+data/models/
 
 # python
 __pycache__/

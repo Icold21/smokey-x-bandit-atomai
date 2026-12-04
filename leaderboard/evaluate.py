@@ -4,6 +4,8 @@ mAP50 / mAP50:95 come from pycocotools. Precision, recall, F1 and count MAE are
 computed at one fixed confidence threshold and IoU 0.5, as in the hackathon spec.
 """
 import copy
+import contextlib
+import io
 import json
 from collections import defaultdict
 
@@ -40,13 +42,14 @@ def eval_coco(gt, preds, class_names):
     coco.createIndex()
     if not preds:
         return dict(mAP50=0.0, mAP50_95=0.0, per_class_ap={})
-    dt = coco.loadRes(preds)
-    e = COCOeval(coco, dt, "bbox")
-    e.params.imgIds = img_ids
-    e.params.catIds = cat_ids
-    e.params.maxDets = [1, 10, 100]
-    e.evaluate()
-    e.accumulate()
+    with contextlib.redirect_stdout(io.StringIO()):
+        dt = coco.loadRes(preds)
+        e = COCOeval(coco, dt, "bbox")
+        e.params.imgIds = img_ids
+        e.params.catIds = cat_ids
+        e.params.maxDets = [1, 10, 100]
+        e.evaluate()
+        e.accumulate()
 
     # Do not let summarize() print; read the arrays directly.
     prec = e.eval["precision"]  # [T, R, K, A, M]

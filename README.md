@@ -58,11 +58,18 @@ The app entry point will be `python app/main.py` once the PyQt stage is in place
 ## Status
 
 - [x] public data downloaded and checked
-- [x] four-class benchmark and evaluation harness
-- [x] zero-shot baseline for YOLO11m
-- [ ] full model sweep and ensembles
-- [ ] fine-tuned detector
+- [x] four-class benchmark with overall, hard and empty slices
+- [x] evaluation harness and zero-shot sweep (YOLO11, RF-DETR, D-FINE, YOLO-World)
+- [x] first ensembles; none beats the best single model yet
+- [ ] full model sweep with the remaining open-vocabulary models
+- [ ] fine-tune pear only if the zero-shot gap holds
 - [ ] PyQt app with single-image and batch modes
+
+Current zero-shot numbers are in [docs/benchmark.md](docs/benchmark.md). The short
+version: YOLO-World-L is best on apple/banana/orange, but pear zero-shot is close to
+useless; RF-DETR-M is the best closed-set model and much better on empty scenes.
+That points to a pear-specific fix (fine-tune or a dedicated detector) rather than
+fine-tuning all four classes.
 
 ## Data and licences
 

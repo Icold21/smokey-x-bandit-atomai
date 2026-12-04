@@ -1,13 +1,3 @@
-"""Offline ensembles built from cached single-model predictions.
-
-Two cheap ideas are tested:
-
-- route: use the best model per class, no box merging;
-- closed union: class-wise NMS over the strongest closed-set models, with pear
-  coming from the best open-vocabulary model.
-
-Everything is evaluated with the same val-tuned threshold and frozen test split.
-"""
 import json
 import sys
 from pathlib import Path
@@ -18,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from leaderboard.evaluate import empty_metrics, evaluate, tune  # noqa: E402
-from leaderboard.models import COCO3, MODELS  # noqa: E402
+from leaderboard.models import ALL, COCO3, MODELS  # noqa: E402
 
 DATA = ROOT / "data" / "fruitbench"
 RESULTS = ROOT / "results"
@@ -66,19 +56,19 @@ def collect(members, split):
         row = result(model)
         if row is None:
             continue
-        conf = row["conf"]
         out += [p for p in load_preds(model, split)
-                if p["category_id"] in classes and p["score"] >= conf]
+                if p["category_id"] in classes and p["score"] >= row["conf"]]
     return out
 
 
-def score(name, val_preds, test_preds, classes):
+def score(name, val_preds, test_preds, classes, has_pear):
     conf = tune(load_gt("val"), val_preds, classes)
     common = evaluate(load_gt("test"), test_preds, COCO3, conf)
+    full = evaluate(load_gt("test"), test_preds, ALL, conf) if has_pear else None
     hard = evaluate(load_gt("hard"), test_preds, COCO3, conf) if (DATA / "annotations/hard.json").exists() else {}
     empty = empty_metrics(load_gt("empty"), test_preds, COCO3, conf) if (DATA / "annotations/empty.json").exists() else {}
     row = dict(
-        model=name, kind="ensemble", open_vocab=True, conf=round(conf, 2),
+        model=name, kind="ensemble", open_vocab=has_pear, conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
         macro_f1_3=common["macro_f1"], precision_3=common["precision"],
         recall_3=common["recall"], mae_3=common["mae"],
@@ -86,10 +76,15 @@ def score(name, val_preds, test_preds, classes):
         macro_f1_hard=hard.get("macro_f1"), mae_hard=hard.get("mae"),
         empty_fp_per_image=empty.get("empty_fp_per_image"),
         empty_fp_rate=empty.get("empty_fp_rate"), empty_images=empty.get("empty_images"),
-        mAP50_4=None, mAP50_95_4=None, macro_f1_4=None, mae_4=None,
-        pear_AP50=None, latency_ms=None,
+        mAP50_4=full["mAP50"] if full else None,
+        mAP50_95_4=full["mAP50_95"] if full else None,
+        macro_f1_4=full["macro_f1"] if full else None,
+        mae_4=full["mae"] if full else None,
+        pear_AP50=full["per_class_ap"].get("pear", {}).get("mAP50") if full else None,
+        latency_ms=None,
     )
-    json.dump(dict(row=row, per_class=common["per_class"], hard=hard.get("per_class")),
+    json.dump(dict(row=row, per_class=common["per_class"], hard=hard.get("per_class"),
+                   pear=full["per_class"].get("pear") if full else None),
               open(RESULTS / f"{name}.json", "w"), indent=1)
     return row
 
@@ -101,10 +96,10 @@ def main():
                      if r and not r["open_vocab"] and r["mAP50_3"] == r["mAP50_3"]],
                     key=lambda m: available[m]["mAP50_3"], reverse=True)
     openv = [m for m, r in available.items() if r and r["open_vocab"]]
+    best_open = max(openv, key=lambda m: available[m]["pear_AP50"] or 0) if openv else None
     if not closed:
         print("no single-model results yet")
         return
-    best_open = max(openv, key=lambda m: available[m]["pear_AP50"] or 0) if openv else None
 
     # 1. Best model per class. Pear only comes from an open-vocabulary model.
     route = []
@@ -116,24 +111,21 @@ def main():
     if best_open:
         route.append((best_open, [3]))
     if route:
-        val = collect(route, "val")
-        test = collect(route, "test")
-        rows.append(score("ens_route", val, test, COCO3))
+        rows.append(score("ens_route", collect(route, "val"), collect(route, "test"),
+                          ALL if best_open else COCO3, bool(best_open)))
 
     # 2. Union of the strongest closed models, pear from the best open model.
     union = [(m, [0, 1, 2]) for m in closed[:3]]
     if best_open:
         union.append((best_open, [3]))
-    val = nms(collect(union, "val"))
-    test = nms(collect(union, "test"))
-    rows.append(score("ens_union", val, test, COCO3))
+    rows.append(score("ens_union", nms(collect(union, "val")), nms(collect(union, "test")),
+                      ALL if best_open else COCO3, bool(best_open)))
 
     # 3. One strong closed model + pear from the best open model.
     if best_open:
         pair = [(closed[0], [0, 1, 2]), (best_open, [3])]
-        val = collect(pair, "val")
-        test = collect(pair, "test")
-        rows.append(score("ens_best_plus_pear", val, test, COCO3))
+        rows.append(score("ens_best_plus_pear", collect(pair, "val"), collect(pair, "test"),
+                          ALL, True))
 
     path = RESULTS / "leaderboard.csv"
     old = pd.read_csv(path) if path.exists() else pd.DataFrame()

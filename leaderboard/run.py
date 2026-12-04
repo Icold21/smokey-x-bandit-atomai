@@ -22,6 +22,24 @@ def load_gt(split):
     return json.load(open(DATA / "annotations" / f"{split}.json"))
 
 
+def nms(boxes, thr=0.5):
+    """Class-wise NMS; DETR-style models can emit duplicate queries."""
+    keep = []
+    for b in sorted(boxes, key=lambda x: x["score"], reverse=True):
+        if any(b["label"] == k["label"] and _iou(b["box"], k["box"]) >= thr for k in keep):
+            continue
+        keep.append(b)
+    return keep
+
+
+def _iou(a, b):
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, x2 - x1) * max(0, y2 - y1)
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0
+
+
 def predict(model_name, split, floor, limit=None, force=False):
     pred_path = RESULTS / "preds" / f"{model_name}_{split}.json"
     meta_path = RESULTS / "preds" / f"{model_name}_{split}.meta.json"
@@ -37,7 +55,9 @@ def predict(model_name, split, floor, limit=None, force=False):
         path = DATA / "images" / rec["file_name"]
         t0 = time.perf_counter()
         try:
-            boxes = detector.predict(path, conf=floor)
+            boxes = sorted(detector.predict(path, conf=floor),
+                           key=lambda b: b["score"], reverse=True)[:100]
+            boxes = nms(boxes)
         except Exception as exc:  # keep the run alive on a single bad image
             print(f"  ! {rec['file_name']}: {exc}")
             boxes = []

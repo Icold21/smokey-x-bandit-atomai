@@ -146,12 +146,39 @@ as `ens_*` rows in `results/leaderboard.csv`; do not tune on test.
 
 Zero-shot, frozen test, threshold tuned on val:
 
-| Model | conf | mAP50_3 | mAP50:95_3 | macro F1_3 | MAE_3 | latency |
-| --- | --- | --- | --- | --- | --- | --- |
-| YOLO11m | 0.27 | 0.479 | 0.286 | 0.649 | 2.03 | 36 ms |
+| Model | conf | mAP50_3 | mAP50:95_3 | macro F1_3 | mAP50_hard | empty FP/img | pear AP50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| YOLO-World-L | 0.31 | 0.501 | 0.308 | 0.750 | 0.532 | 2.57 | 0.013 |
+| RF-DETR-M | 0.36 | 0.483 | 0.296 | 0.706 | 0.389 | 1.67 | — |
+| D-FINE-M | 0.52 | 0.464 | 0.293 | 0.667 | 0.327 | 2.15 | — |
+| RF-DETR-S | 0.36 | 0.463 | 0.296 | 0.684 | 0.405 | 1.61 | — |
+| YOLO11m | 0.27 | 0.438 | 0.265 | 0.649 | 0.430 | 1.88 | — |
+| D-FINE-S | 0.50 | 0.401 | 0.261 | 0.656 | 0.345 | 3.16 | — |
 
-Per-class AP50 for YOLO11m: apple 0.625, banana 0.545, orange 0.268. Orange is the
-weak spot; the test slice has only 42 orange boxes, so treat the number carefully.
+YOLO-World-L is the surprise: prompted with four class names, it wins the common
+three-class score, macro F1 and the hard slice. It is also the only model that
+outputs pear at all, but pear AP50 is 0.013 — effectively unusable. RF-DETR-M is
+the best closed-set model overall and has a much lower empty-scene FP rate than
+YOLO-World-L. YOLO11m is smaller and faster, and still wins the hard slice over
+both RF-DETR sizes.
+
+Preliminary ensembles built from cached boxes:
+
+| Ensemble | mAP50_3 | macro F1_3 | mAP50_hard | empty FP/img | pear AP50 |
+| --- | --- | --- | --- | --- | --- |
+| per-class route | 0.407 | 0.721 | 0.296 | 1.73 | 0.001 |
+| best closed + open pear | 0.430 | 0.706 | 0.348 | 1.67 | 0.001 |
+| closed union + NMS | 0.425 | 0.682 | 0.325 | 2.73 | 0.001 |
+
+No ensemble beats YOLO-World-L on the common classes. The route improves the
+empty-scene FP rate and count MAE but loses mAP and hard-slice accuracy. Ensembles
+stay in the harness because a better pear branch could change the picture; they are
+not the product choice yet.
+
+Per-class AP50 for YOLO-World-L: apple 0.749, banana 0.540, orange 0.215. Orange is
+the weak spot for every model, and the test slice has only 42 orange boxes, so treat
+that number carefully.
+
 
 ## Reproduce
 

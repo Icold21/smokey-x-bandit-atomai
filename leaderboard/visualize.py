@@ -13,9 +13,9 @@ COLORS = {"apple": "#e63946", "banana": "#f4a261", "orange": "#fb8500", "pear": 
 
 
 def bars(df):
-    ax = df.set_index("model")[["mAP50_3", "mAP50_4"]].plot.bar(figsize=(10, 4), rot=20)
+    ax = df.set_index("model")[["mAP50_3", "mAP50_hard"]].plot.bar(figsize=(10, 4), rot=20)
     ax.set_ylabel("mAP50")
-    ax.set_title("Common 3 classes vs all 4 classes (zero-shot)")
+    ax.set_title("Overall vs hard slice (zero-shot)")
     ax.grid(axis="y", alpha=0.3)
     return ax
 
