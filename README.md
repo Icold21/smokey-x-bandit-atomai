@@ -59,10 +59,10 @@ The app entry point will be `python app/main.py` once the PyQt stage is in place
 
 - [x] public data downloaded and checked
 - [x] four-class benchmark with overall, hard and empty slices
-- [x] evaluation harness and zero-shot sweep (YOLO11, RF-DETR, D-FINE, YOLO-World)
-- [x] first ensembles; none beats the best single model yet
-- [ ] full model sweep with the remaining open-vocabulary models
-- [ ] fine-tune pear only if the zero-shot gap holds
+- [x] evaluation harness and zero-shot sweep (YOLO11, RF-DETR, D-FINE, YOLO-World, Grounding DINO)
+- [x] first ensembles; union improves F1/empty FP but not mAP
+- [ ] optional OWLv2 / YOLO-World-S comparison
+- [ ] pear-specific fine-tune or dedicated pear detector
 - [ ] PyQt app with single-image and batch modes
 
 Current zero-shot numbers are in [docs/benchmark.md](docs/benchmark.md). The short
