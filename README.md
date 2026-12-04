@@ -1,11 +1,26 @@
 # Fruit detector
 
-Hackathon app for finding apples, bananas, oranges and pears in photos. The user
+Hackathon product for finding apples, bananas, oranges and pears in photos. The user
 opens one image or a folder/CSV of images, sees boxes and per-class counts right
 away, saves a scene to a local database, and can reopen or export the history later.
 
-The final interface is a PyQt desktop app. A zero-shot model is enough to start,
-but the plan is to ship a fine-tuned detector trained on the team's own photos.
+The shipped pipeline is a PyQt6 desktop app around **RF-DETR-S + pearfix-emb**
+(Apache 2.0): RF-DETR finds the four classes, then a frozen-embedding crop
+classifier re-labels apple/pear boxes. It runs fully locally; the optional KBJU card
+uses a local `qwen3.5:4b` through Ollama. No image or box is sent to an external
+detector API.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python -m app                 # desktop app
+python -m app.cli image photo.jpg
+python -m app.cli folder ./photos --out ./out
+```
+
+The first detection loads the weights and the pear classifier. Model assets and the
+full app guide are in [app/README.md](app/README.md).
 
 ## What the app does
 
@@ -434,7 +449,7 @@ boxes, banana 1,200, orange 1,201 and pear 1,208.
 | [results/README.md](results/README.md) | Column-by-column description of `leaderboard.csv`, `leaderboard_hard.csv` and `leaderboard_empty.csv`. |
 | [datasets/README.md](datasets/README.md) | Download, build, split and duplicate-removal rules. |
 | [leaderboard/README.md](leaderboard/README.md) | Model adapters, metric code, threshold tuning, ensemble fitting and how to add a model. |
-| [app/README.md](app/README.md) | PyQt product plan: single image, batch CSV, SQLite history, optional LLM card, local inference. |
+| [app/README.md](app/README.md) | Shipped PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, configuration and limits. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
 | [notebooks/04_pear_classifier.ipynb](notebooks/04_pear_classifier.ipynb) | Executed pear-rescue baseline: frozen-embedding and statistical crop classifiers, plus the detector+postprocess comparison. |
@@ -443,7 +458,7 @@ boxes, banana 1,200, orange 1,201 and pear 1,208.
 ## Repository
 
 ```
-app/            PyQt application (next stage)
+app/            PyQt product app, CLI, SQLite history, Ollama card
 datasets/       public data download, merge, split, QA
 leaderboard/    model adapters, metrics, threshold tuning, ensembles
 notebooks/      one notebook per stage
@@ -468,7 +483,8 @@ tests/          metric and NMS checks
 - [ ] pear-specific fine-tune or dedicated pear detector
 - [x] 200-photo submission set with a 150/50 split, 40 empty frames and class minimums
 - [ ] one fine-tuning run on that set, with saved weights/config/log
-- [ ] PyQt app with single-image and batch modes
+- [x] PyQt app with single-image, batch folder/CSV, SQLite history and local Ollama card
+- [x] CLI (`python -m app.cli`) for scripted single-image and batch runs
 
 ## Data, annotation and licences
 

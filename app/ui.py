@@ -107,6 +107,7 @@ class MainWindow(QMainWindow):
         self._workers = []
         self._pixmap = None
         self._scene = None
+        self.setAcceptDrops(True)
         self._build()
 
     # ---------- layout ----------
@@ -289,11 +290,29 @@ class MainWindow(QMainWindow):
     def open_image(self):
         path, _ = QFileDialog.getOpenFileName(
             self, "Открыть фото", str(config.ROOT), "Images (*.jpg *.jpeg *.png *.bmp *.webp)")
-        if not path:
-            return
+        if path:
+            self._detect_path(path)
+
+    def _detect_path(self, path):
         pipeline = self._ensure_pipeline()
         self.statusBar().showMessage(f"Детекция: {path}")
         self._run(DetectWorker(pipeline, path), self.show_result)
+
+    def dragEnterEvent(self, event):
+        urls = event.mimeData().urls()
+        if urls:
+            path = Path(urls[0].toLocalFile())
+            if path.is_dir() or path.suffix.lower() in config.IMAGE_EXTENSIONS:
+                event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        path = Path(event.mimeData().urls()[0].toLocalFile())
+        if path.is_dir():
+            paths = collect_images(path)
+            if paths:
+                self._batch(paths, path / "fruit_results")
+        elif path.suffix.lower() in config.IMAGE_EXTENSIONS:
+            self._detect_path(path)
 
     def show_result(self, result):
         self.result = result

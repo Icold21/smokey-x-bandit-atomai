@@ -78,7 +78,10 @@ class PearFix:
 
         self._square_crop = square_crop
         self._classify = _classify_crops
-        self.clf = joblib.load(CROPS / "clf_emb.joblib")
+        # Ship a small copy so the app does not need the generated crop cache.
+        bundled = config.ROOT / "app" / "assets" / "pearfix_emb.joblib"
+        source = bundled if bundled.exists() else CROPS / "clf_emb.joblib"
+        self.clf = joblib.load(source)
         self.tmp = CROPS / "app_tmp"
         self.tmp.mkdir(parents=True, exist_ok=True)
 
