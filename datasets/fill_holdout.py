@@ -20,7 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from datasets.build import ID2NAME, NAME2ID, SOURCES, is_hard  # noqa: E402
+from datasets.build import ID2NAME, NAME2ID, SOURCES, dhash, is_hard  # noqa: E402
 
 DATA = ROOT / "data" / "fruitbench"
 ANN = DATA / "annotations"
@@ -48,11 +48,42 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--quota", type=int, default=1200,
                    help="minimum instances per class in test")
+    p.add_argument("--max-dist", type=int, default=8,
+                   help="reject a candidate within this dHash distance of another split")
     args = p.parse_args()
 
     train, test = load("train"), load("test")
     train_recs = records_from(train)
     test_recs = records_from(test)
+    val_recs, dev_recs = records_from(load("val")), records_from(load("dev"))
+
+    # A moved image must not be a near-duplicate of anything left in train/val/dev
+    # or of another test image. Rebuild the test on a dHash-safe subset: the first
+    # quota pass proved that moving by class alone can pull a copy of a dev image
+    # into test (distance 5), which would silently leak.
+    print("hashing all images")
+    for r in train_recs + val_recs + dev_recs + test_recs:
+        r["hash"] = dhash(DATA / "images" / r["image"]["file_name"])
+
+    # 16 bands of 16 bits: if two 256-bit hashes are within 8 bits, at least one
+    # band matches exactly, so only matching-band buckets need a full check.
+    def bands(h):
+        return [(i, (h >> (16 * i)) & 0xFFFF) for i in range(16)]
+
+    index = {}
+    for r in train_recs + val_recs + dev_recs + test_recs:
+        for key in bands(r["hash"]):
+            index.setdefault(key, []).append(r)
+
+    def safe_group(recs):
+        for r in recs:
+            for key in bands(r["hash"]):
+                for other in index.get(key, ()):
+                    if other["group"] == r["group"]:
+                        continue
+                    if (r["hash"] ^ other["hash"]).bit_count() <= args.max_dist:
+                        return False
+        return True
 
     test_counts = [sum(r["counts"][c] for r in test_recs) for c in range(4)]
     deficits = [max(0, args.quota - n) for n in test_counts]
@@ -73,11 +104,12 @@ def main():
     for r in train_recs:
         by_group[r["group"]].append(r)
 
+    unsafe = set()
     for c in range(4):
         while deficits[c] > 0:
             pool = []
             for g, recs in by_group.items():
-                if g in used_groups:
+                if g in used_groups or g in unsafe:
                     continue
                 rec = recs[0]
                 if not any(r["counts"][c] for r in recs):
@@ -95,7 +127,17 @@ def main():
                 return (source_added[src], len(recs) > 1, max(0, boxed - deficits[c]),
                         other, boxed, len(recs))
 
-            g, recs, boxed, other = min(pool, key=score)
+            pool.sort(key=score)
+            picked = None
+            for item in pool:
+                if safe_group(item[1]):
+                    picked = item
+                    break
+                unsafe.add(item[0])
+            if picked is None:
+                print(f"  ! no dHash-safe candidates left for {ID2NAME[c]}")
+                break
+            g, recs, boxed, other = picked
             used_groups.add(g)
             for r in recs:
                 if r["image"]["id"] in moved_ids:

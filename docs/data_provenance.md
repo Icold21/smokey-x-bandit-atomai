@@ -45,7 +45,7 @@ images its own. So public photos are enough for this set; personal capture is
 optional.
 
 `datasets/build_submission.py` builds the set from the internal `train` pool:
-150 train (30 empty) and 50 val (10 empty) images, 530 boxes in total, all eight
+150 train (30 empty) and 50 val (10 empty) images, 532 boxes in total, all eight
 public sources represented, groups disjoint. Each row of
 `data/submission/manifest.csv` carries the source and licence. The internal
 `val`/`dev`/`test` images are not used, so the fine-tuned model does not see the

@@ -8,21 +8,34 @@ COCO3 = ["apple", "banana", "orange"]
 # has no pear class, so those models cannot detect it without fine-tuning.
 # RF-DETR returns COCO category ids (apple=53); D-FINE returns contiguous
 # indices (apple=47). The label maps below hide that difference.
+# `commercial` records whether the weights/code can ship in a closed product.
+# Ultralytics YOLO/YOLO-World are AGPL/GPL family, so they are benchmark-only and
+# excluded from the shipping leaderboard. RF-DETR, D-FINE, Grounding DINO and
+# OWLv2 are Apache 2.0.
 MODELS = {
-    "yolo11m": dict(kind="ultra", weights="yolo11m.pt", classes=COCO3, open_vocab=False),
+    "yolo11m": dict(kind="ultra", weights="yolo11m.pt", classes=COCO3, open_vocab=False,
+                    commercial=False),
     "rfdetr-s": dict(kind="peace", weights="rfdetr-s-coco", classes=COCO3, open_vocab=False,
+                     commercial=True,
                      label_map={52: "banana", 53: "apple", 55: "orange"}),
     "rfdetr-m": dict(kind="peace", weights="rfdetr-m-coco", classes=COCO3, open_vocab=False,
+                     commercial=True,
                      label_map={52: "banana", 53: "apple", 55: "orange"}),
     "dfine-s": dict(kind="peace", weights="dfine-s-coco", classes=COCO3, open_vocab=False,
+                    commercial=True,
                     label_map={46: "banana", 47: "apple", 49: "orange"}),
     "dfine-m": dict(kind="peace", weights="dfine-m-coco", classes=COCO3, open_vocab=False,
+                    commercial=True,
                     label_map={46: "banana", 47: "apple", 49: "orange"}),
-    "yoloworld-s": dict(kind="ultra", weights="yolov8s-worldv2.pt", classes=ALL, open_vocab=True),
-    "yoloworld-l": dict(kind="ultra", weights="yolov8l-worldv2.pt", classes=ALL, open_vocab=True),
+    "yoloworld-s": dict(kind="ultra", weights="yolov8s-worldv2.pt", classes=ALL, open_vocab=True,
+                        commercial=False),
+    "yoloworld-l": dict(kind="ultra", weights="yolov8l-worldv2.pt", classes=ALL, open_vocab=True,
+                        commercial=False),
     "grounding-dino-t": dict(kind="grounding", model="IDEA-Research/grounding-dino-tiny",
-                             local="data/models/grounding-dino-tiny", classes=ALL, open_vocab=True),
-    "owlv2-b": dict(kind="owlv2", model="google/owlv2-base-patch16-ensemble", classes=ALL, open_vocab=True),
+                             local="data/models/grounding-dino-tiny", classes=ALL, open_vocab=True,
+                             commercial=True),
+    "owlv2-b": dict(kind="owlv2", model="google/owlv2-base-patch16-ensemble", classes=ALL,
+                    open_vocab=True, commercial=True),
 }
 
 

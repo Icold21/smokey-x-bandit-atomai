@@ -3,7 +3,7 @@
 Three generated leaderboards:
 
 - `leaderboard.csv`: overall frozen test, one row per model/ensemble;
-- `leaderboard_hard.csv`: the 190 hard-labeled test images;
+- `leaderboard_hard.csv`: the 298 hard-labeled test images;
 - `leaderboard_empty.csv`: the 453 empty scenes.
 
 `leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`,
@@ -12,14 +12,19 @@ The two slice tables are written by `leaderboard/slices.py`, and
 `leaderboard/tables.py` renders the Markdown blocks used in the docs. Do not edit
 the CSVs by hand.
 
-All box metrics use the frozen `test` split and a confidence threshold tuned on
+All box metrics use the frozen `test` holdout and a confidence threshold tuned on
 `val_tune` (val without the banana-heavy LVIS validation slice). The working IoU is
-0.50, as required by the task. `dev` is used only to fit ensemble weights.
+0.50, as required by the task. `dev` is used only to fit ensemble weights. The
+holdout is class-balanced to ~1,200 instances per class and is audited against
+train/val/dev for file, group and dHash overlap (`datasets/holdout_audit.py`).
 
 ## Overall columns
 
-- `model`, `kind`, `open_vocab`, `conf`: model key, adapter family, whether it can
-  output pear, and the val-tuned confidence threshold;
+- `model`, `kind`, `open_vocab`, `commercial`, `conf`: model key, adapter family,
+  whether it can output pear, whether its licence allows a closed commercial
+  product, and the val-tuned confidence threshold. Rows with `commercial=False`
+  (YOLO11m, YOLO-World) are kept only as development artifacts and are filtered
+  out of every shipping table by `leaderboard/tables.py`;
 - `mAP50_3`, `mAP50_95_3`, `mAP75_3`, `mAP90_3`: COCO AP on apple/banana/orange at
   different IoU thresholds;
 - `precision_3`, `recall_3`, `macro_f1_3`, `mean_iou_3`, `mean_iou_gt_3`, `mae_3`,
@@ -40,7 +45,7 @@ All box metrics use the frozen `test` split and a confidence threshold tuned on
 
 ## Hard-label columns
 
-- `hard3_*`: three-class metrics on the 190 hard images;
+- `hard3_*`: three-class metrics on the 298 hard images;
 - `hard4_*`: four-class metrics on the same images (closed models get pear = 0).
 
 ## Empty-scene columns

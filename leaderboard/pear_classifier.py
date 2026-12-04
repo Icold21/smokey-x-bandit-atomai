@@ -251,9 +251,9 @@ def postprocess(model="grounding-dino-t", kind="emb"):
 
     row = json.load(open(RESULTS / f"{model}.json"))["row"]
     conf = row["conf"]
-    val_preds, val_p = pear_probs(model, kind, "val")
-    test_preds, test_p = pear_probs(model, kind, "test")
     tune_split = "val_tune" if (DATA / "annotations/val_tune.json").exists() else "val"
+    val_preds, val_p = pear_probs(model, kind, tune_split)
+    test_preds, test_p = pear_probs(model, kind, "test")
     val_gt = json.load(open(DATA / f"annotations/{tune_split}.json"))
     test_gt = json.load(open(DATA / "annotations/test.json"))
 
@@ -287,7 +287,7 @@ def postprocess(model="grounding-dino-t", kind="emb"):
     pear = full["per_class"].get("pear", {})
     out = dict(
         model=f"{model}+pearfix-{kind}", base_model=model, kind="postprocess",
-        pear_threshold=best[1], conf=conf,
+        commercial=row.get("commercial", True), pear_threshold=best[1], conf=conf,
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
         precision_3=common["precision"], recall_3=common["recall"],
         macro_f1_3=common["macro_f1"], mean_iou_3=common["mean_iou"],

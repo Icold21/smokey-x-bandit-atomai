@@ -1,11 +1,11 @@
 {
- "test_images": 1264,
- "test_boxes": 3125,
+ "test_images": 2288,
+ "test_boxes": 4819,
  "test_categories": {
-  "apple": 1203,
-  "banana": 276,
-  "orange": 597,
-  "pear": 1049
+  "apple": 1210,
+  "banana": 1200,
+  "orange": 1201,
+  "pear": 1208
  },
  "file_name_overlap": {
   "train": 0,
@@ -19,24 +19,18 @@
  },
  "hard_is_subset": true,
  "empty_is_subset": true,
- "hard_images": 190,
+ "hard_images": 298,
  "empty_images": 453,
  "val_tune_is_subset": true,
  "val_tune_images": 2357,
  "hash": {
-  "compared": 26028288,
-  "min_distance": 9,
+  "compared": 44771584,
+  "min_distance": 10,
   "at_most_8": 0,
-  "at_most_12": 4,
-  "at_most_16": 4,
-  "at_most_24": 4,
+  "at_most_12": 5,
+  "at_most_16": 6,
+  "at_most_24": 6,
   "closest": [
-   {
-    "distance": 9,
-    "test": "gtekx9/val0119_23aece.jpg",
-    "split": "train",
-    "other": "gtekx9/0879_da1c76.jpg"
-   },
    {
     "distance": 10,
     "test": "gtekx9/1188_0d34fe.jpg",
@@ -56,40 +50,46 @@
     "other": "gtekx9/1198_d655f6.jpg"
    },
    {
+    "distance": 12,
+    "test": "lakshaytyagi01/1442fccd89cea09d_jpg.rf.3b7f4e6c9e8851118b8adad7dd2582a3_2fab16.jpg",
+    "split": "val",
+    "other": "lvis_fruits/000000157270_c5170c.jpg"
+   },
+   {
+    "distance": 12,
+    "test": "lvis_fruits/000000052437_ac43a4.jpg",
+    "split": "val",
+    "other": "lakshaytyagi01/0e52146cf9726fb3_jpg.rf.87f26fb14a32d2371efbbbd81f9193ee_e13fab.jpg"
+   },
+   {
+    "distance": 14,
+    "test": "lakshaytyagi01/100940397939f11e_jpg.rf.2b88e62432548c61fac1aaee192509e1_3f4e24.jpg",
+    "split": "train",
+    "other": "lvis_fruits/000000396608_7feb19.jpg"
+   },
+   {
+    "distance": 30,
+    "test": "lakshaytyagi01/100940397939f11e_jpg.rf.d33efba47200d6970aefc9ca55e42939_2c516b.jpg",
+    "split": "train",
+    "other": "lvis_fruits/000000396608_7feb19.jpg"
+   },
+   {
+    "distance": 32,
+    "test": "gtekx9/0827_0c5f4b.jpg",
+    "split": "train",
+    "other": "gtekx9/0261_f812a2.jpg"
+   },
+   {
+    "distance": 33,
+    "test": "lakshaytyagi01/4743a4cea3537ea7_jpg.rf.3b6f7e2e052facea0ed1ad30e68fcf33_531178.jpg",
+    "split": "dev",
+    "other": "lakshaytyagi01/4805e9ba3fc9ca8e_jpg.rf.d5c11f673a69d1044ee0096bc803aafc_7b3746.jpg"
+   },
+   {
     "distance": 35,
     "test": "afsananadia/35_Grapes_d0e391.jpg",
     "split": "train",
     "other": "gtekx9-negative/2274_4aa467.jpg"
-   },
-   {
-    "distance": 45,
-    "test": "gtekx9/0271_7d77d1.jpg",
-    "split": "dev",
-    "other": "gtekx9/0318_5db236.jpg"
-   },
-   {
-    "distance": 46,
-    "test": "gtekx9/0249_fc0f91.jpg",
-    "split": "train",
-    "other": "gtekx9-negative/2030_aff93f.jpg"
-   },
-   {
-    "distance": 46,
-    "test": "itsmeaman03/banana_75_849643.jpg",
-    "split": "train",
-    "other": "lakshaytyagi01/133388142f593441_jpg.rf.fe00f869094e900d92b259c923574229_369106.jpg"
-   },
-   {
-    "distance": 46,
-    "test": "lvis_fruits/20240405_cf3f38d0-7783-4ced-9409-1619c54978f2_1_png.rf.608b0ab8ed3be1abb6b5b84f6665cec0_340b4b.jpg",
-    "split": "train",
-    "other": "gtekx9-negative/2030_aff93f.jpg"
-   },
-   {
-    "distance": 48,
-    "test": "gtekx9/val0124_7d3a77.jpg",
-    "split": "train",
-    "other": "gtekx9-negative/pine62_c68d27.jpg"
    }
   ]
  }

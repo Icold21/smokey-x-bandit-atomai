@@ -31,12 +31,14 @@ def flatten(model, kind, conf, block, prefix):
 
 def main():
     hard_rows, empty_rows = [], []
+    commercial = {}
     for path in sorted(RESULTS.glob("*.json")):
         data = json.load(open(path))
         if "row" not in data:
             continue
         row = data["row"]
         model, kind, conf = row["model"], row["kind"], row["conf"]
+        commercial[model] = row.get("commercial", True)
         if data.get("hard3"):
             hard_rows.append(flatten(model, kind, conf, data["hard3"], "hard3_"))
         if data.get("hard4"):
@@ -58,11 +60,13 @@ def main():
                 out.update({k: v for k, v in r.items() if k not in keys and pd.notna(v)})
             merged.append(out)
         hard = pd.DataFrame(merged).sort_values("hard3_mAP50", ascending=False)
+        hard["commercial"] = hard.model.map(commercial).fillna(True)
         hard.to_csv(RESULTS / "leaderboard_hard.csv", index=False)
         print(hard.round(3).to_string(index=False))
 
     if empty_rows:
         empty = pd.DataFrame(empty_rows).sort_values("empty_fp_per_image")
+        empty["commercial"] = empty.model.map(commercial).fillna(True)
         empty.to_csv(RESULTS / "leaderboard_empty.csv", index=False)
         print()
         print(empty.round(3).to_string(index=False))

@@ -85,15 +85,19 @@ on white backgrounds can look similar without being copies. The current build ke
 ## 4. Splits
 
 ```
-train 14389 images 65900 boxes  apple 12734  banana 27739  orange 15765  pear 9662
+train 13365 images 64206 boxes  apple 12727  banana 26815  orange 15161  pear  9503
 val    4434 images 22875 boxes  apple  5201  banana 11123  orange  5622  pear  929
 dev    1769 images  8280 boxes  apple  1471  banana  4284  orange  2241  pear  284
-test   1264 images  3125 boxes  apple  1203  banana   276  orange   597  pear 1049
+test   2288 images  4819 boxes  apple  1210  banana  1200  orange  1201  pear 1208
        +453 negative test images
 ```
 
-Total: **21,856 images**. `val` and `dev` are group-aware slices of the non-pear640
-train pool; pear640 keeps its own group split. `dev` is used only for ensemble
+Total: **21,856 images**. The holdout was class-balanced by moving whole groups
+from train to test until every class has at least 1,200 instances
+(`datasets/fill_holdout.py`), so the test counts are 1,210 / 1,200 / 1,201 / 1,208.
+No image or box was dropped; only the split assignment changed. `val` and `dev`
+are group-aware slices of the non-pear640 train pool; pear640 keeps its own group
+split. `dev` is used only for ensemble
 weights. The threshold is tuned on `val_tune` (2,357 images, 6,146 boxes), which is
 `val` without LVIS validation; LVIS validation is too banana-heavy to represent
 the balanced test set.
@@ -102,23 +106,23 @@ Test composition by source:
 
 | Source | Images | Apple | Banana | Orange | Pear |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| mbkinaci | 60 | 35 | 40 | 42 | 0 |
-| gtekx9 | 343 | 715 | 0 | 0 | 727 |
-| pear640 | 36 | 0 | 0 | 0 | 317 |
+| mbkinaci | 62 | 37 | 44 | 46 | 0 |
+| gtekx9 | 367 | 715 | 0 | 0 | 751 |
+| pear640 | 70 | 0 | 0 | 0 | 452 |
 | itsmeaman03 | 49 | 27 | 44 | 28 | 0 |
-| afsananadia | 77 | 8 | 5 | 8 | 0 |
-| lakshaytyagi01 | 450 | 409 | 171 | 500 | 0 |
-| lvis_fruits | 129 | 9 | 16 | 19 | 5 |
+| afsananadia | 128 | 8 | 32 | 32 | 0 |
+| lakshaytyagi01 | 907 | 411 | 505 | 642 | 0 |
+| lvis_fruits | 585 | 12 | 575 | 453 | 5 |
 | gtekx9-negative | 120 | 0 | 0 | 0 | 0 |
-| **total** | **1264** | **1203** | **276** | **597** | **1049** |
+| **total** | **2288** | **1210** | **1200** | **1201** | **1208** |
 
-All four classes now have hundreds of test boxes. Pear is no longer the only large
-class, so per-class comparisons are more meaningful than in the first 548-image
-version.
+Every class now has ~1,200 test boxes, up from 276 banana / 597 orange in the
+previous 1,264-image holdout. The balancing images came from train (whole groups,
+dHash-safe), so the holdout is still disjoint from training.
 
 ## 5. Hard and empty views
 
-`hard.json` is a heuristic slice of 190 test images. An image is hard when at least
+`hard.json` is a heuristic slice of 298 test images. An image is hard when at least
 two of these hold:
 
 - small object: area under 2% of the image or short side under 24 px;
@@ -177,7 +181,8 @@ localisation quality with recall.
 
 ## 7. Protocol
 
-1. Run every model once per split at confidence floor 0.01 and cache raw boxes.
+1. Run every model once on `val_tune`, `test` and `dev` at confidence floor 0.01
+   and cache raw boxes. Full `val` is not needed for tuning.
 2. Tune one global confidence threshold on `val_tune` by macro F1. `val_tune` is
    `val` without the LVIS validation slice: LVIS validation is extremely
    banana-heavy and otherwise pulls the global threshold to 0.02, which destroys
@@ -202,10 +207,13 @@ zero pear head.
 | --- | --- | --- |
 | RF-DETR-S/M | current SOTA real-time detector, strong RF100-VL transfer | Apache 2.0 |
 | D-FINE-S/M | strong real-time detector, clean COCO numbers | Apache 2.0 |
-| YOLO11m | fast, easy to fine-tune, strong baseline | AGPL-3.0 |
-| YOLO-World-L | open-vocabulary, four classes zero-shot | GPL/AGPL family |
 | Grounding DINO Tiny | open-vocabulary, good zero-shot boxes | Apache 2.0 |
 | OWLv2 Base | open-vocabulary ViT, different failure modes | Apache 2.0 |
+
+YOLO11m and YOLO-World-L are benchmark-only: their AGPL/GPL-family licence does
+not allow redistribution inside a closed product. They are excluded from
+`leaderboard.csv` and from every shipping table; ensembles are built only from the
+Apache 2.0 models above.
 
 RT-DETR-L was tried through Ultralytics 8.3.67 and produced wrong classes and
 normalised boxes even on the standard bus image, so it is excluded until the
@@ -213,7 +221,7 @@ integration is fixed.
 
 ## 9. Results
 
-Overall frozen test, threshold tuned on `val`. `_3` means the three COCO classes
+Overall frozen test, threshold tuned on `val_tune`. `_3` means the three COCO classes
 (apple, banana, orange); `_4` means all four classes, pear included:
 
 | Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
@@ -247,7 +255,7 @@ Overall frozen test, threshold tuned on `val`. `_3` means the three COCO classes
 ### Hard-label slice
 
 121 test images with small, crowded, truncated or low-contrast objects. The
-threshold is still the one tuned on the full `val` split, so this is a held-out
+threshold is still the one tuned on `val_tune`, so this is a held-out
 difficulty view, not a separately optimised benchmark. Full table:
 `results/leaderboard_hard.csv`.
 
@@ -389,6 +397,9 @@ labels are correct and that the boxes are mostly found, but classified as apple.
 pip install -r requirements.txt
 python datasets/download.py
 python datasets/build.py --dedup-dist 8
+python datasets/fill_holdout.py --quota 1200
+python datasets/holdout_audit.py
+python datasets/build_submission.py
 python datasets/export_yolo.py
 python leaderboard/run.py
 python leaderboard/ensembles.py

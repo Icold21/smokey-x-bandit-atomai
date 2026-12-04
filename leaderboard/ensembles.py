@@ -76,7 +76,8 @@ def score(name, val_preds, test_preds, classes, has_pear):
     empty = empty_metrics(load_gt("empty"), test_preds, ALL, conf) if (DATA / "annotations/empty.json").exists() else {}
     pear = full["per_class"].get("pear", {})
     row = dict(
-        model=name, kind="ensemble", open_vocab=has_pear, conf=round(conf, 2),
+        model=name, kind="ensemble", open_vocab=has_pear, commercial=True,
+        conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
         mAP75_3=common.get("mAP75"), mAP90_3=common.get("mAP90"),
         precision_3=common["precision"], recall_3=common["recall"],
@@ -108,7 +109,8 @@ def score(name, val_preds, test_preds, classes, has_pear):
 
 def main():
     rows = []
-    available = {m: result(m) for m in MODELS}
+    # Only permissively licensed models may take part in the shipping ensemble.
+    available = {m: result(m) for m in MODELS if MODELS[m].get("commercial", True)}
     three = sorted([m for m, r in available.items()
                     if r and all(c in MODELS[m]["classes"] for c in COCO3)
                     and r["mAP50_3"] == r["mAP50_3"]],
@@ -120,6 +122,7 @@ def main():
         return
 
     # 1. Best model per class. Pear only comes from an open-vocabulary model.
+    val_split = "val_tune" if (DATA / "annotations" / "val_tune.json").exists() else "val"
     route = []
     for cid, name in enumerate(["apple", "banana", "orange"]):
         pool = [m for m in three if name in MODELS[m]["classes"]]
@@ -129,20 +132,20 @@ def main():
     if best_open:
         route.append((best_open, [3]))
     if route:
-        rows.append(score("ens_route", collect(route, "val"), collect(route, "test"),
+        rows.append(score("ens_route", collect(route, val_split), collect(route, "test"),
                           ALL if best_open else COCO3, bool(best_open)))
 
     # 2. Union of the strongest three-class models, pear from the best open model.
     union = [(m, [0, 1, 2]) for m in three[:3]]
     if best_open:
         union.append((best_open, [3]))
-    rows.append(score("ens_union", nms(collect(union, "val")), nms(collect(union, "test")),
+    rows.append(score("ens_union", nms(collect(union, val_split)), nms(collect(union, "test")),
                       ALL if best_open else COCO3, bool(best_open)))
 
     # 3. One strong three-class model + pear from the best open model.
     if best_open:
         pair = [(three[0], [0, 1, 2]), (best_open, [3])]
-        rows.append(score("ens_best_plus_pear", collect(pair, "val"), collect(pair, "test"),
+        rows.append(score("ens_best_plus_pear", collect(pair, val_split), collect(pair, "test"),
                           ALL, True))
 
     path = RESULTS / "leaderboard.csv"

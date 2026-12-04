@@ -90,7 +90,8 @@ def fit():
     # Only models with a finished val/test row are eligible. A model that was
     # run on dev but not on val/test would make the weights and the final score
     # disagree.
-    available = {m for m in MODELS if (RESULTS / f"{m}.json").exists()}
+    available = {m for m in MODELS
+                 if MODELS[m].get("commercial", True) and (RESULTS / f"{m}.json").exists()}
     support = {}
     for cid, name in enumerate(ALL):
         support[cid] = [m for m, spec in MODELS.items()

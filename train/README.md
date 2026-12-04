@@ -2,28 +2,38 @@
 
 Zero-shot results decide the architecture; this folder holds the training runs.
 
+**Shipping candidate: RF-DETR-M (Apache 2.0).** It is the strongest permissively
+licensed closed-set detector in the leaderboard, so a four-class adaptation can
+actually be shipped. YOLO11m / YOLO-World are benchmark-only because of their
+AGPL/GPL-family licence.
+
 Baseline:
 
-1. `datasets/export_yolo.py` writes `data/fruitbench/yolo` with the same
-   `train`/`val` split; `dev` is intentionally excluded;
-2. fine-tune YOLO11m on four classes, 640 px, AMP, early stopping on val mAP50;
-3. tune the confidence threshold on `val_tune`, freeze it, evaluate on the
-   untouched `test` through `leaderboard/run.py`;
-4. keep the weights, config, training log and the exact command in the run JSON.
+1. `datasets/export_yolo.py` writes `data/fruitbench/yolo` with `train`/`val` only.
+   `test` is the holdout and is physically absent from the YOLO tree; `dev` is
+   reserved for ensemble weights.
+2. `datasets/build_submission.py` writes the 200-photo set from the internal train
+   pool only.
+3. fine-tune RF-DETR-M on four classes, 576 px, AMP/Lightning, early stopping;
+4. tune the confidence threshold on `val_tune`, freeze it, evaluate on the
+   untouched holdout through `leaderboard/run.py`.
 
 ```bash
 python datasets/export_yolo.py
-python train/finetune_yolo.py --epochs 20 --batch 8 --name fruit-yolo11m
-python leaderboard/run.py --models yolo11m-ft
+python datasets/build_submission.py
+python train/finetune_rfdetr.py --data data/submission/data.yaml \
+    --epochs 40 --batch-size 2 --grad-accum 4 --name submission-rfdetr-m
+python train/finetune_rfdetr.py --data data/fruitbench/yolo/data.yaml \
+    --epochs 10 --batch-size 2 --grad-accum 4 --name fruit-rfdetr-m
+python leaderboard/run.py --models rfdetr-m-ft
 ```
 
-`train/finetune_yolo.py` writes `results/train_<name>.json` with the arguments,
-val mAP50/mAP50:95, timestamps and the path to `best.pt`. Weights and `runs/` are
+`train/finetune_rfdetr.py` writes `results/train_<name>.json` with the arguments,
+timestamps, output directory and checkpoint paths. Weights and `runs/` are
 gitignored; the JSON log is committed.
 
-If time allows, repeat with RF-DETR or D-FINE. Both are stronger on COCO but need
-an extra install and a longer run on a 6 GB GPU. The comparison must use the same
-split and the same threshold rule.
+`train/finetune_yolo.py` is kept for reference and for the benchmark-only YOLO
+baseline, but it is not part of the commercial plan.
 
 The hackathon also requires at least one training run on the team's own photos.
 Those photos go to `data/raw/own/images` and `data/raw/own/labels` in YOLO format;

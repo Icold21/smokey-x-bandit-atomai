@@ -1,201 +1,201 @@
 split,file,source,licence,group,boxes,apple,banana,orange,pear
 train,000000415222_d19bd7.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000415222,3,1,1,1,0
-train,mixed_6_6aad74.jpg,itsmeaman03,Apache 2.0,mixed_6,3,1,1,1,0
-train,mixed_4_6d6d5c.jpg,mbkinaci,CC0,mixed_4,3,1,1,1,0
+train,mixed_4_a5408d.jpg,itsmeaman03,Apache 2.0,mixed_4,3,1,1,1,0
+train,mixed_7_5f5a67.jpg,mbkinaci,CC0,mixed_7,3,1,1,1,0
 train,mixed_6_b0d32f.jpg,mbkinaci,CC0,mixed_6,3,1,1,1,0
 train,mixed_5_1d87d8.jpg,itsmeaman03,Apache 2.0,mixed_5,3,1,1,1,0
-train,mixed_7_5f5a67.jpg,mbkinaci,CC0,mixed_7,3,1,1,1,0
+train,mixed_4_6d6d5c.jpg,mbkinaci,CC0,mixed_4,3,1,1,1,0
 train,mixed_1_cb203b.jpg,mbkinaci,CC0,mixed_1,3,1,1,1,0
-train,mixed_4_a5408d.jpg,itsmeaman03,Apache 2.0,mixed_4,3,1,1,1,0
-train,mixed_9_7c8a9d.jpg,itsmeaman03,Apache 2.0,mixed_9,3,1,1,1,0
-train,mixed_1_12b029.jpg,itsmeaman03,Apache 2.0,mixed_1,3,1,1,1,0
-train,mixed_5_4902c8.jpg,mbkinaci,CC0,mixed_5,3,1,1,1,0
 train,mixed_9_e576dc.jpg,mbkinaci,CC0,mixed_9,3,1,1,1,0
+train,mixed_1_12b029.jpg,itsmeaman03,Apache 2.0,mixed_1,3,1,1,1,0
+train,mixed_9_7c8a9d.jpg,itsmeaman03,Apache 2.0,mixed_9,3,1,1,1,0
+train,mixed_5_4902c8.jpg,mbkinaci,CC0,mixed_5,3,1,1,1,0
+train,mixed_6_6aad74.jpg,itsmeaman03,Apache 2.0,mixed_6,3,1,1,1,0
+train,mixed_3_666feb.jpg,mbkinaci,CC0,mixed_3,4,1,2,1,0
+train,000000067987_acdda1.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000067987,4,1,1,0,2
 train,mixed_7_e73b14.jpg,itsmeaman03,Apache 2.0,mixed_7,4,2,1,1,0
 train,mixed_3_4d28e4.jpg,itsmeaman03,Apache 2.0,mixed_3,4,2,1,1,0
-train,000000067987_acdda1.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000067987,4,1,1,0,2
-train,mixed_3_666feb.jpg,mbkinaci,CC0,mixed_3,4,1,2,1,0
 train,000000485234_ec683c.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000485234,5,1,2,2,0
 train,mixed_11_cb03ae.jpg,itsmeaman03,Apache 2.0,mixed_11,5,2,2,1,0
-train,000000404271_3213fe.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000404271,6,3,1,2,0
-train,000000230152_86cb43.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000230152,6,0,2,2,2
-train,000000275700_cc7854.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000275700,6,1,0,4,1
 train,000000378790_2e1480.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000378790,6,0,2,2,2
+train,000000230152_86cb43.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000230152,6,0,2,2,2
+train,000000404271_3213fe.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000404271,6,3,1,2,0
 train,000000033946_e3965d.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000033946,6,2,1,3,0
-train,000000141741_dc2c44.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000141741,7,1,2,4,0
+train,000000275700_cc7854.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000275700,6,1,0,4,1
 train,000000263744_f90ce9.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000263744,7,4,1,2,0
+train,000000141741_dc2c44.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000141741,7,1,2,4,0
 train,000000540164_7cac02.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000540164,8,5,2,1,0
-train,mixed_17_4bd1e4.jpg,mbkinaci,CC0,mixed_17,9,2,4,3,0
+train,000000579057_c31569.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000579057,9,2,4,3,0
 train,000000261503_c0da27.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000261503,14,5,1,0,8
 train,000000354382_9b5992.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000354382,2,0,1,0,1
-train,000000039288_30898b.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000039288,5,0,4,0,1
-train,DSC_1380_12kv3r7k_0_3d59dd.jpg,pear640,CC BY 4.0,DSC_1380,1,0,0,0,1
-train,p22_55a912.jpg,gtekx9,MIT,train_p22,1,0,0,0,1
-train,0827_0c5f4b.jpg,gtekx9,MIT,train_0827,1,0,0,0,1
-train,DSC_1364_12kv2r14k_8_c1fc83.jpg,pear640,CC BY 4.0,DSC_1364,1,0,0,0,1
-train,p60_cfbadb.jpg,gtekx9,MIT,train_p60,1,0,0,0,1
-train,p30_363af8.jpg,gtekx9,MIT,train_p30,1,0,0,0,1
-train,p52_708fcc.jpg,gtekx9,MIT,train_p52,1,0,0,0,1
-train,DSC_1398_12kv4r3k_4_bc355c.jpg,pear640,CC BY 4.0,DSC_1398,1,0,0,0,1
-train,p138_ff527e.jpg,gtekx9,MIT,train_p138,1,0,0,0,1
-train,p62_43c5e1.jpg,gtekx9,MIT,train_p62,1,0,0,0,1
-train,DSC_1411_12kv4r16k_9_77abef.jpg,pear640,CC BY 4.0,DSC_1411,1,0,0,0,1
-train,p51_aa93ee.jpg,gtekx9,MIT,train_p51,1,0,0,0,1
-train,1205_423870.jpg,gtekx9,MIT,train_1205,1,0,0,0,1
-train,0807_5392c4.jpg,gtekx9,MIT,train_0807,1,0,0,0,1
-train,DSC_1364_12kv2r14k_10_c3e308.jpg,pear640,CC BY 4.0,DSC_1364,1,0,0,0,1
-train,p76_36320a.jpg,gtekx9,MIT,train_p76,1,0,0,0,1
-train,DSC_1360_12kv2r9k_14_b83d57.jpg,pear640,CC BY 4.0,DSC_1360,1,0,0,0,1
-train,p33_c32928.jpg,gtekx9,MIT,train_p33,1,0,0,0,1
-train,p116_11b950.jpg,gtekx9,MIT,train_p116,1,0,0,0,1
-train,0837_48368f.jpg,gtekx9,MIT,train_0837,1,0,0,0,1
-train,p227_5f36a7.jpg,gtekx9,MIT,train_p227,1,0,0,0,1
-train,0864_c23eb3.jpg,gtekx9,MIT,train_0864,1,0,0,0,1
-train,DSC_1366_12kv2r16k_0_e62595.jpg,pear640,CC BY 4.0,DSC_1366,1,0,0,0,1
-train,8d136404de37a041_jpg.rf.3084a3094de335aaa8feb886a4a7675c_d6b7ee.jpg,lakshaytyagi01,CC0,8d136404de37a041_jpg,1,1,0,0,0
-train,20_Apple_eb6dec.jpg,afsananadia,CC0,20_Apple,1,1,0,0,0
-train,20f5e63d56add5de_jpg.rf.59538a0db8ead4a613a13940c482cc9d_ee4dcb.jpg,lakshaytyagi01,CC0,20f5e63d56add5de_jpg,1,0,0,1,0
-train,24_Apple_1c4188.jpg,afsananadia,CC0,24_Apple,1,1,0,0,0
-train,11f9f018560b311f_jpg.rf.e9c10cc763dcdaefd0ad7b0821febfd3_d83b5a.jpg,lakshaytyagi01,CC0,11f9f018560b311f_jpg,1,0,0,1,0
-train,02_Banana_f78079.jpg,afsananadia,CC0,02_Banana,1,0,1,0,0
-train,086ad91410243048_jpg.rf.e02d7ff03ebbbb9102969e3d9a47b77e_78c909.jpg,lakshaytyagi01,CC0,086ad91410243048_jpg,1,0,0,1,0
-train,08_Orange_9a14d7.jpg,afsananadia,CC0,08_Orange,1,0,0,1,0
-train,dbdae6a1b9f5e18b_jpg.rf.09609f539ec5d3c1910d0cbb003a0d5a_f38483.jpg,lakshaytyagi01,CC0,dbdae6a1b9f5e18b_jpg,1,0,0,1,0
-train,01_Banana_10d147.jpg,afsananadia,CC0,01_Banana,1,0,1,0,0
-train,efa8d72197b7b17f_jpg.rf.b4ef6d098e0658141e94d986b6a63bc2_b0aa10.jpg,lakshaytyagi01,CC0,efa8d72197b7b17f_jpg,1,0,1,0,0
-train,22_Orange_4979c3.jpg,afsananadia,CC0,22_Orange,1,0,0,1,0
-train,75acb5e0bef7904f_jpg.rf.dc140008e4b3291d329fccff38f9390f_d0290d.jpg,lakshaytyagi01,CC0,75acb5e0bef7904f_jpg,1,0,1,0,0
-train,12_Orange_3960ad.jpg,afsananadia,CC0,12_Orange,1,0,0,1,0
-train,2fdf75881f68dd04_jpg.rf.ac52313981a0f6518c1cf49967af4511_259dea.jpg,lakshaytyagi01,CC0,2fdf75881f68dd04_jpg,1,0,1,0,0
-train,22_Apple_3d03ad.jpg,afsananadia,CC0,22_Apple,1,1,0,0,0
-train,DSC_1399_12kv4r4k_0_7452d8.jpg,pear640,CC BY 4.0,DSC_1399,1,0,0,0,1
-train,62029a898f32306b_jpg.rf.349ee7facbc6a8990fab457722da6092_628c1b.jpg,lakshaytyagi01,CC0,62029a898f32306b_jpg,1,0,1,0,0
-train,apple_25_777219.jpg,mbkinaci,CC0,apple_25,1,1,0,0,0
-train,banana_67_1e9263.jpg,itsmeaman03,Apache 2.0,banana_67,1,0,1,0,0
-train,06_Orange_05e5d6.jpeg,afsananadia,CC0,06_Orange,1,0,0,1,0
-train,DSC_1378_12kv3r5k_8_a63b64.jpg,pear640,CC BY 4.0,DSC_1378,1,0,0,0,1
-train,e4c5a40e5eb82364_jpg.rf.d08bd13b1564ed2242c5a821b1c9dad5_4ec0b9.jpg,lakshaytyagi01,CC0,e4c5a40e5eb82364_jpg,1,0,0,1,0
-train,apple_38_593a44.jpg,mbkinaci,CC0,apple_38,1,1,0,0,0
-train,banana_76_a337d1.jpg,itsmeaman03,Apache 2.0,banana_76,1,0,1,0,0
-train,26_Banana_8dd037.jpg,afsananadia,CC0,26_Banana,1,0,1,0,0
-train,DSC_1359_12kv2r8k_0_771d9d.jpg,pear640,CC BY 4.0,DSC_1359,1,0,0,0,1
-train,d075e2e308ff4b0f_jpg.rf.99e1d3b83dd70e452bb70463dd2466ba_4473db.jpg,lakshaytyagi01,CC0,d075e2e308ff4b0f_jpg,1,0,0,1,0
-train,banana_2_4af0c9.jpg,itsmeaman03,Apache 2.0,banana_2,1,0,1,0,0
-train,banana_25_4e0f54.jpg,mbkinaci,CC0,banana_25,1,0,1,0,0
-train,18_Apple_25ce6f.jpg,afsananadia,CC0,18_Apple,1,1,0,0,0
-train,DSC_1361_12kv2rk10_6_df7fd7.jpg,pear640,CC BY 4.0,DSC_1361,1,0,0,0,1
-train,17d444819963c33e_jpg.rf.f77570c8eba961bcb5c595f0f601a71e_8a4976.jpg,lakshaytyagi01,CC0,17d444819963c33e_jpg,1,1,0,0,0
-train,orange_42_e6067d.jpg,itsmeaman03,Apache 2.0,orange_42,1,0,0,1,0
-train,orange_38_555a5f.jpg,mbkinaci,CC0,orange_38,1,0,0,1,0
-train,10_Banana_a308be.jpg,afsananadia,CC0,10_Banana,1,0,1,0,0
-train,DSC_1400_12kv4r5k_0_94ba4d.jpg,pear640,CC BY 4.0,DSC_1400,1,0,0,0,1
-train,cc4a87e9aab8e53f_jpg.rf.3ad0dd27a894a4dcd3e48ccdd244fa81_95be7f.jpg,lakshaytyagi01,CC0,cc4a87e9aab8e53f_jpg,1,0,0,1,0
-train,banana_33_f92bcf.jpg,itsmeaman03,Apache 2.0,banana_33,1,0,1,0,0
-train,banana_9_727d58.jpg,mbkinaci,CC0,banana_9,1,0,1,0,0
-train,19_Banana_715e3a.jpg,afsananadia,CC0,19_Banana,1,0,1,0,0
-train,DSC_1364_12kv2r14k_5_8a4756.jpg,pear640,CC BY 4.0,DSC_1364,1,0,0,0,1
-train,b12ab0684a328d0a_jpg.rf.3790542ed8dd067497ce8587abd7899c_6290a6.jpg,lakshaytyagi01,CC0,b12ab0684a328d0a_jpg,1,0,0,1,0
-train,banana_34_2d80e8.jpg,itsmeaman03,Apache 2.0,banana_34,1,0,1,0,0
-train,orange_35_ef9f6b.jpg,mbkinaci,CC0,orange_35,1,0,0,1,0
-train,19_Orange_ffeaa9.jpg,afsananadia,CC0,19_Orange,1,0,0,1,0
-train,DSC_1402_12kv4r7k_0_0f8362.jpg,pear640,CC BY 4.0,DSC_1402,1,0,0,0,1
-train,4743a4cea3537ea7_jpg.rf.3b6f7e2e052facea0ed1ad30e68fcf33_531178.jpg,lakshaytyagi01,CC0,4743a4cea3537ea7_jpg,1,0,1,0,0
-train,000000571906_ad4a33.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000571906,1,0,1,0,0
-train,orange_73_d89db4.jpg,itsmeaman03,Apache 2.0,orange_73,1,0,0,1,0
-train,banana_24_cc734d.jpg,mbkinaci,CC0,banana_24,1,0,1,0,0
-train,13_Banana_039005.jpg,afsananadia,CC0,13_Banana,1,0,1,0,0
-train,DSC_1384_12kv3r12k_0_9ad5f5.jpg,pear640,CC BY 4.0,DSC_1384,1,0,0,0,1
-train,c4d347e3360540a7_jpg.rf.e2f7ab194a8f83918af31156292e5944_b5d0ff.jpg,lakshaytyagi01,CC0,c4d347e3360540a7_jpg,1,0,1,0,0
-train,000000217494_8a4317.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000217494,1,0,0,1,0
-train,apple_36_c18392.jpg,itsmeaman03,Apache 2.0,apple_36,1,1,0,0,0
-train,orange_46_21dfd0.jpg,mbkinaci,CC0,orange_46,1,0,0,1,0
-train,05_Orange_496421.jpeg,afsananadia,CC0,05_Orange,1,0,0,1,0
-train,DSC_1398_12kv4r3k_7_cdd4f9.jpg,pear640,CC BY 4.0,DSC_1398,1,0,0,0,1
-train,a045_a2949a.jpg,gtekx9,MIT,train_a045,1,1,0,0,0
-train,a9066c613e840878_jpg.rf.7d2b509c013fec2c4198ab0e39dd86f9_f46e1d.jpg,lakshaytyagi01,CC0,a9066c613e840878_jpg,1,1,0,0,0
-train,000000093599_d55547.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000093599,1,0,1,0,0
-train,orange_49_3db141.jpg,itsmeaman03,Apache 2.0,orange_49,1,0,0,1,0
-train,apple_73_9b7722.jpg,mbkinaci,CC0,apple_73,1,1,0,0,0
-train,15_Banana_88be9e.jpg,afsananadia,CC0,15_Banana,1,0,1,0,0
+train,000000097040_bc2ffb.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000097040,5,0,3,0,2
+train,p86_a690af.jpg,gtekx9,MIT,train_p86,1,0,0,0,1
+train,p37_b07b49.jpg,gtekx9,MIT,train_p37,1,0,0,0,1
+train,p21_633de2.jpg,gtekx9,MIT,train_p21,1,0,0,0,1
+train,p184_38ef5b.jpg,gtekx9,MIT,train_p184,1,0,0,0,1
 train,DSC_1354_12kv2r3k_0_848012.jpg,pear640,CC BY 4.0,DSC_1354,1,0,0,0,1
-train,0373_a3fbf9.jpg,gtekx9,MIT,train_0373,1,1,0,0,0
-train,12_HogPlum_26e8b0.jpg,afsananadia,CC0,12_HogPlum,0,0,0,0,0
-train,2514_dcfdef.jpg,gtekx9-negative,MIT,train_1905,0,0,0,0,0
-train,74b6d53af81c22ad_jpg.rf.209929f36842903ae86eb28cd921b5b1_84e3b8.jpg,lakshaytyagi01,CC0,74b6d53af81c22ad_jpg,0,0,0,0,0
-train,000000549098_8b00ee.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000549098,0,0,0,0,0
-train,17_Guava_5cfcc2.jpg,afsananadia,CC0,17_Guava,0,0,0,0,0
-train,0082_a5ca0c.jpg,gtekx9-negative,MIT,test_48,0,0,0,0,0
-train,ccba4d5c164d73c8_jpg.rf.f5f06a96950fa77e1f55d541d219529f_1fbbad.jpg,lakshaytyagi01,CC0,ccba4d5c164d73c8_jpg,0,0,0,0,0
-train,000000106046_6d85c4.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000106046,0,0,0,0,0
-train,14_Litchi_77c099.jpg,afsananadia,CC0,14_Litchi,0,0,0,0,0
-train,0043_cb725a.jpg,gtekx9-negative,MIT,test_9,0,0,0,0,0
-train,581eb5725e549f3d_jpg.rf.05f4ff865190dabf9759529954131221_1cb2ea.jpg,lakshaytyagi01,CC0,581eb5725e549f3d_jpg,0,0,0,0,0
-train,000000336088_64f2f6.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000336088,0,0,0,0,0
+train,p25_06ffb1.jpg,gtekx9,MIT,train_p25,1,0,0,0,1
+train,p181_7b727b.jpg,gtekx9,MIT,train_p181,1,0,0,0,1
+train,p289_f33e7c.jpg,gtekx9,MIT,train_p289,1,0,0,0,1
+train,p46_8f8431.jpg,gtekx9,MIT,train_p46,1,0,0,0,1
+train,p313_258a91.jpg,gtekx9,MIT,train_p313,1,0,0,0,1
+train,p11_0da35e.jpg,gtekx9,MIT,train_p11,1,0,0,0,1
+train,p5_12c6d8.jpg,gtekx9,MIT,train_p5,1,0,0,0,1
+train,p116_11b950.jpg,gtekx9,MIT,train_p116,1,0,0,0,1
+train,p104_baf3ff.jpg,gtekx9,MIT,train_p104,1,0,0,0,1
+train,p36_90f345.jpg,gtekx9,MIT,train_p36,1,0,0,0,1
+train,000000228376_f97e4c.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000228376,1,0,0,0,1
+train,1084_eb1ac8.jpg,gtekx9,MIT,train_1084,1,0,0,0,1
+train,DSC_1406_12kv4r11k_9_136993.jpg,pear640,CC BY 4.0,DSC_1406,1,0,0,0,1
+train,p267_0d3e73.jpg,gtekx9,MIT,train_p267,1,0,0,0,1
+train,p138_ff527e.jpg,gtekx9,MIT,train_p138,1,0,0,0,1
+train,DSC_1366_12kv2r16k_0_e62595.jpg,pear640,CC BY 4.0,DSC_1366,1,0,0,0,1
+train,p246_c66114.jpg,gtekx9,MIT,train_p246,1,0,0,0,1
+train,20f5e63d56add5de_jpg.rf.59538a0db8ead4a613a13940c482cc9d_ee4dcb.jpg,lakshaytyagi01,CC0,20f5e63d56add5de_jpg,1,0,0,1,0
+train,17_Apple_e632bd.jpg,afsananadia,CC0,17_Apple,1,1,0,0,0
+train,1d0628613db62b36_jpg.rf.bfd1a022d55524306d53d086ca426203_7955f8.jpg,lakshaytyagi01,CC0,1d0628613db62b36_jpg,1,0,0,1,0
+train,28_Apple_c299cd.jpg,afsananadia,CC0,28_Apple,1,1,0,0,0
+train,f712f9b77d1601c0_jpg.rf.e99f03c114731be0807dfe521588cf94_a53b79.jpg,lakshaytyagi01,CC0,f712f9b77d1601c0_jpg,1,0,0,1,0
+train,30_Apple_0f5d3e.jpg,afsananadia,CC0,30_Apple,1,1,0,0,0
+train,008469bd8213a981_jpg.rf.fdecc5b31d31858d88156feaf7fbc488_222b34.jpg,lakshaytyagi01,CC0,008469bd8213a981_jpg,1,1,0,0,0
+train,26_Apple_36f35b.jpg,afsananadia,CC0,26_Apple,1,1,0,0,0
+train,DSC_1413_12kv4r18k_0_55d232.jpg,pear640,CC BY 4.0,DSC_1413,1,0,0,0,1
+train,f87ce03870ef7d31_jpg.rf.1526244c69bcf2ef5ba4153d86e29327_e6bd54.jpg,lakshaytyagi01,CC0,f87ce03870ef7d31_jpg,1,0,0,1,0
+train,01_ Apple_c7d29d.jpg,afsananadia,CC0,01_ Apple,1,1,0,0,0
+train,DSC_1360_12kv2r9k_14_b83d57.jpg,pear640,CC BY 4.0,DSC_1360,1,0,0,0,1
+train,2b8cb585918ebf61_jpg.rf.96935ae74621b344b2b95b6cc031eb00_c013d3.jpg,lakshaytyagi01,CC0,2b8cb585918ebf61_jpg,1,0,0,1,0
+train,24_Apple_1c4188.jpg,afsananadia,CC0,24_Apple,1,1,0,0,0
+train,DSC_1411_12kv4r16k_9_77abef.jpg,pear640,CC BY 4.0,DSC_1411,1,0,0,0,1
+train,354a38aedde007a2_jpg.rf.50ae1f0b3ad7c91a87219b891b2f5616_095dbb.jpg,lakshaytyagi01,CC0,354a38aedde007a2_jpg,1,0,0,1,0
+train,21_Orange_844ffb.jpg,afsananadia,CC0,21_Orange,1,0,0,1,0
+train,DSC_1402_12kv4r7k_0_0f8362.jpg,pear640,CC BY 4.0,DSC_1402,1,0,0,0,1
+train,orange_73_fbaf02.jpg,mbkinaci,CC0,orange_73,1,0,0,1,0
+train,c7f6e9534c1fa34c_jpg.rf.304b1a92414cc5472dbeee3aebc4ba8f_e6ce17.jpg,lakshaytyagi01,CC0,c7f6e9534c1fa34c_jpg,1,0,0,1,0
+train,13_Apple_2a90f8.jpg,afsananadia,CC0,13_Apple,1,1,0,0,0
+train,DSC_1412_12kv4r17k_7_eb63f0.jpg,pear640,CC BY 4.0,DSC_1412,1,0,0,0,1
+train,banana_46_51f641.jpg,itsmeaman03,Apache 2.0,banana_46,1,0,1,0,0
+train,269479f138632596_jpg.rf.0687d13484c0e4240ce69169e3e4c5f0_0383c8.jpg,lakshaytyagi01,CC0,269479f138632596_jpg,1,0,0,1,0
+train,orange_13_a90b92.jpg,mbkinaci,CC0,orange_13,1,0,0,1,0
+train,31_Apple_b51377.jpg,afsananadia,CC0,31_Apple,1,1,0,0,0
+train,DSC_1406_12kv4r11k_6_39fa57.jpg,pear640,CC BY 4.0,DSC_1406,1,0,0,0,1
+train,7ca0f9adfa1a4412_jpg.rf.6a967ca9db5ce21243c567137e513746_24a7e2.jpg,lakshaytyagi01,CC0,7ca0f9adfa1a4412_jpg,1,0,0,1,0
+train,banana_39_75fe64.jpg,itsmeaman03,Apache 2.0,banana_39,1,0,1,0,0
+train,orange_41_5a40b4.jpg,mbkinaci,CC0,orange_41,1,0,0,1,0
+train,22_Orange_4979c3.jpg,afsananadia,CC0,22_Orange,1,0,0,1,0
+train,DSC_1399_12kv4r4k_2_31d3b7.jpg,pear640,CC BY 4.0,DSC_1399,1,0,0,0,1
+train,f95636b75d489920_jpg.rf.a8af227044c98bc66f27df35cf22a4ff_da6383.jpg,lakshaytyagi01,CC0,f95636b75d489920_jpg,1,1,0,0,0
+train,apple_72_ce69ca.jpg,itsmeaman03,Apache 2.0,apple_72,1,1,0,0,0
+train,banana_46_00eb6b.jpg,mbkinaci,CC0,banana_46,1,0,1,0,0
+train,DSC_1359_12kv2r8k_0_771d9d.jpg,pear640,CC BY 4.0,DSC_1359,1,0,0,0,1
+train,20_Apple_eb6dec.jpg,afsananadia,CC0,20_Apple,1,1,0,0,0
+train,ff5fd9c3c624b7dc_jpg.rf.f0751c9c3aa4519ea3c9d6a8c978a88a_df58e6.jpg,lakshaytyagi01,CC0,ff5fd9c3c624b7dc_jpg,1,1,0,0,0
+train,orange_46_948cbf.jpg,itsmeaman03,Apache 2.0,orange_46,1,0,0,1,0
+train,apple_73_9b7722.jpg,mbkinaci,CC0,apple_73,1,1,0,0,0
+train,29_Apple_dd2028.jpg,afsananadia,CC0,29_Apple,1,1,0,0,0
+train,DSC_1399_12kv4r4k_0_7452d8.jpg,pear640,CC BY 4.0,DSC_1399,1,0,0,0,1
+train,dd6a32d6f8679f11_jpg.rf.643a04991fbf870605b9fcd0f41ef89f_865f90.jpg,lakshaytyagi01,CC0,dd6a32d6f8679f11_jpg,1,1,0,0,0
+train,orange_13_1ccb6e.jpg,itsmeaman03,Apache 2.0,orange_13,1,0,0,1,0
+train,banana_71_7a58b0.jpg,mbkinaci,CC0,banana_71,1,0,1,0,0
+train,DSC_1362_12kv2r12k_0_28b5d7.jpg,pear640,CC BY 4.0,DSC_1362,1,0,0,0,1
+train,11_Apple_7de4bc.jpg,afsananadia,CC0,11_Apple,2,2,0,0,0
+train,9cd22503f995c75b_jpg.rf.32630fb76e2192dfce1ed6dfd3fe6363_b9672e.jpg,lakshaytyagi01,CC0,9cd22503f995c75b_jpg,1,1,0,0,0
+train,orange_30_2f0338.jpg,itsmeaman03,Apache 2.0,orange_30,1,0,0,1,0
+train,apple_22_9bebaa.jpg,mbkinaci,CC0,apple_22,1,1,0,0,0
+train,DSC_1358_12kv2r7k_9_77ac0b.jpg,pear640,CC BY 4.0,DSC_1358,1,0,0,0,1
+train,7e6a885c298febf5_jpg.rf.ef8de78638dcee349a0c2ff888364bb0_4d6138.jpg,lakshaytyagi01,CC0,7e6a885c298febf5_jpg,1,0,0,1,0
+train,orange_71_462a3d.jpg,itsmeaman03,Apache 2.0,orange_71,1,0,0,1,0
+train,orange_12_89acd8.jpg,mbkinaci,CC0,orange_12,1,0,0,1,0
+train,DSC_1380_12kv3r7k_0_3d59dd.jpg,pear640,CC BY 4.0,DSC_1380,1,0,0,0,1
+train,97a8c8dbcb029578_jpg.rf.124a38403951fcaad432963ebb2d3b83_cf9d57.jpg,lakshaytyagi01,CC0,97a8c8dbcb029578_jpg,1,1,0,0,0
+train,orange_35_46ce2d.jpg,itsmeaman03,Apache 2.0,orange_35,1,0,0,1,0
+train,orange_33_b41385.jpg,mbkinaci,CC0,orange_33,1,0,0,1,0
+train,DSC_1413_12kv4r18k_10_c07f75.jpg,pear640,CC BY 4.0,DSC_1413,1,0,0,0,1
+train,000000210267_8cf51e.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000210267,1,1,0,0,0
+train,628a5d5812f1af80_jpg.rf.e3abf0b6be01437dc2383a02f7563068_a900b8.jpg,lakshaytyagi01,CC0,628a5d5812f1af80_jpg,1,0,0,1,0
+train,banana_73_6c94b5.jpg,itsmeaman03,Apache 2.0,banana_73,1,0,1,0,0
+train,orange_38_555a5f.jpg,mbkinaci,CC0,orange_38,1,0,0,1,0
+train,DSC_1380_12kv3r7k_2_690d00.jpg,pear640,CC BY 4.0,DSC_1380,2,0,0,0,2
+train,000000281060_a51920.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000281060,1,1,0,0,0
+train,767a742e0a1784a0_jpg.rf.5f5dfb2f6a5ed7cc71eaa29f70a91527_6d351b.jpg,lakshaytyagi01,CC0,767a742e0a1784a0_jpg,1,0,0,1,0
+train,orange_44_11b615.jpg,itsmeaman03,Apache 2.0,orange_44,1,0,0,1,0
+train,banana_36_f9e93a.jpg,mbkinaci,CC0,banana_36,1,0,1,0,0
+train,16_Guava_8c0d83.jpg,afsananadia,CC0,16_Guava,0,0,0,0,0
+train,1964_8bf228.jpg,gtekx9-negative,MIT,validation_390,0,0,0,0,0
+train,5769f1bb87930422_jpg.rf.9556358843916f7a641342f24179880e_8cd490.jpg,lakshaytyagi01,CC0,5769f1bb87930422_jpg,0,0,0,0,0
+train,000000206787_dc3848.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000206787,0,0,0,0,0
+train,21_HogPlum_92180f.jpg,afsananadia,CC0,21_HogPlum,0,0,0,0,0
+train,2574_9008dd.jpg,gtekx9-negative,MIT,validation_491,0,0,0,0,0
+train,04a0f952461f91e7_jpg.rf.b4d8eb1f7343ccabed81d070988dec14_e15cd0.jpg,lakshaytyagi01,CC0,04a0f952461f91e7_jpg,0,0,0,0,0
+train,000000035397_5e3b2b.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000035397,0,0,0,0,0
+train,13_Grapes_50a2be.jpg,afsananadia,CC0,13_Grapes,0,0,0,0,0
+train,0253_0c720c.jpg,gtekx9-negative,MIT,test_159,0,0,0,0,0
+train,3728d22acea4a8a6_jpg.rf.9f2f3b5efcf801486034ebd657b794b5_9ea802.jpg,lakshaytyagi01,CC0,3728d22acea4a8a6_jpg,0,0,0,0,0
+train,000000480005_30b2a8.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000480005,0,0,0,0,0
+train,02_Mango_91fbaa.jpg,afsananadia,CC0,02_Mango,0,0,0,0,0
+train,2547_fac288.jpg,gtekx9-negative,MIT,train_1932,0,0,0,0,0
+train,278e9d3f55e2d94b_jpg.rf.a7b890b36308c1b35490480999fb74f0_f974b7.jpg,lakshaytyagi01,CC0,278e9d3f55e2d94b_jpg,0,0,0,0,0
+train,000000254520_a0f9db.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000254520,0,0,0,0,0
+train,19_Papaya_dbe486.jpg,afsananadia,CC0,19_Papaya,0,0,0,0,0
+train,2056_409095.jpg,gtekx9-negative,MIT,validation_404,0,0,0,0,0
+train,00b6c796919ea125_jpg.rf.86e4361181a1e5a5e31da529e16d85cd_0d58e9.jpg,lakshaytyagi01,CC0,00b6c796919ea125_jpg,0,0,0,0,0
+train,000000523669_fce0e4.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000523669,0,0,0,0,0
+train,07_Grapes_69a964.jpg,afsananadia,CC0,07_Grapes,0,0,0,0,0
+train,1272_4425d7.jpg,gtekx9-negative,MIT,train_941,0,0,0,0,0
+train,578bd64f7dc2763b_jpg.rf.4d505b3f6a7c6abe57104ed67a344d84_500f15.jpg,lakshaytyagi01,CC0,578bd64f7dc2763b_jpg,0,0,0,0,0
+train,000000260359_456962.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000260359,0,0,0,0,0
 train,01_Guava_1457b0.jpeg,afsananadia,CC0,01_Guava,0,0,0,0,0
-train,m129_cff74c.jpg,gtekx9-negative,MIT,validation_684,0,0,0,0,0
-train,73a5e1976d9f2d10_jpg.rf.b938d8a88aea35525f4487f957cc5be4_b01e87.jpg,lakshaytyagi01,CC0,73a5e1976d9f2d10_jpg,0,0,0,0,0
-train,000000328847_102ce3.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000328847,0,0,0,0,0
-train,17_Grapes_b6a055.jpg,afsananadia,CC0,17_Grapes,0,0,0,0,0
-train,1661_e50950.jpg,gtekx9-negative,MIT,train_1243,0,0,0,0,0
-train,0939c77bf0235296_jpg.rf.6c815283f3ebfe69f1d0c169e47713e9_ef7274.jpg,lakshaytyagi01,CC0,0939c77bf0235296_jpg,0,0,0,0,0
-train,000000436665_aa9cd0.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000436665,0,0,0,0,0
-train,13_HogPlum_dd9e76.jpg,afsananadia,CC0,13_HogPlum,0,0,0,0,0
-train,0249_e41bdd.jpg,gtekx9-negative,MIT,test_155,0,0,0,0,0
-train,0d02b351c93580a8_jpg.rf.4bf4e9ab37ea700fc8c08fb44bc57df9_617e6c.jpg,lakshaytyagi01,CC0,0d02b351c93580a8_jpg,0,0,0,0,0
-train,000000487182_c210f5.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000487182,0,0,0,0,0
-train,05_Jackfruit_1272d1.jpg,afsananadia,CC0,05_Jackfruit,0,0,0,0,0
-train,2059_483a8a.jpg,gtekx9-negative,MIT,validation_405,0,0,0,0,0
-train,0cf643fb1ab9a77a_jpg.rf.de9baac6d5591edc04fab04f40b815fc_715f44.jpg,lakshaytyagi01,CC0,0cf643fb1ab9a77a_jpg,0,0,0,0,0
-train,000000497930_265a60.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000497930,0,0,0,0,0
-train,22_Grapes_fee3ae.jpg,afsananadia,CC0,22_Grapes,0,0,0,0,0
-train,2856_bba0b9.jpg,gtekx9-negative,MIT,train_2182,0,0,0,0,0
+train,pine276_4c7e58.jpg,gtekx9-negative,MIT,validation_757,0,0,0,0,0
+train,143607df859c12d5_jpg.rf.5af362c0e963fb411a050ed9bbf4bd80_e68f3b.jpg,lakshaytyagi01,CC0,143607df859c12d5_jpg,0,0,0,0,0
+train,000000335344_c9c291.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000335344,0,0,0,0,0
+train,02_Papaya_5562e7.jpg,afsananadia,CC0,02_Papaya,0,0,0,0,0
+train,3115_af928c.jpg,gtekx9-negative,MIT,validation_598,0,0,0,0,0
 val,000000417602_80ff0d.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000417602,257,103,29,85,40
-val,84ad1362a37f624f_jpg.rf.a0bd91dbfb6691f05bb400624f4abdf3_5f576e.jpg,lakshaytyagi01,CC0,84ad1362a37f624f_jpg,1,0,0,1,0
-val,orange_59_cd7d71.jpg,mbkinaci,CC0,orange_59,1,0,0,1,0
-val,orange_35_46ce2d.jpg,itsmeaman03,Apache 2.0,orange_35,1,0,0,1,0
-val,30_Apple_0f5d3e.jpg,afsananadia,CC0,30_Apple,1,1,0,0,0
-val,DSC_1382_12kv3r9k_3_69d62a.jpg,pear640,CC BY 4.0,DSC_1382,1,0,0,0,1
-val,0236_1df144.jpg,gtekx9,MIT,train_0236,1,1,0,0,0
-val,a18019082a32b5d8_jpg.rf.14701c2bd3962f9b02a5e81d3e8c7b82_4cceb8.jpg,lakshaytyagi01,CC0,a18019082a32b5d8_jpg,1,0,1,0,0
-val,000000416440_1d9c24.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000416440,1,1,0,0,0
-val,banana_53_b5ec9b.jpg,itsmeaman03,Apache 2.0,banana_53,1,0,1,0,0
-val,DSC_1352_12kv2r1k_1_e8c68e.jpg,pear640,CC BY 4.0,DSC_1352,1,0,0,0,1
-val,orange_11_ca533b.jpg,mbkinaci,CC0,orange_11,1,0,0,1,0
-val,p181_7b727b.jpg,gtekx9,MIT,train_p181,1,0,0,0,1
-val,01_ Apple_c7d29d.jpg,afsananadia,CC0,01_ Apple,1,1,0,0,0
-val,bd6a3aca8808f8ee_jpg.rf.2c4345cd511ea4a2b38256445517301c_a43f70.jpg,lakshaytyagi01,CC0,bd6a3aca8808f8ee_jpg,1,1,0,0,0
-val,000000550410_ee9bea.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000550410,1,0,1,0,0
-val,apple_40_4b49b6.jpg,mbkinaci,CC0,apple_40,1,1,0,0,0
-val,DSC_1406_12kv4r11k_9_136993.jpg,pear640,CC BY 4.0,DSC_1406,1,0,0,0,1
-val,0352_070727.jpg,gtekx9,MIT,train_0352,1,1,0,0,0
-val,18_Banana_980a2f.jpg,afsananadia,CC0,18_Banana,1,0,1,0,0
-val,banana_57_02f245.jpg,itsmeaman03,Apache 2.0,banana_57,1,0,1,0,0
-val,f3521ab9e759e879_jpg.rf.4324e3d0cc2c78d0fed6b0f07318905b_ce19ff.jpg,lakshaytyagi01,CC0,f3521ab9e759e879_jpg,1,0,1,0,0
-val,000000034825_567e94.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000034825,1,1,0,0,0
-val,orange_64_ec19b1.jpg,mbkinaci,CC0,orange_64,1,0,0,1,0
-val,a111_6ac097.jpg,gtekx9,MIT,train_a111,1,1,0,0,0
-val,17_Apple_e632bd.jpg,afsananadia,CC0,17_Apple,1,1,0,0,0
-val,DSC_1358_12kv2r7k_9_77ac0b.jpg,pear640,CC BY 4.0,DSC_1358,1,0,0,0,1
-val,apple_38_10796d.jpg,itsmeaman03,Apache 2.0,apple_38,1,1,0,0,0
-val,85662ade490303a4_jpg.rf.08fce3562843c876d747fbf7fbb535c1_5d01ca.jpg,lakshaytyagi01,CC0,85662ade490303a4_jpg,1,0,0,1,0
-val,000000160886_d1b0ce.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000160886,1,0,1,0,0
-val,a076_7b2709.jpg,gtekx9,MIT,train_a076,1,1,0,0,0
-val,apple_36_0a7108.jpg,mbkinaci,CC0,apple_36,1,1,0,0,0
+val,cb0a8915ce9ed753_jpg.rf.4f423dd947b29d0f984f6bd8b7e5d714_bbfbd6.jpg,lakshaytyagi01,CC0,cb0a8915ce9ed753_jpg,1,1,0,0,0
+val,orange_60_b0d532.jpg,itsmeaman03,Apache 2.0,orange_60,1,0,0,1,0
+val,18_Apple_25ce6f.jpg,afsananadia,CC0,18_Apple,1,1,0,0,0
+val,p174_a7683b.jpg,gtekx9,MIT,train_p174,1,0,0,0,1
+val,apple_56_2ba38c.jpg,mbkinaci,CC0,apple_56,1,1,0,0,0
+val,DSC_1400_12kv4r5k_0_94ba4d.jpg,pear640,CC BY 4.0,DSC_1400,1,0,0,0,1
+val,39d8aada1524942f_jpg.rf.155035263fbc4f8756d34c1025b38c38_ec6dd8.jpg,lakshaytyagi01,CC0,39d8aada1524942f_jpg,1,1,0,0,0
+val,000000503761_252796.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000503761,1,1,0,0,0
 val,apple_19_1ebf9b.jpg,itsmeaman03,Apache 2.0,apple_19,1,1,0,0,0
-val,DSC_1413_12kv4r18k_0_55d232.jpg,pear640,CC BY 4.0,DSC_1413,1,0,0,0,1
-val,21_Orange_844ffb.jpg,afsananadia,CC0,21_Orange,1,0,0,1,0
-val,000000324809_58235a.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000324809,1,0,1,0,0
-val,dbf149659c0cba44_jpg.rf.a141674d82c68035c197f0b1f6cca83b_e55e3d.jpg,lakshaytyagi01,CC0,dbf149659c0cba44_jpg,1,0,1,0,0
+val,a027_bdb489.jpg,gtekx9,MIT,train_a027,1,1,0,0,0
+val,orange_49_4bd4e9.jpg,mbkinaci,CC0,orange_49,1,0,0,1,0
+val,12_Apple_1ded83.jpg,afsananadia,CC0,12_Apple,1,1,0,0,0
+val,DSC_1382_12kv3r9k_12_88f611.jpg,pear640,CC BY 4.0,DSC_1382,1,0,0,0,1
+val,f88c11ff7d959391_jpg.rf.b98363acccfa107da522863572c3a253_df050d.jpg,lakshaytyagi01,CC0,f88c11ff7d959391_jpg,1,0,0,1,0
+val,banana_25_5762f3.jpg,itsmeaman03,Apache 2.0,banana_25,1,0,1,0,0
+val,000000199923_612a47.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000199923,1,1,0,0,0
+val,0099_7f812f.jpg,gtekx9,MIT,train_0099,1,1,0,0,0
+val,apple_70_d433f3.jpg,mbkinaci,CC0,apple_70,1,1,0,0,0
+val,DSC_1384_12kv3r12k_0_9ad5f5.jpg,pear640,CC BY 4.0,DSC_1384,1,0,0,0,1
+val,32_Apple_75115d.jpg,afsananadia,CC0,32_Apple,1,1,0,0,0
+val,6b179b76bb1a82b1_jpg.rf.8198f0021bcc4229646b73b71ec97c81_69d652.jpg,lakshaytyagi01,CC0,6b179b76bb1a82b1_jpg,1,0,0,1,0
+val,orange_26_ece948.jpg,itsmeaman03,Apache 2.0,orange_26,1,0,0,1,0
+val,000000364228_2ebf92.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000364228,1,1,0,0,0
 val,0073_5b369c.jpg,gtekx9,MIT,train_0073,1,1,0,0,0
-val,banana_71_1d994c.jpg,itsmeaman03,Apache 2.0,banana_71,1,0,1,0,0
-val,banana_13_2f32c1.jpg,mbkinaci,CC0,banana_13,1,0,1,0,0
+val,banana_39_84bf3d.jpg,mbkinaci,CC0,banana_39,1,0,1,0,0
+val,DSC_1364_12kv2r14k_10_c3e308.jpg,pear640,CC BY 4.0,DSC_1364,1,0,0,0,1
+val,22_Apple_3d03ad.jpg,afsananadia,CC0,22_Apple,1,1,0,0,0
+val,e912ba0c008c63ea_jpg.rf.86dd5d44268477dd0a975ac2f8656247_747469.jpg,lakshaytyagi01,CC0,e912ba0c008c63ea_jpg,1,1,0,0,0
+val,orange_63_215af1.jpg,itsmeaman03,Apache 2.0,orange_63,1,0,0,1,0
+val,000000491684_4204c5.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000491684,1,1,0,0,0
+val,a035_54bcb9.jpg,gtekx9,MIT,train_a035,1,1,0,0,0
+val,orange_55_af4f39.jpg,mbkinaci,CC0,orange_55,1,0,0,1,0
+val,DSC_1361_12kv2rk10_6_df7fd7.jpg,pear640,CC BY 4.0,DSC_1361,1,0,0,0,1
+val,21_Apple_4b30a3.jpg,afsananadia,CC0,21_Apple,1,1,0,0,0
+val,1ee83c7f69c825e7_jpg.rf.aec353a23347268e1c74ba3777a016d3_e2499c.jpg,lakshaytyagi01,CC0,1ee83c7f69c825e7_jpg,1,1,0,0,0
+val,orange_42_e6067d.jpg,itsmeaman03,Apache 2.0,orange_42,1,0,0,1,0
+val,000000304757_1e02c5.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000304757,1,1,0,0,0
+val,p24_1e7b7e.jpg,gtekx9,MIT,train_p24,1,0,0,0,1
+val,apple_20_ba9891.jpg,mbkinaci,CC0,apple_20,1,1,0,0,0
+val,27_Grapes_316725.jpg,afsananadia,CC0,27_Grapes,0,0,0,0,0
+val,lemon220_cb9c14.jpg,gtekx9-negative,MIT,train_2738,0,0,0,0,0
+val,6c37deb3c39705fc_jpg.rf.e67247b030e0da543dee94b8ce4b0c34_2e62da.jpg,lakshaytyagi01,CC0,6c37deb3c39705fc_jpg,0,0,0,0,0
+val,000000401288_f06a98.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000401288,0,0,0,0,0
 val,05_Papaya_5b7890.jpg,afsananadia,CC0,05_Papaya,0,0,0,0,0
-val,1869_3278cd.jpg,gtekx9-negative,MIT,validation_363,0,0,0,0,0
-val,2a3b5ee4f6b8d51c_jpg.rf.8bb02c3bd69205d81f280ab706a86302_0911aa.jpg,lakshaytyagi01,CC0,2a3b5ee4f6b8d51c_jpg,0,0,0,0,0
-val,000000364803_e0b2fb.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000364803,0,0,0,0,0
-val,20_Litchi_cdb716.jpg,afsananadia,CC0,20_Litchi,0,0,0,0,0
-val,2566_dccdbd.jpg,gtekx9-negative,MIT,validation_487,0,0,0,0,0
-val,8c32c99592a5ea2e_jpg.rf.ed4ee5a9a84c426b719ab63ed729530f_d1b1c2.jpg,lakshaytyagi01,CC0,8c32c99592a5ea2e_jpg,0,0,0,0,0
-val,000000513899_7517a0.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000513899,0,0,0,0,0
-val,32_HogPlum_696d71.jpg,afsananadia,CC0,32_HogPlum,0,0,0,0,0
-val,2316_2c03b7.jpg,gtekx9-negative,MIT,validation_446,0,0,0,0,0
+val,1400_5863a6.jpg,gtekx9-negative,MIT,train_1044,0,0,0,0,0
+val,41a467354e774e2b_jpg.rf.56d97c6df17e5e5b99628379bcc172f3_721b17.jpg,lakshaytyagi01,CC0,41a467354e774e2b_jpg,0,0,0,0,0
+val,000000092679_87e31e.jpg,lvis_fruits,MIT annotations; LVIS images CC BY 4.0,000000092679,0,0,0,0,0
+val,18_HogPlum_015eae.jpg,afsananadia,CC0,18_HogPlum,0,0,0,0,0
+val,pine208_a79efb.jpg,gtekx9-negative,MIT,train_3015,0,0,0,0,0

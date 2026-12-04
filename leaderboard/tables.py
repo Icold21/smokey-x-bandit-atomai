@@ -38,6 +38,8 @@ def table(df, columns, headers, digits=3, sort=None, ascending=False):
 
 def main():
     lb = pd.read_csv(RESULTS / "leaderboard.csv")
+    if "commercial" in lb.columns:
+        lb = lb[lb.commercial.astype(bool)]
     base = lb[~lb.model.str.contains(r"\+", regex=True)]
     pearfix = lb[lb.model.str.contains(r"\+", regex=True)]
 
@@ -66,6 +68,8 @@ def main():
                     sort="mAP50_4"))
 
     hard = pd.read_csv(RESULTS / "leaderboard_hard.csv")
+    if "commercial" in hard.columns:
+        hard = hard[hard.commercial.astype(bool)]
     hard = hard[~hard.model.str.contains(r"\+", regex=True)]
     print("\n### HARD")
     print(table(hard, ["model", "hard3_mAP50", "hard3_mAP50_95", "hard3_precision",
@@ -77,6 +81,8 @@ def main():
                 sort="hard3_mAP50"))
 
     empty = pd.read_csv(RESULTS / "leaderboard_empty.csv")
+    if "commercial" in empty.columns:
+        empty = empty[empty.commercial.astype(bool)]
     empty = empty[~empty.model.str.contains(r"\+", regex=True)]
     print("\n### EMPTY")
     print(table(empty, ["model", "empty_images", "empty_fp_total", "empty_fp_per_image",

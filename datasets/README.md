@@ -18,6 +18,7 @@ data/fruitbench/
   annotations/test.json
   annotations/hard.json
   annotations/empty.json
+  annotations/holdout_audit.json
   annotations/stats.json
   manifest.csv
 ```
@@ -70,6 +71,13 @@ fruit.
 - `val_tune.json` is `val` without LVIS validation. LVIS validation is extremely
   banana-heavy and otherwise pulls the global threshold to 0.02. Threshold tuning
   uses `val_tune`; LVIS images still contribute to train and test.
+- `fill_holdout.py` moves whole groups from train to test until every class has at
+  least 1,200 boxes. Candidates are rejected if their 256-bit dHash is within 8
+  bits of any image left in train/val/dev or another test image, so balancing
+  cannot introduce a near-duplicate leak. No image or box is dropped.
+- `holdout_audit.py` re-checks file-name, group and dHash overlap and writes
+  `annotations/holdout_audit.json`. `tests/test_holdout.py` fails if the audit
+  finds a near-duplicate at distance <= 8.
 - `hard.json` and `empty.json` are fixed sub-views of `test`. They never influence
   threshold tuning.
 

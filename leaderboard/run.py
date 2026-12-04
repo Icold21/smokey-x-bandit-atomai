@@ -82,8 +82,10 @@ def predict(model_name, split, floor, limit=None, force=False):
 def run_one(name, floor, limit, force):
     spec = MODELS[name]
     classes = spec["classes"]
-    val_preds, _ = predict(name, "val", floor, limit, force)
     tune_split = "val_tune" if (DATA / "annotations" / "val_tune.json").exists() else "val"
+    # Only the tuning view is needed for the threshold; predicting full `val`
+    # wastes GPU time on the banana-heavy LVIS slice.
+    val_preds, _ = predict(name, tune_split, floor, limit, force)
     conf = tune(load_gt(tune_split), val_preds, classes)
     test_preds, meta = predict(name, "test", floor, limit, force)
     # Dev is only used to fit ensemble weights; it never touches val/test.
@@ -99,7 +101,8 @@ def run_one(name, floor, limit, force):
     empty = empty_metrics(load_gt("empty"), test_preds, ALL, conf) if (DATA / "annotations/empty.json").exists() else {}
     pear = full["per_class"].get("pear", {})
     row = dict(
-        model=name, kind=spec["kind"], open_vocab=spec["open_vocab"], conf=round(conf, 2),
+        model=name, kind=spec["kind"], open_vocab=spec["open_vocab"],
+        commercial=spec.get("commercial", True), conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
         mAP75_3=common.get("mAP75"), mAP90_3=common.get("mAP90"),
         precision_3=common["precision"], recall_3=common["recall"],

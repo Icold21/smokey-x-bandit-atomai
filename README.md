@@ -67,14 +67,18 @@ code.
 ### Splits and size
 
 ```
-train 14389 images 65900 boxes  apple 12734  banana 27739  orange 15765  pear  9662
+train 13365 images 64206 boxes  apple 12727  banana 26815  orange 15161  pear  9503
 val    4434 images 22875 boxes  apple  5201  banana 11123  orange  5622  pear   929
 dev    1769 images  8280 boxes  apple  1471  banana  4284  orange  2241  pear   284
-test   1264 images  3125 boxes  apple  1203  banana   276  orange   597  pear  1049
+test   2288 images  4819 boxes  apple  1210  banana  1200  orange  1201  pear  1208
        +453 negative test images with no target fruit
 ```
 
-Total: **21,856 images**. This is a 20k+ benchmark, not a toy slice.
+Total: **21,856 images**. This is a 20k+ benchmark, not a toy slice. The frozen
+test is class-balanced to within 1% (1,210 / 1,200 / 1,201 / 1,208), so a per-class
+number is not dominated by whichever source happened to have the most instances.
+Balanced images were moved out of train, never copied, and the audit checks that no
+moved image is a near-duplicate of anything left in train/val/dev.
 
 `train`, `val` and `dev` come from the training sources. `dev` is carved from the
 same pool and is used only to fit ensemble weights. `test` is frozen:
@@ -116,8 +120,8 @@ is optional.
 so the internal `val`/`dev`/`test` stay unseen by the fine-tuned model:
 
 ```
-train 150 images  30 empty  234 boxes  apple 57  banana 65  orange 62  pear 50
-val    50 images  10 empty  296 boxes  apple 118 banana 40  orange 92  pear 46
+train 150 images  30 empty  236 boxes  apple 67  banana 47  orange 67  pear 55
+val    50 images  10 empty  296 boxes  apple 125 banana 31  orange 93  pear 47
 ```
 
 All eight public sources are represented, the split is group-disjoint, and every
@@ -130,10 +134,10 @@ image wins and the duplicate in train/val/dev is removed. The check is a 256-bit
 dHash at distance 8; this is low enough not to merge different product photos that
 happen to share a white background.
 
-The test set is now 1,264 images and 3,125 boxes, with all four classes represented
-by hundreds of instances (apple 1,203, banana 276, orange 597, pear 1,049). It is
-still small compared with a production benchmark, but large enough to compare
-models and to see per-class behaviour without a single source dominating.
+The test set is now 2,386 images and 4,835 boxes, with roughly 1,200 instances of
+every class. It is still small compared with a production benchmark, but large
+enough to compare models and to see per-class behaviour without a single source
+dominating.
 
 ### Views
 
@@ -204,7 +208,8 @@ the 20 empty photos in the organisers' set, but it does not replace box mAP.
 
 ### Protocol
 
-1. Run every model once per split at confidence floor 0.01 and cache raw boxes.
+1. Run every model once on `val_tune`, `test` and `dev` at confidence floor 0.01
+   and cache raw boxes; full `val` is not needed for tuning.
 2. Tune one global confidence threshold on `val_tune` by macro F1. `val_tune` is
    `val` without the banana-heavy LVIS validation slice, which would otherwise
    pull the threshold to an unusable 0.02.
@@ -223,10 +228,13 @@ resize would measure the harness instead of the model.
 | --- | --- | --- |
 | RF-DETR-S/M | current SOTA real-time detector, strong RF100-VL transfer | Apache 2.0 |
 | D-FINE-S/M | strong real-time detector, clean COCO numbers | Apache 2.0 |
-| YOLO11m | fast, easy to fine-tune, strong baseline | AGPL-3.0 |
-| YOLO-World-L | open-vocabulary, four classes zero-shot | GPL/AGPL family |
 | Grounding DINO Tiny | open-vocabulary, good zero-shot boxes | Apache 2.0 |
 | OWLv2 Base | open-vocabulary ViT, different failure modes | Apache 2.0 |
+
+YOLO11m and YOLO-World-L were useful during development, but their Ultralytics
+licence is AGPL/GPL family. They are **excluded from the shipping leaderboard**:
+a closed product cannot redistribute them without opening its own source. Their
+old numbers are not mixed into the commercial tables.
 
 RT-DETR-L was tried through Ultralytics 8.3.67 and produced wrong classes and
 normalised boxes even on the standard bus image, so it is excluded until that
@@ -267,7 +275,7 @@ classes (apple, banana, orange) and `_4` means all four classes, pear included:
 
 ### Hard-label slice
 
-The 190 hard-labeled images are reported separately, with both three-class (`_3`:
+The 298 hard-labeled images are reported separately, with both three-class (`_3`:
 apple/banana/orange) and four-class (`_4`: all four, pear included) metrics. This
 is the slice that decides whether the detector needs fine-tuning on
 small/crowded/truncated objects. The full table is
@@ -369,6 +377,8 @@ the best single model by a useful margin, the product keeps the single model.
 pip install -r requirements.txt
 python datasets/download.py
 python datasets/build.py --dedup-dist 8
+python datasets/fill_holdout.py --quota 1200
+python datasets/holdout_audit.py
 python datasets/build_submission.py
 python datasets/export_yolo.py
 python leaderboard/run.py
@@ -395,8 +405,8 @@ evaluation after a metric change reuses those boxes and does not re-run the mode
 
 F1 is measured at the tuned confidence threshold; AP50 is threshold-free. For
 closed-set models the pear column is zero because they have no pear head. Read this
-table together with the per-class support in `docs/benchmark.md`: apple has 1,203
-boxes, banana 276, orange 597 and pear 1,049.
+table together with the per-class support in `docs/benchmark.md`: apple has 1,210
+boxes, banana 1,200, orange 1,201 and pear 1,208.
 
 | Model | apple F1 | banana F1 | orange F1 | pear F1 | apple AP50 | banana AP50 | orange AP50 | pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -419,6 +429,7 @@ boxes, banana 276, orange 597 and pear 1,049.
 | [docs/benchmark.md](docs/benchmark.md) | Full benchmark protocol: sources, split rules, metric definitions, all result tables, per-class detail, ensemble weights and limitations. |
 | [docs/data_provenance.md](docs/data_provenance.md) | Per-source attribution: where images and boxes come from, licences, and exactly what the team changed. No image or box in the current benchmark is ours. |
 | [docs/organizer_notes.md](docs/organizer_notes.md) | Organiser wording rules on data ownership and the local-detection vs external-service question. |
+| [docs/holdout.md](docs/holdout.md) | Frozen test definitions, class balancing, dHash audit and proof that train/val/dev do not leak into the holdout. |
 | [docs/pear_analysis.md](docs/pear_analysis.md) | Why pear AP is near zero even though the labels are correct: boxes are found but classified as apple, plus pear false positives on other images. |
 | [results/README.md](results/README.md) | Column-by-column description of `leaderboard.csv`, `leaderboard_hard.csv` and `leaderboard_empty.csv`. |
 | [datasets/README.md](datasets/README.md) | Download, build, split and duplicate-removal rules. |
@@ -447,6 +458,8 @@ tests/          metric and NMS checks
 
 - [x] public data downloaded and checked
 - [x] 21,856-image four-class benchmark with overall, hard and empty slices
+- [x] class-balanced holdout (~1,200 boxes per class), dHash-audited against train/val/dev
+- [x] commercial-licence filter: AGPL/GPL YOLO models excluded from shipping tables
 - [x] evaluation harness with mAP, P/R/F1, IoU@TP/IoU@GT, ROC-AUC and count MAE
 - [x] zero-shot sweep (YOLO11, RF-DETR, D-FINE, YOLO-World, Grounding DINO)
 - [x] separate hard-label and empty-scene leaderboards

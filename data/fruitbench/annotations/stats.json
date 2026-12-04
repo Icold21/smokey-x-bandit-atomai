@@ -1,21 +1,21 @@
 {
  "train": {
-  "images": 14389,
-  "boxes": 65900,
+  "images": 13365,
+  "boxes": 64206,
   "empty_images": 7891,
-  "apple": 12734,
-  "banana": 27739,
-  "orange": 15765,
-  "pear": 9662,
+  "apple": 12727,
+  "banana": 26815,
+  "orange": 15161,
+  "pear": 9503,
   "sources": {
-   "mbkinaci": 157,
-   "gtekx9": 625,
-   "pear640": 621,
+   "mbkinaci": 155,
+   "gtekx9": 601,
+   "pear640": 587,
    "gtekx9-negative": 2500,
    "itsmeaman03": 152,
-   "afsananadia": 234,
-   "lakshaytyagi01": 5406,
-   "lvis_fruits": 4694
+   "afsananadia": 183,
+   "lakshaytyagi01": 4949,
+   "lvis_fruits": 4238
   }
  },
  "val": {
@@ -56,22 +56,22 @@
   }
  },
  "test": {
-  "images": 1264,
-  "boxes": 3125,
+  "images": 2288,
+  "boxes": 4819,
   "empty_images": 453,
-  "apple": 1203,
-  "banana": 276,
-  "orange": 597,
-  "pear": 1049,
+  "apple": 1210,
+  "banana": 1200,
+  "orange": 1201,
+  "pear": 1208,
   "sources": {
-   "mbkinaci": 60,
-   "gtekx9": 343,
-   "pear640": 36,
+   "mbkinaci": 62,
+   "gtekx9": 367,
+   "pear640": 70,
    "gtekx9-negative": 120,
    "itsmeaman03": 49,
-   "afsananadia": 77,
-   "lakshaytyagi01": 450,
-   "lvis_fruits": 129
+   "afsananadia": 128,
+   "lakshaytyagi01": 907,
+   "lvis_fruits": 585
   }
  }
 }

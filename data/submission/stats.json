@@ -2,34 +2,34 @@
  "train": {
   "images": 150,
   "empty": 30,
-  "boxes": 234,
+  "boxes": 236,
   "classes": {
-   "apple": 57,
-   "banana": 65,
-   "orange": 62,
-   "pear": 50
+   "apple": 67,
+   "banana": 47,
+   "orange": 67,
+   "pear": 55
   },
   "sources": {
-   "afsananadia": 25,
+   "afsananadia": 21,
    "gtekx9": 18,
    "gtekx9-negative": 8,
-   "itsmeaman03": 17,
-   "lakshaytyagi01": 24,
-   "lvis_fruits": 24,
-   "mbkinaci": 17,
+   "itsmeaman03": 18,
+   "lakshaytyagi01": 25,
+   "lvis_fruits": 25,
+   "mbkinaci": 18,
    "pear640": 17
   },
-  "groups": 140
+  "groups": 137
  },
  "val": {
   "images": 50,
   "empty": 10,
   "boxes": 296,
   "classes": {
-   "apple": 118,
-   "banana": 40,
-   "orange": 92,
-   "pear": 46
+   "apple": 125,
+   "banana": 31,
+   "orange": 93,
+   "pear": 47
   },
   "sources": {
    "afsananadia": 8,
