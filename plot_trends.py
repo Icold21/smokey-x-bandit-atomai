@@ -10,7 +10,7 @@ plt.figure(figsize=(10, 5.2), dpi=300)
 colors = ['#CFD8DC', '#B0BEC5', '#90CAF9', '#66BB6A', '#2E7D32']
 bars = plt.barh(means.index, means.values, color=colors, height=0.55)
 
-plt.title('Реальный индекс интереса в Google Trends (РФ, нояб. 2025 – нояб. 2026)', fontsize=11, fontweight='bold', pad=15)
+plt.title('Реальный индекс интереса в Google Trends (РФ, дек. 2025 – дек. 2026)', fontsize=11, fontweight='bold', pad=15)
 plt.xlabel('Средний балл популярности (0–100, источник: Google Trends)', fontsize=10)
 plt.xlim(0, max(means.values) * 1.25)
 plt.grid(axis='x', linestyle='--', alpha=0.5)
