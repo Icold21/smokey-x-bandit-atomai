@@ -30,9 +30,10 @@ def eval_coco(gt, preds, class_names):
     ids = {c["id"] for c in gt["categories"] if c["name"] in class_names}
     gt["categories"] = [c for c in gt["categories"] if c["id"] in ids]
     gt["annotations"] = [a for a in gt["annotations"] if a["category_id"] in ids]
-    preds = [p for p in preds if p["category_id"] in ids]
+    img_ids = {im["id"] for im in gt["images"]}
+    preds = [p for p in preds if p["category_id"] in ids and p["image_id"] in img_ids]
     cat_ids = sorted(ids)
-    img_ids = sorted({im["id"] for im in gt["images"]})
+    img_ids = sorted(img_ids)
 
     coco = COCO()
     coco.dataset = gt
@@ -139,6 +140,20 @@ def tune(gt, preds, class_names, lo=0.01, hi=0.95, step=0.01):
         if key > best:
             best = (m["macro_f1"], float(conf))
     return best[1]
+
+
+def empty_metrics(gt, preds, class_names, conf=0.25):
+    """False-positive rate on scenes with no target objects."""
+    cats = {c["id"] for c in gt["categories"] if c["name"] in class_names}
+    ids = [im["id"] for im in gt["images"]]
+    counts = {i: 0 for i in ids}
+    for p in preds:
+        if p["image_id"] in counts and p["category_id"] in cats and p["score"] >= conf:
+            counts[p["image_id"]] += 1
+    n = len(ids) or 1
+    return dict(empty_images=len(ids),
+                empty_fp_per_image=sum(counts.values()) / n,
+                empty_fp_rate=sum(c > 0 for c in counts.values()) / n)
 
 
 def evaluate(gt, preds, class_names, conf):

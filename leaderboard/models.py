@@ -9,7 +9,10 @@ COCO3 = ["apple", "banana", "orange"]
 # has no pear class, so those models cannot detect it without fine-tuning.
 MODELS = {
     "yolo11m": dict(kind="ultra", weights="yolo11m.pt", classes=COCO3, open_vocab=False),
-    "rtdetr-l": dict(kind="ultra", weights="rtdetr-l.pt", classes=COCO3, open_vocab=False),
+    "rfdetr-s": dict(kind="peace", weights="rfdetr-s-coco", classes=COCO3, open_vocab=False,
+                     label_map={52: "banana", 53: "apple", 55: "orange"}),
+    "dfine-s": dict(kind="peace", weights="dfine-s-coco", classes=COCO3, open_vocab=False,
+                    label_map={46: "banana", 47: "apple", 49: "orange"}),
     "yoloworld-s": dict(kind="ultra", weights="yolov8s-worldv2.pt", classes=ALL, open_vocab=True),
     "grounding-dino-t": dict(kind="grounding", model="IDEA-Research/grounding-dino-tiny", classes=ALL, open_vocab=True),
     "owlv2-b": dict(kind="owlv2", model="google/owlv2-base-patch16-ensemble", classes=ALL, open_vocab=True),
@@ -96,10 +99,36 @@ class OwlV2:
         return out
 
 
+class Peace:
+    """Unified wrapper around D-FINE and RF-DETR (Apache 2.0)."""
+
+    def __init__(self, spec):
+        import torch
+        from peaceofcake import DFINE, RFDETR
+
+        self.torch = torch
+        self.classes = spec["classes"]
+        self.label_map = {int(k): v for k, v in spec.get("label_map", {}).items()}
+        cls = RFDETR if spec["weights"].startswith("rfdetr") else DFINE
+        self.model = cls(spec["weights"])
+
+    def predict(self, path, conf=0.01):
+        device = "cuda" if self.torch.cuda.is_available() else "cpu"
+        r = self.model.predict(str(path), conf=conf, device=device)[0]
+        out = []
+        for box, score, label in zip(r.boxes, r.scores, r.labels):
+            name = self.label_map.get(int(label))
+            if name in self.classes:
+                out.append(dict(box=[float(v) for v in box], score=float(score), label=name))
+        return out
+
+
 def build(name):
     spec = MODELS[name]
     if spec["kind"] == "ultra":
         return Ultra(spec)
+    if spec["kind"] == "peace":
+        return Peace(spec)
     if spec["kind"] == "grounding":
         return GroundingDino(spec)
     if spec["kind"] == "owlv2":

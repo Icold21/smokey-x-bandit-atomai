@@ -2,6 +2,7 @@
  "train": {
   "images": 1540,
   "boxes": 11527,
+  "empty_images": 0,
   "apple": 1617,
   "banana": 155,
   "orange": 117,
@@ -15,6 +16,7 @@
  "val": {
   "images": 165,
   "boxes": 1144,
+  "empty_images": 0,
   "apple": 283,
   "banana": 14,
   "orange": 23,
@@ -26,8 +28,9 @@
   }
  },
  "test": {
-  "images": 428,
+  "images": 548,
   "boxes": 1814,
+  "empty_images": 120,
   "apple": 745,
   "banana": 40,
   "orange": 42,
@@ -35,7 +38,8 @@
   "sources": {
    "mbkinaci": 60,
    "gtekx9": 332,
-   "pear640": 36
+   "pear640": 36,
+   "gtekx9-negative": 120
   }
  }
 }

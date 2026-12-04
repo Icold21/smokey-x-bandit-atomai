@@ -33,16 +33,17 @@ ID2NAME = {v: k for k, v in CATS}
 SOURCES = {
     "mbkinaci": "Fruit Images for Object Detection (CC0)",
     "gtekx9": "Fruit Object Detection (MIT)",
+    "gtekx9-negative": "Fruit Object Detection, non-target scenes (MIT)",
     "pear640": "Pear640 (CC BY 4.0)",
     "coco": "COCO val2017 (CC BY 4.0 annotations)",
     "own": "Own photos (hackathon team)",
 }
 
 
-def add(records, path, source, split, group, boxes):
-    """Append one image record if it has at least one valid box."""
+def add(records, path, source, split, group, boxes, allow_empty=False):
+    """Append one image record. Empty records are allowed for negative scenes."""
     boxes = [b for b in boxes if b[3] - b[1] >= 2 and b[4] - b[2] >= 2]
-    if not boxes:
+    if not boxes and not allow_empty:
         return
     with Image.open(path) as im:
         w, h = im.size
@@ -52,7 +53,7 @@ def add(records, path, source, split, group, boxes):
         y1, y2 = sorted((max(0, y1), min(h, y2)))
         if x2 - x1 >= 2 and y2 - y1 >= 2:
             clean.append((cls, x1, y1, x2, y2))
-    if clean:
+    if clean or allow_empty:
         records.append(dict(path=Path(path), source=source, split=split,
                             group=group, width=w, height=h, boxes=clean))
 
@@ -107,6 +108,30 @@ def from_gtekx9():
             if img.exists():
                 add(out, img, "gtekx9", split, f"{folder}_{Path(rec['file_name']).stem}", boxes)
     return out
+
+
+def from_gtekx9_empty(max_images=120, seed=42):
+    """Negative scenes: no apple/pear, but often other fruits."""
+    base = RAW / "gtekx9"
+    out = []
+    for folder in ("validation", "test"):
+        ann_file = base / "annotations" / f"{folder}_annotations.json"
+        if not ann_file.exists():
+            continue
+        data = json.load(open(ann_file))
+        cats = {c["id"]: c["name"].lower() for c in data["categories"]}
+        by_img = defaultdict(list)
+        for a in data["annotations"]:
+            by_img[a["image_id"]].append(a)
+        for rec in data["images"]:
+            labels = {cats[a["category_id"]] for a in by_img[rec["id"]]}
+            if labels & {"apple", "pear"}:
+                continue
+            img = base / folder / "images" / rec["file_name"]
+            if img.exists():
+                add(out, img, "gtekx9-negative", "test", f"{folder}_{rec['id']}", [], allow_empty=True)
+    random.Random(seed).shuffle(out)
+    return out[:max_images]
 
 
 def from_pear640(seed=42):
@@ -260,6 +285,24 @@ def split_val(records, frac, seed):
     return records
 
 
+def is_hard(rec):
+    """Heuristic hard-image flag: small, crowded, truncated or low-contrast scenes."""
+    if not rec["boxes"]:
+        return False
+    w, h = rec["width"], rec["height"]
+    area = w * h
+    small = any((x2 - x1) * (y2 - y1) < 0.02 * area or min(x2 - x1, y2 - y1) < 24
+                for _, x1, y1, x2, y2 in rec["boxes"])
+    crowded = len(rec["boxes"]) >= 5
+    border = any(x1 <= 2 or y1 <= 2 or x2 >= w - 2 or y2 >= h - 2 for _, x1, y1, x2, y2 in rec["boxes"])
+    try:
+        arr = np.asarray(Image.open(rec["path"]).convert("L"), dtype=np.float32)
+        low = arr.mean() < 70 or arr.std() < 25
+    except Exception:
+        low = False
+    return int(small) + int(crowded) + int(border) + int(low) >= 2
+
+
 def write_split(records, split, out_dir, next_img_id):
     images, anns, manifest = [], [], []
     for r in records:
@@ -272,7 +315,9 @@ def write_split(records, split, out_dir, next_img_id):
         iid = next_img_id
         next_img_id += 1
         images.append(dict(id=iid, file_name=rel, width=r["width"], height=r["height"],
-                           source=r["source"], group=r["group"]))
+                           source=r["source"], group=r["group"],
+                           hard=is_hard(r) if split == "test" else False,
+                           empty=len(r["boxes"]) == 0))
         counts = Counter()
         for cls, x1, y1, x2, y2 in r["boxes"]:
             counts[ID2NAME[cls]] += 1
@@ -309,6 +354,7 @@ def main():
 
     out = Path(args.out)
     records = from_mbkinaci() + from_gtekx9() + from_pear640(args.seed)
+    records += from_gtekx9_empty(seed=args.seed)
     if not args.no_coco:
         records += from_coco(args.coco_max_per_class, args.seed)
     if not args.no_own:
@@ -335,13 +381,26 @@ def main():
         sub = [r for r in records if r["split"] == split]
         counts = Counter(ID2NAME[b[0]] for r in sub for b in r["boxes"])
         stats[split] = dict(images=len(sub), boxes=sum(counts.values()),
+                            empty_images=sum(not r["boxes"] for r in sub),
                             **{c: counts[c] for c, _ in CATS},
                             sources=dict(Counter(r["source"] for r in sub)))
     json.dump(stats, open(out / "annotations" / "stats.json", "w"), indent=1)
 
+    # Frozen sub-views of the test split. The threshold is still tuned on val.
+    test = json.load(open(out / "annotations" / "test.json"))
+    for name, key in (("hard", "hard"), ("empty", "empty")):
+        imgs = [im for im in test["images"] if im.get(key)]
+        ids = {im["id"] for im in imgs}
+        view = dict(test, images=imgs,
+                    annotations=[a for a in test["annotations"] if a["image_id"] in ids])
+        json.dump(view, open(out / "annotations" / f"{name}.json", "w"), indent=1)
+
     for split, s in stats.items():
         print(f"{split:5s} images={s['images']:4d} boxes={s['boxes']:5d} "
+              f"empty={s['empty_images']:3d} "
               + " ".join(f"{c}={s[c]}" for c, _ in CATS))
+    print(f"hard={len([im for im in test['images'] if im.get('hard')])} "
+          f"empty={len([im for im in test['images'] if im.get('empty')])}")
     print(f"benchmark ready: {out}")
 
 

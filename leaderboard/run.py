@@ -11,7 +11,7 @@ from tqdm import tqdm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from leaderboard.evaluate import evaluate, tune  # noqa: E402
+from leaderboard.evaluate import empty_metrics, evaluate, tune  # noqa: E402
 from leaderboard.models import COCO3, MODELS, build  # noqa: E402
 
 DATA = ROOT / "data" / "fruitbench"
@@ -68,18 +68,27 @@ def run_one(name, floor, limit, force):
 
     common = evaluate(load_gt("test"), test_preds, COCO3, conf)
     full = evaluate(load_gt("test"), test_preds, classes, conf)
+
+    hard_files = [DATA / "annotations" / "hard.json", DATA / "annotations" / "empty.json"]
+    hard = evaluate(load_gt("hard"), test_preds, COCO3, conf) if hard_files[0].exists() else {}
+    empty = empty_metrics(load_gt("empty"), test_preds, COCO3, conf) if hard_files[1].exists() else {}
     row = dict(
         model=name, kind=spec["kind"], open_vocab=spec["open_vocab"], conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
         macro_f1_3=common["macro_f1"], precision_3=common["precision"],
         recall_3=common["recall"], mae_3=common["mae"],
+        mAP50_hard=hard.get("mAP50"), mAP50_95_hard=hard.get("mAP50_95"),
+        macro_f1_hard=hard.get("macro_f1"), mae_hard=hard.get("mae"),
+        empty_fp_per_image=empty.get("empty_fp_per_image"),
+        empty_fp_rate=empty.get("empty_fp_rate"), empty_images=empty.get("empty_images"),
         mAP50_4=full["mAP50"], mAP50_95_4=full["mAP50_95"],
         macro_f1_4=full["macro_f1"], mae_4=full["mae"],
         pear_AP50=full["per_class_ap"].get("pear", {}).get("mAP50"),
         latency_ms=meta.get("latency_ms"),
     )
     RESULTS.mkdir(exist_ok=True)
-    json.dump(dict(row=row, per_class=full["per_class"], ap=full["per_class_ap"]),
+    json.dump(dict(row=row, per_class=full["per_class"], ap=full["per_class_ap"],
+                   hard=hard.get("per_class"), empty=empty),
               open(RESULTS / f"{name}.json", "w"), indent=1)
     return row
 
@@ -94,10 +103,15 @@ def main():
 
     names = list(MODELS) if args.models == "all" else [m.strip() for m in args.models.split(",")]
     rows = [run_one(n, args.floor, args.limit, args.force) for n in names]
+    if args.limit:
+        print(pd.DataFrame(rows).to_string(index=False))
+        return
 
     path = RESULTS / "leaderboard.csv"
-    old = pd.read_csv(path) if path.exists() and not args.limit else pd.DataFrame()
-    df = pd.concat([old[~old.model.isin([r["model"] for r in rows])], pd.DataFrame(rows)])
+    old = pd.read_csv(path) if path.exists() else pd.DataFrame()
+    if len(old) and "model" in old:
+        old = old[~old.model.isin([r["model"] for r in rows])]
+    df = pd.concat([old, pd.DataFrame(rows)])
     df = df.sort_values("mAP50_3", ascending=False)
     df.to_csv(path, index=False)
     print(df.to_string(index=False))

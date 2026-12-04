@@ -1,0 +1,1267 @@
+{
+ "info": {
+  "name": "FruitBench v1",
+  "version": "1.0",
+  "date": "2026-12-04",
+  "description": "4-class fruit detection benchmark (apple, banana, orange, pear)",
+  "sources": {
+   "mbkinaci": "Fruit Images for Object Detection (CC0)",
+   "gtekx9": "Fruit Object Detection (MIT)",
+   "gtekx9-negative": "Fruit Object Detection, non-target scenes (MIT)",
+   "pear640": "Pear640 (CC BY 4.0)",
+   "coco": "COCO val2017 (CC BY 4.0 annotations)",
+   "own": "Own photos (hackathon team)"
+  }
+ },
+ "licenses": [
+  {
+   "id": 1,
+   "name": "Fruit Images for Object Detection (CC0)"
+  },
+  {
+   "id": 2,
+   "name": "Fruit Object Detection (MIT)"
+  },
+  {
+   "id": 3,
+   "name": "Fruit Object Detection, non-target scenes (MIT)"
+  },
+  {
+   "id": 4,
+   "name": "Pear640 (CC BY 4.0)"
+  },
+  {
+   "id": 5,
+   "name": "COCO val2017 (CC BY 4.0 annotations)"
+  },
+  {
+   "id": 6,
+   "name": "Own photos (hackathon team)"
+  }
+ ],
+ "categories": [
+  {
+   "id": 0,
+   "name": "apple",
+   "supercategory": "fruit"
+  },
+  {
+   "id": 1,
+   "name": "banana",
+   "supercategory": "fruit"
+  },
+  {
+   "id": 2,
+   "name": "orange",
+   "supercategory": "fruit"
+  },
+  {
+   "id": 3,
+   "name": "pear",
+   "supercategory": "fruit"
+  }
+ ],
+ "images": [
+  {
+   "id": 2134,
+   "file_name": "gtekx9-negative/0418_0b0bf0.jpg",
+   "width": 225,
+   "height": 225,
+   "source": "gtekx9-negative",
+   "group": "validation_78",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2135,
+   "file_name": "gtekx9-negative/1842_000dee.jpg",
+   "width": 600,
+   "height": 400,
+   "source": "gtekx9-negative",
+   "group": "validation_358",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2136,
+   "file_name": "gtekx9-negative/3050_cbbe1d.jpg",
+   "width": 215,
+   "height": 215,
+   "source": "gtekx9-negative",
+   "group": "validation_588",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2137,
+   "file_name": "gtekx9-negative/1526_bc64e5.jpg",
+   "width": 1200,
+   "height": 800,
+   "source": "gtekx9-negative",
+   "group": "validation_307",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2138,
+   "file_name": "gtekx9-negative/pine0321_ffa69f.jpg",
+   "width": 2560,
+   "height": 1440,
+   "source": "gtekx9-negative",
+   "group": "test_475",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2139,
+   "file_name": "gtekx9-negative/1480_5f5c4f.jpg",
+   "width": 800,
+   "height": 450,
+   "source": "gtekx9-negative",
+   "group": "validation_296",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2140,
+   "file_name": "gtekx9-negative/0260_15a291.jpg",
+   "width": 900,
+   "height": 486,
+   "source": "gtekx9-negative",
+   "group": "test_166",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2141,
+   "file_name": "gtekx9-negative/pine157_204787.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "validation_744",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2142,
+   "file_name": "gtekx9-negative/0170_d36017.jpg",
+   "width": 670,
+   "height": 377,
+   "source": "gtekx9-negative",
+   "group": "test_86",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2143,
+   "file_name": "gtekx9-negative/pine327_531d43.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "test_512",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2144,
+   "file_name": "gtekx9-negative/0264_650822.jpg",
+   "width": 863,
+   "height": 1300,
+   "source": "gtekx9-negative",
+   "group": "test_170",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2145,
+   "file_name": "gtekx9-negative/d838_41a74f.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "test_319",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2146,
+   "file_name": "gtekx9-negative/pine75_e48a4f.jpg",
+   "width": 620,
+   "height": 782,
+   "source": "gtekx9-negative",
+   "group": "validation_768",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2147,
+   "file_name": "gtekx9-negative/d829_24f304.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "test_316",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2148,
+   "file_name": "gtekx9-negative/m253_b2c970.jpg",
+   "width": 595,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "validation_691",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2149,
+   "file_name": "gtekx9-negative/0415_70f2a4.jpg",
+   "width": 506,
+   "height": 500,
+   "source": "gtekx9-negative",
+   "group": "test_265",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2150,
+   "file_name": "gtekx9-negative/grape407_b71716.jpg",
+   "width": 554,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "test_362",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2151,
+   "file_name": "gtekx9-negative/1398_9f02c3.jpg",
+   "width": 720,
+   "height": 426,
+   "source": "gtekx9-negative",
+   "group": "validation_271",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2152,
+   "file_name": "gtekx9-negative/2952_c45809.jpg",
+   "width": 613,
+   "height": 405,
+   "source": "gtekx9-negative",
+   "group": "validation_566",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2153,
+   "file_name": "gtekx9-negative/2613_ec1c50.jpg",
+   "width": 600,
+   "height": 450,
+   "source": "gtekx9-negative",
+   "group": "validation_502",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2154,
+   "file_name": "gtekx9-negative/lemon406_0a6698.jpg",
+   "width": 620,
+   "height": 632,
+   "source": "gtekx9-negative",
+   "group": "test_392",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2155,
+   "file_name": "gtekx9-negative/pine150_81b99b.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "validation_741",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2156,
+   "file_name": "gtekx9-negative/m105_8ae9ca.jpg",
+   "width": 480,
+   "height": 640,
+   "source": "gtekx9-negative",
+   "group": "validation_681",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2157,
+   "file_name": "gtekx9-negative/d717_a34bc2.jpg",
+   "width": 620,
+   "height": 631,
+   "source": "gtekx9-negative",
+   "group": "validation_647",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2158,
+   "file_name": "gtekx9-negative/m433_c8fb77.jpg",
+   "width": 512,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "test_423",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2159,
+   "file_name": "gtekx9-negative/grape99_b165d7.jpg",
+   "width": 499,
+   "height": 341,
+   "source": "gtekx9-negative",
+   "group": "validation_678",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2160,
+   "file_name": "gtekx9-negative/1290_659066.jpg",
+   "width": 600,
+   "height": 450,
+   "source": "gtekx9-negative",
+   "group": "validation_249",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2161,
+   "file_name": "gtekx9-negative/m415_63ff7d.jpg",
+   "width": 740,
+   "height": 416,
+   "source": "gtekx9-negative",
+   "group": "test_418",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2162,
+   "file_name": "gtekx9-negative/grape415_9e420e.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "test_367",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2163,
+   "file_name": "gtekx9-negative/grape440_7998d9.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "test_377",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2164,
+   "file_name": "gtekx9-negative/grape246_3facb0.jpg",
+   "width": 620,
+   "height": 826,
+   "source": "gtekx9-negative",
+   "group": "validation_659",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2165,
+   "file_name": "gtekx9-negative/0696_7d9198.jpg",
+   "width": 975,
+   "height": 650,
+   "source": "gtekx9-negative",
+   "group": "validation_136",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2166,
+   "file_name": "gtekx9-negative/2926_f30e6b.jpg",
+   "width": 866,
+   "height": 650,
+   "source": "gtekx9-negative",
+   "group": "validation_560",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2167,
+   "file_name": "gtekx9-negative/grape388_c7b433.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "validation_669",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2168,
+   "file_name": "gtekx9-negative/0269_8061e5.jpg",
+   "width": 1000,
+   "height": 1000,
+   "source": "gtekx9-negative",
+   "group": "test_175",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2169,
+   "file_name": "gtekx9-negative/0310_58271c.jpg",
+   "width": 1885,
+   "height": 1414,
+   "source": "gtekx9-negative",
+   "group": "test_216",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2170,
+   "file_name": "gtekx9-negative/0246_082860.jpg",
+   "width": 600,
+   "height": 324,
+   "source": "gtekx9-negative",
+   "group": "test_152",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2171,
+   "file_name": "gtekx9-negative/1309_770be5.jpg",
+   "width": 512,
+   "height": 288,
+   "source": "gtekx9-negative",
+   "group": "validation_256",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2172,
+   "file_name": "gtekx9-negative/1851_47daa5.jpg",
+   "width": 230,
+   "height": 307,
+   "source": "gtekx9-negative",
+   "group": "validation_360",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2173,
+   "file_name": "gtekx9-negative/pine308_0b0c78.jpg",
+   "width": 620,
+   "height": 652,
+   "source": "gtekx9-negative",
+   "group": "validation_762",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2174,
+   "file_name": "gtekx9-negative/d925_6696d6.jpg",
+   "width": 620,
+   "height": 826,
+   "source": "gtekx9-negative",
+   "group": "test_342",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2175,
+   "file_name": "gtekx9-negative/0473_3a172d.jpg",
+   "width": 700,
+   "height": 700,
+   "source": "gtekx9-negative",
+   "group": "validation_90",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2176,
+   "file_name": "gtekx9-negative/lemon388_a41066.jpg",
+   "width": 550,
+   "height": 825,
+   "source": "gtekx9-negative",
+   "group": "validation_680",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2177,
+   "file_name": "gtekx9-negative/pine430_83037e.jpg",
+   "width": 550,
+   "height": 778,
+   "source": "gtekx9-negative",
+   "group": "test_547",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2178,
+   "file_name": "gtekx9-negative/2942_d0e153.jpg",
+   "width": 400,
+   "height": 266,
+   "source": "gtekx9-negative",
+   "group": "validation_564",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2179,
+   "file_name": "gtekx9-negative/0563_410aa2.jpg",
+   "width": 1200,
+   "height": 1200,
+   "source": "gtekx9-negative",
+   "group": "validation_107",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2180,
+   "file_name": "gtekx9-negative/pine471_33ed7a.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "test_557",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2181,
+   "file_name": "gtekx9-negative/pine0339_b9b61b.jpg",
+   "width": 470,
+   "height": 470,
+   "source": "gtekx9-negative",
+   "group": "test_493",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2182,
+   "file_name": "gtekx9-negative/d847_249e60.jpg",
+   "width": 555,
+   "height": 740,
+   "source": "gtekx9-negative",
+   "group": "test_322",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2183,
+   "file_name": "gtekx9-negative/pine370_e37dde.jpg",
+   "width": 551,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "test_523",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2184,
+   "file_name": "gtekx9-negative/pine3_224be0.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "validation_761",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2185,
+   "file_name": "gtekx9-negative/0068_69df06.jpg",
+   "width": 259,
+   "height": 194,
+   "source": "gtekx9-negative",
+   "group": "test_34",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2186,
+   "file_name": "gtekx9-negative/pine0344_beb0b9.jpg",
+   "width": 1254,
+   "height": 836,
+   "source": "gtekx9-negative",
+   "group": "test_498",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2187,
+   "file_name": "gtekx9-negative/0656_bad373.jpg",
+   "width": 800,
+   "height": 1781,
+   "source": "gtekx9-negative",
+   "group": "validation_123",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2188,
+   "file_name": "gtekx9-negative/0465_02cb3b.jpg",
+   "width": 600,
+   "height": 600,
+   "source": "gtekx9-negative",
+   "group": "validation_89",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2189,
+   "file_name": "gtekx9-negative/2040_c43707.jpg",
+   "width": 512,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "validation_399",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2190,
+   "file_name": "gtekx9-negative/grape275_629abe.jpg",
+   "width": 280,
+   "height": 396,
+   "source": "gtekx9-negative",
+   "group": "validation_661",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2191,
+   "file_name": "gtekx9-negative/o442_bd3e78.jpg",
+   "width": 620,
+   "height": 775,
+   "source": "gtekx9-negative",
+   "group": "test_435",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2192,
+   "file_name": "gtekx9-negative/pine0342_f5cefa.jpg",
+   "width": 287,
+   "height": 710,
+   "source": "gtekx9-negative",
+   "group": "test_496",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2193,
+   "file_name": "gtekx9-negative/m126_1d3f85.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "validation_683",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2194,
+   "file_name": "gtekx9-negative/pine373_ea413b.jpg",
+   "width": 620,
+   "height": 826,
+   "source": "gtekx9-negative",
+   "group": "test_525",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2195,
+   "file_name": "gtekx9-negative/0480_367d25.jpg",
+   "width": 220,
+   "height": 147,
+   "source": "gtekx9-negative",
+   "group": "validation_91",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2196,
+   "file_name": "gtekx9-negative/1505_44d041.jpg",
+   "width": 1280,
+   "height": 1739,
+   "source": "gtekx9-negative",
+   "group": "validation_302",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2197,
+   "file_name": "gtekx9-negative/0077_31e519.jpg",
+   "width": 280,
+   "height": 180,
+   "source": "gtekx9-negative",
+   "group": "test_43",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2198,
+   "file_name": "gtekx9-negative/0536_9bf3f8.jpg",
+   "width": 600,
+   "height": 600,
+   "source": "gtekx9-negative",
+   "group": "validation_102",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2199,
+   "file_name": "gtekx9-negative/1748_ef85f3.jpg",
+   "width": 276,
+   "height": 183,
+   "source": "gtekx9-negative",
+   "group": "validation_344",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2200,
+   "file_name": "gtekx9-negative/d547_e6b363.jpg",
+   "width": 768,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "validation_637",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2201,
+   "file_name": "gtekx9-negative/0261_6fda75.jpg",
+   "width": 600,
+   "height": 600,
+   "source": "gtekx9-negative",
+   "group": "test_167",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2202,
+   "file_name": "gtekx9-negative/lemon476_2693bd.jpg",
+   "width": 683,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "test_395",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2203,
+   "file_name": "gtekx9-negative/2243_66b71c.jpg",
+   "width": 1500,
+   "height": 2100,
+   "source": "gtekx9-negative",
+   "group": "validation_430",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2204,
+   "file_name": "gtekx9-negative/0377_eb983a.jpg",
+   "width": 581,
+   "height": 640,
+   "source": "gtekx9-negative",
+   "group": "test_237",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2205,
+   "file_name": "gtekx9-negative/0274_8ddd3a.jpg",
+   "width": 1200,
+   "height": 811,
+   "source": "gtekx9-negative",
+   "group": "test_180",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2206,
+   "file_name": "gtekx9-negative/2312_897f89.jpg",
+   "width": 680,
+   "height": 275,
+   "source": "gtekx9-negative",
+   "group": "validation_445",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2207,
+   "file_name": "gtekx9-negative/2997_421785.jpg",
+   "width": 694,
+   "height": 508,
+   "source": "gtekx9-negative",
+   "group": "validation_578",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2208,
+   "file_name": "gtekx9-negative/1963_30d711.jpg",
+   "width": 450,
+   "height": 800,
+   "source": "gtekx9-negative",
+   "group": "validation_389",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2209,
+   "file_name": "gtekx9-negative/0156_0debae.jpg",
+   "width": 649,
+   "height": 733,
+   "source": "gtekx9-negative",
+   "group": "test_72",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2210,
+   "file_name": "gtekx9-negative/0038_fe3333.jpg",
+   "width": 1000,
+   "height": 1000,
+   "source": "gtekx9-negative",
+   "group": "test_5",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2211,
+   "file_name": "gtekx9-negative/0243_bd1415.jpg",
+   "width": 612,
+   "height": 488,
+   "source": "gtekx9-negative",
+   "group": "test_149",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2212,
+   "file_name": "gtekx9-negative/0557_c6b279.jpg",
+   "width": 320,
+   "height": 320,
+   "source": "gtekx9-negative",
+   "group": "validation_106",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2213,
+   "file_name": "gtekx9-negative/0526_e38c3a.jpg",
+   "width": 250,
+   "height": 250,
+   "source": "gtekx9-negative",
+   "group": "validation_100",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2214,
+   "file_name": "gtekx9-negative/0425_0c0884.jpg",
+   "width": 1280,
+   "height": 720,
+   "source": "gtekx9-negative",
+   "group": "test_275",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2215,
+   "file_name": "gtekx9-negative/2119_ad6ca4.jpg",
+   "width": 512,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "validation_409",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2216,
+   "file_name": "gtekx9-negative/pine479_16bcf2.jpg",
+   "width": 910,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "test_560",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2217,
+   "file_name": "gtekx9-negative/0297_cdae76.jpg",
+   "width": 1440,
+   "height": 924,
+   "source": "gtekx9-negative",
+   "group": "test_203",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2218,
+   "file_name": "gtekx9-negative/0233_2634ee.jpg",
+   "width": 532,
+   "height": 323,
+   "source": "gtekx9-negative",
+   "group": "test_141",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2219,
+   "file_name": "gtekx9-negative/0307_d03b10.jpg",
+   "width": 325,
+   "height": 325,
+   "source": "gtekx9-negative",
+   "group": "test_213",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2220,
+   "file_name": "gtekx9-negative/0163_0855c9.jpg",
+   "width": 512,
+   "height": 279,
+   "source": "gtekx9-negative",
+   "group": "test_79",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2221,
+   "file_name": "gtekx9-negative/3006_2923e9.jpg",
+   "width": 600,
+   "height": 399,
+   "source": "gtekx9-negative",
+   "group": "validation_580",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2222,
+   "file_name": "gtekx9-negative/1906_bdfd48.jpg",
+   "width": 384,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "validation_371",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2223,
+   "file_name": "gtekx9-negative/1513_951f26.jpg",
+   "width": 800,
+   "height": 800,
+   "source": "gtekx9-negative",
+   "group": "validation_305",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2224,
+   "file_name": "gtekx9-negative/1957_51c5ee.jpg",
+   "width": 512,
+   "height": 341,
+   "source": "gtekx9-negative",
+   "group": "validation_387",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2225,
+   "file_name": "gtekx9-negative/0062_09b11e.jpg",
+   "width": 550,
+   "height": 550,
+   "source": "gtekx9-negative",
+   "group": "test_28",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2226,
+   "file_name": "gtekx9-negative/m467_336600.jpg",
+   "width": 540,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "test_431",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2227,
+   "file_name": "gtekx9-negative/2559_a6c7ac.jpg",
+   "width": 1300,
+   "height": 870,
+   "source": "gtekx9-negative",
+   "group": "validation_486",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2228,
+   "file_name": "gtekx9-negative/1890_410540.jpg",
+   "width": 640,
+   "height": 360,
+   "source": "gtekx9-negative",
+   "group": "validation_368",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2229,
+   "file_name": "gtekx9-negative/0427_960cf9.jpg",
+   "width": 530,
+   "height": 338,
+   "source": "gtekx9-negative",
+   "group": "test_277",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2230,
+   "file_name": "gtekx9-negative/0778_941230.jpg",
+   "width": 550,
+   "height": 365,
+   "source": "gtekx9-negative",
+   "group": "validation_152",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2231,
+   "file_name": "gtekx9-negative/0760_554e1e.jpg",
+   "width": 550,
+   "height": 340,
+   "source": "gtekx9-negative",
+   "group": "validation_149",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2232,
+   "file_name": "gtekx9-negative/0283_5d5c35.jpg",
+   "width": 320,
+   "height": 213,
+   "source": "gtekx9-negative",
+   "group": "test_189",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2233,
+   "file_name": "gtekx9-negative/0661_642bec.jpg",
+   "width": 975,
+   "height": 650,
+   "source": "gtekx9-negative",
+   "group": "validation_126",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2234,
+   "file_name": "gtekx9-negative/grape354_8d96b4.jpg",
+   "width": 416,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "validation_667",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2235,
+   "file_name": "gtekx9-negative/pine215_e6d3b0.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "validation_752",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2236,
+   "file_name": "gtekx9-negative/2375_f38ee5.jpg",
+   "width": 450,
+   "height": 300,
+   "source": "gtekx9-negative",
+   "group": "validation_456",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2237,
+   "file_name": "gtekx9-negative/0063_8c4e9a.jpg",
+   "width": 224,
+   "height": 224,
+   "source": "gtekx9-negative",
+   "group": "test_29",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2238,
+   "file_name": "gtekx9-negative/2347_2cdde5.jpg",
+   "width": 960,
+   "height": 648,
+   "source": "gtekx9-negative",
+   "group": "validation_453",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2239,
+   "file_name": "gtekx9-negative/m443_69f23c.jpg",
+   "width": 683,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "test_424",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2240,
+   "file_name": "gtekx9-negative/0222_9f25a0.jpg",
+   "width": 250,
+   "height": 190,
+   "source": "gtekx9-negative",
+   "group": "test_131",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2241,
+   "file_name": "gtekx9-negative/pine428_1596c8.jpg",
+   "width": 620,
+   "height": 825,
+   "source": "gtekx9-negative",
+   "group": "test_546",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2242,
+   "file_name": "gtekx9-negative/lemon482_a6eb75.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "test_396",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2243,
+   "file_name": "gtekx9-negative/d860_58cabb.jpg",
+   "width": 890,
+   "height": 512,
+   "source": "gtekx9-negative",
+   "group": "test_327",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2244,
+   "file_name": "gtekx9-negative/grape402_0c9189.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "test_360",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2245,
+   "file_name": "gtekx9-negative/0050_d67b3b.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "gtekx9-negative",
+   "group": "test_16",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2246,
+   "file_name": "gtekx9-negative/1589_470965.jpg",
+   "width": 1300,
+   "height": 928,
+   "source": "gtekx9-negative",
+   "group": "validation_318",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2247,
+   "file_name": "gtekx9-negative/pine0324_44e59c.jpg",
+   "width": 522,
+   "height": 1028,
+   "source": "gtekx9-negative",
+   "group": "test_478",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2248,
+   "file_name": "gtekx9-negative/d929_f2dcb0.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "test_344",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2249,
+   "file_name": "gtekx9-negative/0417_fecbb5.jpg",
+   "width": 600,
+   "height": 394,
+   "source": "gtekx9-negative",
+   "group": "test_267",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2250,
+   "file_name": "gtekx9-negative/grape413_8cd6a7.jpg",
+   "width": 550,
+   "height": 733,
+   "source": "gtekx9-negative",
+   "group": "test_366",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2251,
+   "file_name": "gtekx9-negative/0166_23dff4.jpg",
+   "width": 1024,
+   "height": 582,
+   "source": "gtekx9-negative",
+   "group": "test_82",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2252,
+   "file_name": "gtekx9-negative/d854_e3a853.jpg",
+   "width": 620,
+   "height": 827,
+   "source": "gtekx9-negative",
+   "group": "test_325",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2253,
+   "file_name": "gtekx9-negative/pine106_088cb5.jpg",
+   "width": 468,
+   "height": 832,
+   "source": "gtekx9-negative",
+   "group": "validation_736",
+   "hard": false,
+   "empty": true
+  }
+ ],
+ "annotations": []
+}
