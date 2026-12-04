@@ -165,7 +165,8 @@ integration is fixed.
 
 ### Current results
 
-Overall frozen test, threshold tuned on `val`:
+Overall frozen test, threshold tuned on `val`. Here `_3` means the three COCO
+classes (apple, banana, orange) and `_4` means all four classes, pear included:
 
 | Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -197,9 +198,10 @@ Overall frozen test, threshold tuned on `val`:
 
 ### Hard-label slice
 
-The 121 hard-labeled images are reported separately, with both three-class and
-four-class metrics. This is the slice that decides whether the detector needs
-fine-tuning on small/crowded/truncated objects. The full table is
+The 121 hard-labeled images are reported separately, with both three-class (`_3`:
+apple/banana/orange) and four-class (`_4`: all four, pear included) metrics. This
+is the slice that decides whether the detector needs fine-tuning on
+small/crowded/truncated objects. The full table is
 [results/leaderboard_hard.csv](results/leaderboard_hard.csv).
 
 | Model | mAP50_3 | mAP50:95_3 | P_3 | R_3 | F1_3 | IoU@TP_3 | IoU@GT_3 | ROC-AUC_3 | MAE_3 | mAP50_4 | F1_4 |
@@ -304,6 +306,20 @@ jupyter lab notebooks/02_leaderboard.ipynb
 
 The full sweep caches raw boxes under `results/preds/` (gitignored). Re-running the
 evaluation after a metric change reuses those boxes and does not re-run the models.
+
+## Documentation
+
+| Document | What is inside |
+| --- | --- |
+| [docs/benchmark.md](docs/benchmark.md) | Full benchmark protocol: sources, split rules, metric definitions, all result tables, per-class detail, ensemble weights and limitations. |
+| [docs/data_provenance.md](docs/data_provenance.md) | Per-source attribution: where images and boxes come from, licences, and exactly what the team changed. No image or box in the current benchmark is ours. |
+| [docs/organizer_notes.md](docs/organizer_notes.md) | Organiser wording rules on data ownership and the local-detection vs external-service question. |
+| [results/README.md](results/README.md) | Column-by-column description of `leaderboard.csv`, `leaderboard_hard.csv` and `leaderboard_empty.csv`. |
+| [datasets/README.md](datasets/README.md) | Download, build, split and duplicate-removal rules. |
+| [leaderboard/README.md](leaderboard/README.md) | Model adapters, metric code, threshold tuning, ensemble fitting and how to add a model. |
+| [app/README.md](app/README.md) | PyQt product plan: single image, batch CSV, SQLite history, optional LLM card, local inference. |
+| [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
+| [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
 
 ## Repository
 

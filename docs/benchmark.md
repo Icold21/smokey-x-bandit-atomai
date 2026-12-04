@@ -181,7 +181,8 @@ integration is fixed.
 
 ## 9. Results
 
-Overall frozen test, threshold tuned on `val`:
+Overall frozen test, threshold tuned on `val`. `_3` means the three COCO classes
+(apple, banana, orange); `_4` means all four classes, pear included:
 
 | Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
