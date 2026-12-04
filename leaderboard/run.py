@@ -91,7 +91,7 @@ def run_one(name, floor, limit, force):
 
     hard_files = [DATA / "annotations" / "hard.json", DATA / "annotations" / "empty.json"]
     hard = evaluate(load_gt("hard"), test_preds, COCO3, conf) if hard_files[0].exists() else {}
-    empty = empty_metrics(load_gt("empty"), test_preds, COCO3, conf) if hard_files[1].exists() else {}
+    empty = empty_metrics(load_gt("empty"), test_preds, classes, conf) if hard_files[1].exists() else {}
     row = dict(
         model=name, kind=spec["kind"], open_vocab=spec["open_vocab"], conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],

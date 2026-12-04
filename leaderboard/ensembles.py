@@ -66,7 +66,7 @@ def score(name, val_preds, test_preds, classes, has_pear):
     common = evaluate(load_gt("test"), test_preds, COCO3, conf)
     full = evaluate(load_gt("test"), test_preds, ALL, conf) if has_pear else None
     hard = evaluate(load_gt("hard"), test_preds, COCO3, conf) if (DATA / "annotations/hard.json").exists() else {}
-    empty = empty_metrics(load_gt("empty"), test_preds, COCO3, conf) if (DATA / "annotations/empty.json").exists() else {}
+    empty = empty_metrics(load_gt("empty"), test_preds, classes, conf) if (DATA / "annotations/empty.json").exists() else {}
     row = dict(
         model=name, kind="ensemble", open_vocab=has_pear, conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
@@ -92,19 +92,20 @@ def score(name, val_preds, test_preds, classes, has_pear):
 def main():
     rows = []
     available = {m: result(m) for m in MODELS}
-    closed = sorted([m for m, r in available.items()
-                     if r and not r["open_vocab"] and r["mAP50_3"] == r["mAP50_3"]],
-                    key=lambda m: available[m]["mAP50_3"], reverse=True)
+    three = sorted([m for m, r in available.items()
+                    if r and all(c in MODELS[m]["classes"] for c in COCO3)
+                    and r["mAP50_3"] == r["mAP50_3"]],
+                   key=lambda m: available[m]["mAP50_3"], reverse=True)
     openv = [m for m, r in available.items() if r and r["open_vocab"]]
     best_open = max(openv, key=lambda m: available[m]["pear_AP50"] or 0) if openv else None
-    if not closed:
+    if not three:
         print("no single-model results yet")
         return
 
     # 1. Best model per class. Pear only comes from an open-vocabulary model.
     route = []
     for cid, name in enumerate(["apple", "banana", "orange"]):
-        pool = [m for m in closed if name in MODELS[m]["classes"]]
+        pool = [m for m in three if name in MODELS[m]["classes"]]
         if pool:
             best = max(pool, key=lambda m: json.load(open(RESULTS / f"{m}.json"))["per_class"][name]["f1"])
             route.append((best, [cid]))
@@ -114,16 +115,16 @@ def main():
         rows.append(score("ens_route", collect(route, "val"), collect(route, "test"),
                           ALL if best_open else COCO3, bool(best_open)))
 
-    # 2. Union of the strongest closed models, pear from the best open model.
-    union = [(m, [0, 1, 2]) for m in closed[:3]]
+    # 2. Union of the strongest three-class models, pear from the best open model.
+    union = [(m, [0, 1, 2]) for m in three[:3]]
     if best_open:
         union.append((best_open, [3]))
     rows.append(score("ens_union", nms(collect(union, "val")), nms(collect(union, "test")),
                       ALL if best_open else COCO3, bool(best_open)))
 
-    # 3. One strong closed model + pear from the best open model.
+    # 3. One strong three-class model + pear from the best open model.
     if best_open:
-        pair = [(closed[0], [0, 1, 2]), (best_open, [3])]
+        pair = [(three[0], [0, 1, 2]), (best_open, [3])]
         rows.append(score("ens_best_plus_pear", collect(pair, "val"), collect(pair, "test"),
                           ALL, True))
 

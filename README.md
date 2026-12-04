@@ -66,9 +66,10 @@ The app entry point will be `python app/main.py` once the PyQt stage is in place
 - [ ] PyQt app with single-image and batch modes
 
 Current zero-shot numbers are in [docs/benchmark.md](docs/benchmark.md). The short
-version: YOLO-World-L is best on apple/banana/orange, but pear zero-shot is close to
-useless; RF-DETR-M is the best closed-set model and much better on empty scenes.
-That points to a pear-specific fix (fine-tune or a dedicated detector) rather than
+version: Grounding DINO-T is the most accurate single model but is slow; YOLO-World-L
+is close and much faster; RF-DETR-M is the best closed-set model and the cleanest on
+empty scenes. Pear zero-shot is close to useless for every model (AP50 0.002-0.013).
+That points to a pear-specific fix (fine-tune or a dedicated detector), not
 fine-tuning all four classes.
 
 ## Data and licences

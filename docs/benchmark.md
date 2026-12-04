@@ -155,36 +155,35 @@ Zero-shot, frozen test, threshold tuned on val:
 
 | Model | conf | mAP50_3 | mAP50:95_3 | macro F1_3 | mAP50_hard | empty FP/img | pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| YOLO-World-L | 0.31 | 0.501 | 0.308 | 0.750 | 0.532 | 2.57 | 0.013 |
+| Grounding DINO-T | 0.37 | 0.556 | 0.382 | 0.748 | 0.622 | 2.92 | 0.002 |
+| YOLO-World-L | 0.31 | 0.501 | 0.308 | 0.750 | 0.532 | 2.63 | 0.013 |
 | RF-DETR-M | 0.36 | 0.483 | 0.296 | 0.706 | 0.389 | 1.67 | — |
 | D-FINE-M | 0.52 | 0.464 | 0.293 | 0.667 | 0.327 | 2.15 | — |
 | RF-DETR-S | 0.36 | 0.463 | 0.296 | 0.684 | 0.405 | 1.61 | — |
 | YOLO11m | 0.27 | 0.438 | 0.265 | 0.649 | 0.430 | 1.88 | — |
-| D-FINE-S | 0.50 | 0.401 | 0.261 | 0.656 | 0.345 | 3.16 | — |
 
-YOLO-World-L is the surprise: prompted with four class names, it wins the common
-three-class score, macro F1 and the hard slice. It is also the only model that
-outputs pear at all, but pear AP50 is 0.013 — effectively unusable. RF-DETR-M is
-the best closed-set model overall and has a much lower empty-scene FP rate than
-YOLO-World-L. YOLO11m is smaller and faster, and still wins the hard slice over
-both RF-DETR sizes.
+Grounding DINO-T is the strongest on the common classes and on the hard slice. It is
+also slow: about 770 ms per image on the 6 GB card, versus 47 ms for YOLO-World-L and
+34 ms for YOLO11m. YOLO-World-L has the best macro F1 among single models and is much
+faster. RF-DETR-M is the best closed-set model and has the lowest empty-scene FP rate
+of the strong models.
+
+Pear is the open problem. YOLO-World-L gets 0.013 AP50 and Grounding DINO 0.002;
+both are effectively unusable despite the prompt. This is a pear-specific gap, not a
+reason to fine-tune all four classes.
 
 Preliminary ensembles built from cached boxes:
 
 | Ensemble | mAP50_3 | macro F1_3 | mAP50_hard | empty FP/img | pear AP50 |
 | --- | --- | --- | --- | --- | --- |
-| per-class route | 0.407 | 0.721 | 0.296 | 1.73 | 0.001 |
-| best closed + open pear | 0.430 | 0.706 | 0.348 | 1.67 | 0.001 |
-| closed union + NMS | 0.425 | 0.682 | 0.325 | 2.73 | 0.001 |
+| best single + open pear | 0.542 | 0.748 | 0.602 | 2.96 | 0.001 |
+| union + NMS | 0.498 | 0.760 | 0.488 | 1.64 | 0.001 |
+| per-class route | 0.491 | 0.718 | 0.511 | 2.30 | 0.001 |
 
-No ensemble beats YOLO-World-L on the common classes. The route improves the
-empty-scene FP rate and count MAE but loses mAP and hard-slice accuracy. Ensembles
-stay in the harness because a better pear branch could change the picture; they are
-not the product choice yet.
+The union gives the best macro F1, count MAE and empty-scene FP rate, but loses mAP
+and hard-slice accuracy to Grounding DINO alone. It is a useful product trade-off,
+not an automatic winner. None of the ensembles fixes pear.
 
-Per-class AP50 for YOLO-World-L: apple 0.749, banana 0.540, orange 0.215. Orange is
-the weak spot for every model, and the test slice has only 42 orange boxes, so treat
-that number carefully.
 
 
 ## Reproduce
