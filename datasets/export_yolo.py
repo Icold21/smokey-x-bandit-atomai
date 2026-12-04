@@ -1,7 +1,8 @@
 """Export the COCO benchmark to YOLO format for fine-tuning.
 
-`test` stays frozen; `train`/`val` are the training pair; `dev` is intentionally
-excluded from this export because it is reserved for ensemble weights.
+Only `train`/`val` are exported. `test` is the holdout and is deliberately absent
+from the YOLO tree, so a training run physically cannot read it. `dev` is also
+excluded because it is reserved for ensemble weights.
 """
 import json
 import os
@@ -25,7 +26,11 @@ def link(src, dst):
 
 
 def main():
-    for split in ("train", "val", "test"):
+    # Remove any stale test export from an older build.
+    for sub in ("images", "labels"):
+        shutil.rmtree(OUT / sub / "test", ignore_errors=True)
+
+    for split in ("train", "val"):
         gt = json.load(open(DATA / "annotations" / f"{split}.json"))
         by_img = {}
         for a in gt["annotations"]:
@@ -48,7 +53,6 @@ def main():
         f"path: {OUT.as_posix()}\n"
         "train: images/train\n"
         "val: images/val\n"
-        "test: images/test\n"
         f"names: {NAMES}\n",
         encoding="utf-8",
     )
