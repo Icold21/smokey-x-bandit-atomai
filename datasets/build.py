@@ -1,0 +1,349 @@
+"""Build a single 4-class detection benchmark from public datasets.
+
+Output (COCO format):
+  data/fruitbench/annotations/{train,val,test}.json
+  data/fruitbench/annotations/stats.json
+  data/fruitbench/manifest.csv
+  data/fruitbench/images/<source>/...
+
+Classes: 0 apple, 1 banana, 2 orange, 3 pear.
+
+The test split is meant to be frozen. Fine-tuning uses train/val only.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import random
+import re
+import shutil
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+CATS = [("apple", 0), ("banana", 1), ("orange", 2), ("pear", 3)]
+NAME2ID = dict(CATS)
+ID2NAME = {v: k for k, v in CATS}
+SOURCES = {
+    "mbkinaci": "Fruit Images for Object Detection (CC0)",
+    "gtekx9": "Fruit Object Detection (MIT)",
+    "pear640": "Pear640 (CC BY 4.0)",
+    "coco": "COCO val2017 (CC BY 4.0 annotations)",
+    "own": "Own photos (hackathon team)",
+}
+
+
+def add(records, path, source, split, group, boxes):
+    """Append one image record if it has at least one valid box."""
+    boxes = [b for b in boxes if b[3] - b[1] >= 2 and b[4] - b[2] >= 2]
+    if not boxes:
+        return
+    with Image.open(path) as im:
+        w, h = im.size
+    clean = []
+    for cls, x1, y1, x2, y2 in boxes:
+        x1, x2 = sorted((max(0, x1), min(w, x2)))
+        y1, y2 = sorted((max(0, y1), min(h, y2)))
+        if x2 - x1 >= 2 and y2 - y1 >= 2:
+            clean.append((cls, x1, y1, x2, y2))
+    if clean:
+        records.append(dict(path=Path(path), source=source, split=split,
+                            group=group, width=w, height=h, boxes=clean))
+
+
+def from_mbkinaci():
+    base = RAW / "mbkinaci"
+    out = []
+    for folder, split in (("train_zip/train", "train"), ("test_zip/test", "test")):
+        for xml in (base / folder).glob("*.xml"):
+            root = ET.parse(xml).getroot()
+            name = root.findtext("filename") or (xml.stem + ".jpg")
+            img = base / folder / name
+            if not img.exists():
+                continue
+            boxes = []
+            for obj in root.findall("object"):
+                cls = NAME2ID.get((obj.findtext("name") or "").lower())
+                bb = obj.find("bndbox")
+                if cls is None or bb is None:
+                    continue
+                boxes.append((cls, *[float(bb.findtext(k)) for k in ("xmin", "ymin", "xmax", "ymax")]))
+            add(out, img, "mbkinaci", split, xml.stem, boxes)
+    return out
+
+
+def from_gtekx9():
+    base = RAW / "gtekx9"
+    out = []
+    for folder, split in (("train", "train"), ("validation", "test"), ("test", "test")):
+        ann_file = base / "annotations" / f"{folder}_annotations.json"
+        if not ann_file.exists():
+            continue
+        data = json.load(open(ann_file))
+        cats = {c["id"]: c["name"].lower() for c in data["categories"]}
+        by_img = defaultdict(list)
+        for a in data["annotations"]:
+            by_img[a["image_id"]].append(a)
+        for rec in data["images"]:
+            boxes = []
+            for a in by_img[rec["id"]]:
+                name = cats.get(a["category_id"])
+                if name not in NAME2ID:
+                    continue
+                x, y, w, h = a["bbox"]
+                boxes.append((NAME2ID[name], x, y, x + w, y + h))
+            # Keep only images whose labels are a subset of apple/pear. This
+            # avoids tangerines/lemons being confused with orange or pear.
+            labels = {cats[a["category_id"]] for a in by_img[rec["id"]]}
+            if not labels or not labels <= {"apple", "pear"}:
+                continue
+            img = base / folder / "images" / rec["file_name"]
+            if img.exists():
+                add(out, img, "gtekx9", split, f"{folder}_{Path(rec['file_name']).stem}", boxes)
+    return out
+
+
+def from_pear640(seed=42):
+    base = RAW / "pear640"
+    images = {p.stem: p for p in (base / "images").glob("*.jpg")}
+    labels = {p.stem: p for p in (base / "labels").glob("*.txt")}
+    groups = defaultdict(list)
+    for stem in images:
+        m = re.match(r"^(DSC_\d+)", stem)
+        groups[m.group(1) if m else stem].append(stem)
+
+    keys = sorted(groups)
+    random.Random(seed).shuffle(keys)
+    split_of = {}
+    target = {"test": 30, "val": 40}
+    taken = set()
+    for split in ("test", "val"):
+        count = 0
+        for g in keys:
+            if g in taken:
+                continue
+            if count >= target[split]:
+                break
+            for stem in groups[g]:
+                split_of[stem] = split
+            taken.add(g)
+            count += len(groups[g])
+    for g in keys:
+        if g not in taken:
+            for stem in groups[g]:
+                split_of[stem] = "train"
+
+    out = []
+    for stem, img in images.items():
+        lbl = labels.get(stem)
+        if not lbl:
+            continue
+        group = re.match(r"^(DSC_\d+)", stem)
+        group = group.group(1) if group else stem
+        boxes = []
+        for line in open(lbl):
+            q = line.split()
+            if len(q) < 5:
+                continue
+            _, x, y, w, h = [float(v) for v in q[:5]]
+            with Image.open(img) as im:
+                iw, ih = im.size
+            boxes.append((3, (x - w / 2) * iw, (y - h / 2) * ih, (x + w / 2) * iw, (y + h / 2) * ih))
+        add(out, img, "pear640", split_of[stem], group, boxes)
+    return out
+
+
+def from_coco(max_per_class=120, seed=42):
+    base = RAW / "coco"
+    ann_file = base / "annotations" / "instances_val2017.json"
+    if not ann_file.exists():
+        print("COCO not found, skipping")
+        return []
+    data = json.load(open(ann_file))
+    name2id = {c["name"]: c["id"] for c in data["categories"]}
+    target = {name: name2id[name] for name in NAME2ID if name in name2id}
+    by_class = defaultdict(list)
+    by_img = defaultdict(list)
+    for a in data["annotations"]:
+        if a["category_id"] in target.values():
+            by_class[[k for k, v in target.items() if v == a["category_id"]][0]].append(a["image_id"])
+            by_img[a["image_id"]].append(a)
+
+    rng = random.Random(seed)
+    chosen = set()
+    for name in ("apple", "banana", "orange"):
+        ids = sorted(set(by_class[name]))
+        rng.shuffle(ids)
+        chosen.update(ids[:max_per_class])
+
+    images = {r["id"]: r for r in data["images"]}
+    out = []
+    for iid in sorted(chosen):
+        rec = images[iid]
+        img = base / "val2017" / rec["file_name"]
+        if not img.exists():
+            continue
+        boxes = []
+        for a in by_img[iid]:
+            name = next((n for n, cid in target.items() if cid == a["category_id"]), None)
+            if name is None or a.get("iscrowd"):
+                continue
+            x, y, w, h = a["bbox"]
+            boxes.append((NAME2ID[name], x, y, x + w, y + h))
+        add(out, img, "coco", "test", rec["file_name"], boxes)
+    return out
+
+
+def from_own():
+    base = RAW / "own"
+    img_dir, lbl_dir = base / "images", base / "labels"
+    if not img_dir.exists():
+        return []
+    out = []
+    for img in sorted(img_dir.glob("*")):
+        lbl = lbl_dir / (img.stem + ".txt")
+        if not lbl.exists():
+            continue
+        with Image.open(img) as im:
+            iw, ih = im.size
+        boxes = []
+        for line in open(lbl):
+            q = line.split()
+            if len(q) < 5:
+                continue
+            cls, x, y, w, h = int(q[0]), *[float(v) for v in q[1:5]]
+            boxes.append((cls, (x - w / 2) * iw, (y - h / 2) * ih, (x + w / 2) * iw, (y + h / 2) * ih))
+        add(out, img, "own", "train", img.stem, boxes)
+    return out
+
+
+def dhash(path, size=16):
+    with Image.open(path) as im:
+        a = np.asarray(im.convert("L").resize((size + 1, size), Image.LANCZOS), dtype=np.int16)
+    bits = (a[:, 1:] > a[:, :-1]).flatten()
+    return int.from_bytes(np.packbits(bits).tobytes(), "big")
+
+
+def dedup(records, max_dist=12):
+    """Drop test images that are near-duplicates of train/val (or each other)."""
+    ref = [dhash(r["path"]) for r in records if r["split"] != "test"]
+    seen, keep = [], []
+    removed = 0
+    for r in records:
+        if r["split"] != "test":
+            keep.append(r)
+            continue
+        h = dhash(r["path"])
+        if any((h ^ other).bit_count() <= max_dist for other in ref + seen):
+            removed += 1
+            continue
+        keep.append(r)
+        seen.append(h)
+    print(f"dedup: removed {removed} near-duplicate test images")
+    return keep
+
+
+def split_val(records, frac, seed):
+    rng = random.Random(seed)
+    pool = [r for r in records if r["split"] == "train" and r["source"] != "pear640"]
+    n = int(len(pool) * frac)
+    picked = set(id(r) for r in rng.sample(pool, n)) if n else set()
+    for r in records:
+        if id(r) in picked:
+            r["split"] = "val"
+    return records
+
+
+def write_split(records, split, out_dir, next_img_id):
+    images, anns, manifest = [], [], []
+    for r in records:
+        if r["split"] != split:
+            continue
+        rel = f"{r['source']}/{r['path'].stem}_{hashlib.md5(str(r['path']).encode()).hexdigest()[:6]}{r['path'].suffix.lower()}"
+        dst = out_dir / "images" / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(r["path"], dst)
+        iid = next_img_id
+        next_img_id += 1
+        images.append(dict(id=iid, file_name=rel, width=r["width"], height=r["height"],
+                           source=r["source"], group=r["group"]))
+        counts = Counter()
+        for cls, x1, y1, x2, y2 in r["boxes"]:
+            counts[ID2NAME[cls]] += 1
+            anns.append(dict(id=len(anns) + 1, image_id=iid, category_id=cls,
+                             bbox=[round(x1, 2), round(y1, 2), round(x2 - x1, 2), round(y2 - y1, 2)],
+                             area=round((x2 - x1) * (y2 - y1), 2), iscrowd=0))
+        manifest.append(dict(image_id=iid, split=split, source=r["source"], file_name=rel,
+                             width=r["width"], height=r["height"], boxes=sum(counts.values()),
+                             **{c: counts[c] for c, _ in CATS}))
+    payload = dict(
+        info=dict(name="FruitBench v1", version="1.0", date=str(date.today()),
+                  description="4-class fruit detection benchmark (apple, banana, orange, pear)",
+                  sources=SOURCES),
+        licenses=[dict(id=i + 1, name=v) for i, v in enumerate(SOURCES.values())],
+        categories=[dict(id=i, name=n, supercategory="fruit") for n, i in CATS],
+        images=images, annotations=anns,
+    )
+    path = out_dir / "annotations" / f"{split}.json"
+    json.dump(payload, open(path, "w"), indent=1)
+    return manifest, next_img_id
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", default=str(ROOT / "data" / "fruitbench"))
+    p.add_argument("--coco-max-per-class", type=int, default=120)
+    p.add_argument("--val-frac", type=float, default=0.12)
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--no-coco", action="store_true")
+    p.add_argument("--no-dedup", action="store_true")
+    p.add_argument("--dedup-dist", type=int, default=12)
+    p.add_argument("--no-own", action="store_true")
+    args = p.parse_args()
+
+    out = Path(args.out)
+    records = from_mbkinaci() + from_gtekx9() + from_pear640(args.seed)
+    if not args.no_coco:
+        records += from_coco(args.coco_max_per_class, args.seed)
+    if not args.no_own:
+        records += from_own()
+    records = split_val(records, args.val_frac, args.seed)
+    if not args.no_dedup:
+        records = dedup(records, args.dedup_dist)
+
+    if (out / "images").exists():
+        shutil.rmtree(out / "images")
+    (out / "annotations").mkdir(parents=True, exist_ok=True)
+    manifest, next_id = [], 1
+    for split in ("train", "val", "test"):
+        rows, next_id = write_split(records, split, out, next_id)
+        manifest += rows
+
+    with open(out / "manifest.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(manifest[0].keys()))
+        writer.writeheader()
+        writer.writerows(manifest)
+
+    stats = {}
+    for split in ("train", "val", "test"):
+        sub = [r for r in records if r["split"] == split]
+        counts = Counter(ID2NAME[b[0]] for r in sub for b in r["boxes"])
+        stats[split] = dict(images=len(sub), boxes=sum(counts.values()),
+                            **{c: counts[c] for c, _ in CATS},
+                            sources=dict(Counter(r["source"] for r in sub)))
+    json.dump(stats, open(out / "annotations" / "stats.json", "w"), indent=1)
+
+    for split, s in stats.items():
+        print(f"{split:5s} images={s['images']:4d} boxes={s['boxes']:5d} "
+              + " ".join(f"{c}={s[c]}" for c, _ in CATS))
+    print(f"benchmark ready: {out}")
+
+
+if __name__ == "__main__":
+    main()

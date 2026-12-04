@@ -1,0 +1,41 @@
+{
+ "train": {
+  "images": 1540,
+  "boxes": 11527,
+  "apple": 1617,
+  "banana": 155,
+  "orange": 117,
+  "pear": 9638,
+  "sources": {
+   "mbkinaci": 203,
+   "gtekx9": 716,
+   "pear640": 621
+  }
+ },
+ "val": {
+  "images": 165,
+  "boxes": 1144,
+  "apple": 283,
+  "banana": 14,
+  "orange": 23,
+  "pear": 824,
+  "sources": {
+   "mbkinaci": 37,
+   "gtekx9": 88,
+   "pear640": 40
+  }
+ },
+ "test": {
+  "images": 428,
+  "boxes": 1814,
+  "apple": 745,
+  "banana": 40,
+  "orange": 42,
+  "pear": 987,
+  "sources": {
+   "mbkinaci": 60,
+   "gtekx9": 332,
+   "pear640": 36
+  }
+ }
+}

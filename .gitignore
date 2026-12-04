@@ -1,0 +1,31 @@
+# data
+data/raw/
+data/fruitbench/images/
+data/qa/
+
+# model weights and runs
+*.pt
+*.pth
+*.onnx
+*.engine
+weights/
+runs/
+results/preds/
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# task files and scratch
+*.pdf
+*.pptx
+page*.png
+slides.txt
+scripts/
+
+# os
+.DS_Store
+Thumbs.db

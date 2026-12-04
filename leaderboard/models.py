@@ -1,0 +1,107 @@
+"""Thin adapters around open detectors. Each model keeps its native preprocessing."""
+import os
+from pathlib import Path
+
+ALL = ["apple", "banana", "orange", "pear"]
+COCO3 = ["apple", "banana", "orange"]
+
+# COCO class names for closed-set models. Pear is intentionally absent: COCO
+# has no pear class, so those models cannot detect it without fine-tuning.
+MODELS = {
+    "yolo11m": dict(kind="ultra", weights="yolo11m.pt", classes=COCO3, open_vocab=False),
+    "rtdetr-l": dict(kind="ultra", weights="rtdetr-l.pt", classes=COCO3, open_vocab=False),
+    "yoloworld-s": dict(kind="ultra", weights="yolov8s-worldv2.pt", classes=ALL, open_vocab=True),
+    "grounding-dino-t": dict(kind="grounding", model="IDEA-Research/grounding-dino-tiny", classes=ALL, open_vocab=True),
+    "owlv2-b": dict(kind="owlv2", model="google/owlv2-base-patch16-ensemble", classes=ALL, open_vocab=True),
+}
+
+
+class Ultra:
+    def __init__(self, spec):
+        from ultralytics import YOLO
+
+        self.classes = spec["classes"]
+        self.model = YOLO(spec["weights"])
+        if spec.get("open_vocab"):
+            self.model.set_classes(self.classes)
+
+    def predict(self, path, conf=0.01):
+        r = self.model.predict(str(path), conf=conf, imgsz=640, max_det=100, verbose=False)[0]
+        names = r.names
+        out = []
+        for box, score, cls in zip(r.boxes.xyxy.cpu().numpy(), r.boxes.conf.cpu().numpy(),
+                                   r.boxes.cls.cpu().numpy()):
+            name = str(names[int(cls)]).lower().strip()
+            if name in self.classes:
+                out.append(dict(box=[float(v) for v in box], score=float(score), label=name))
+        return out
+
+
+class GroundingDino:
+    def __init__(self, spec):
+        import torch
+        from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
+
+        self.torch = torch
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.classes = spec["classes"]
+        self.processor = AutoProcessor.from_pretrained(spec["model"])
+        self.model = AutoModelForZeroShotObjectDetection.from_pretrained(spec["model"]).to(self.device).eval()
+        self.text = ". ".join(self.classes) + "."
+
+    def predict(self, path, conf=0.01):
+        from PIL import Image
+
+        im = Image.open(path).convert("RGB")
+        inputs = self.processor(images=im, text=self.text, return_tensors="pt").to(self.device)
+        with self.torch.inference_mode():
+            outputs = self.model(**inputs)
+        res = self.processor.post_process_grounded_object_detection(
+            outputs, inputs.input_ids, threshold=conf, text_threshold=0.25,
+            target_sizes=[im.size[::-1]])[0]
+        labels = res.get("text_labels", res.get("labels"))
+        out = []
+        for box, score, label in zip(res["boxes"], res["scores"], labels):
+            name = str(label).lower().strip()
+            name = next((c for c in self.classes if c in name), None)
+            if name:
+                out.append(dict(box=[float(v) for v in box], score=float(score), label=name))
+        return out
+
+
+class OwlV2:
+    def __init__(self, spec):
+        import torch
+        from transformers import Owlv2ForObjectDetection, Owlv2Processor
+
+        self.torch = torch
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.classes = spec["classes"]
+        self.processor = Owlv2Processor.from_pretrained(spec["model"])
+        self.model = Owlv2ForObjectDetection.from_pretrained(spec["model"]).to(self.device).eval()
+
+    def predict(self, path, conf=0.01):
+        from PIL import Image
+
+        im = Image.open(path).convert("RGB")
+        inputs = self.processor(text=[self.classes], images=im, return_tensors="pt").to(self.device)
+        with self.torch.inference_mode():
+            outputs = self.model(**inputs)
+        res = self.processor.post_process_object_detection(
+            outputs, threshold=conf, target_sizes=self.torch.tensor([im.size[::-1]], device=self.device))[0]
+        out = []
+        for box, score, label in zip(res["boxes"], res["scores"], res["labels"]):
+            out.append(dict(box=[float(v) for v in box], score=float(score),
+                            label=self.classes[int(label)]))
+        return out
+
+
+def build(name):
+    spec = MODELS[name]
+    if spec["kind"] == "ultra":
+        return Ultra(spec)
+    if spec["kind"] == "grounding":
+        return GroundingDino(spec)
+    if spec["kind"] == "owlv2":
+        return OwlV2(spec)
+    raise ValueError(f"unknown model kind: {spec['kind']}")
