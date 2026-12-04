@@ -1,1 +1,1 @@
-# bandit_x_smokey_atomai
+# smokey_x_bandit_atomai
