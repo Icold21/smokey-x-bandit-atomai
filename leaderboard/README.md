@@ -14,7 +14,8 @@ harness instead of the model.
 `run.py`:
 
 1. runs each model once per split at a low confidence floor and caches raw boxes;
-2. tunes one confidence threshold on `val` by macro F1;
+2. tunes one confidence threshold on `val_tune` by macro F1 (`val` without the
+   banana-heavy LVIS validation slice);
 3. applies the frozen threshold to `test`;
 4. also caches `dev` predictions, used only by the ensemble fitter;
 5. writes `results/leaderboard.csv` and `results/<model>.json`.
@@ -38,6 +39,18 @@ on AP50, then applies them to `val`/`test`. `slices.py` reads the per-model JSON
 and writes the hard-label and empty-scene leaderboards separately, so those two
 questions are not mixed into one number. All of them are deliberately offline: no
 model is re-run and no threshold is tuned on test.
+
+`pear_classifier.py` is the pear post-processor. `build` exports every apple/pear
+box as a 160 px crop, `embed` extracts a frozen ResNet18 embedding, `stats` builds
+a colour/texture baseline, `train` fits logistic regression on `train` and checks
+AUC on `val`, and `postprocess` tunes one pear-probability threshold on `val_tune`,
+re-labels existing apple/pear boxes on `test`, and writes a `+pearfix-*` row. It
+cannot add boxes, so it repairs the class head, not recall.
+
+`pear_analysis.py` diagnoses pear without re-running a model: class-agnostic
+coverage at IoU 0.50 versus pear-only coverage, plus pear boxes placed on images
+with no pear GT. `tables.py` renders the Markdown tables from the result CSVs so
+the docs and the leaderboard cannot drift apart.
 
 The primary comparison is `mAP50_3` (apple, banana, orange) because every model
 supports those classes. `mAP50_4` and the four-class macro F1 include pear; for

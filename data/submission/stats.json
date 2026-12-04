@@ -1,0 +1,46 @@
+{
+ "train": {
+  "images": 150,
+  "empty": 30,
+  "boxes": 234,
+  "classes": {
+   "apple": 57,
+   "banana": 65,
+   "orange": 62,
+   "pear": 50
+  },
+  "sources": {
+   "afsananadia": 25,
+   "gtekx9": 18,
+   "gtekx9-negative": 8,
+   "itsmeaman03": 17,
+   "lakshaytyagi01": 24,
+   "lvis_fruits": 24,
+   "mbkinaci": 17,
+   "pear640": 17
+  },
+  "groups": 140
+ },
+ "val": {
+  "images": 50,
+  "empty": 10,
+  "boxes": 296,
+  "classes": {
+   "apple": 118,
+   "banana": 40,
+   "orange": 92,
+   "pear": 46
+  },
+  "sources": {
+   "afsananadia": 8,
+   "gtekx9": 6,
+   "gtekx9-negative": 3,
+   "itsmeaman03": 6,
+   "lakshaytyagi01": 8,
+   "lvis_fruits": 8,
+   "mbkinaci": 6,
+   "pear640": 5
+  },
+  "groups": 50
+ }
+}

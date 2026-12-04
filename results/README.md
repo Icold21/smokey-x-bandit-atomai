@@ -3,16 +3,18 @@
 Three generated leaderboards:
 
 - `leaderboard.csv`: overall frozen test, one row per model/ensemble;
-- `leaderboard_hard.csv`: the 121 hard-labeled test images;
-- `leaderboard_empty.csv`: the 176 empty scenes.
+- `leaderboard_hard.csv`: the 190 hard-labeled test images;
+- `leaderboard_empty.csv`: the 453 empty scenes.
 
-`leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py` and
-`leaderboard/ensemble_tune.py`. The two slice tables are written by
-`leaderboard/slices.py`. Do not edit them by hand.
+`leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`,
+`leaderboard/ensemble_tune.py` and `leaderboard/pear_classifier.py postprocess`.
+The two slice tables are written by `leaderboard/slices.py`, and
+`leaderboard/tables.py` renders the Markdown blocks used in the docs. Do not edit
+the CSVs by hand.
 
 All box metrics use the frozen `test` split and a confidence threshold tuned on
-`val`. The working IoU is 0.50, as required by the task. `dev` is used only to fit
-ensemble weights.
+`val_tune` (val without the banana-heavy LVIS validation slice). The working IoU is
+0.50, as required by the task. `dev` is used only to fit ensemble weights.
 
 ## Overall columns
 
@@ -23,7 +25,8 @@ ensemble weights.
 - `precision_3`, `recall_3`, `macro_f1_3`, `mean_iou_3`, `mean_iou_gt_3`, `mae_3`,
   `roc_auc_3`: working-point metrics at IoU 0.50. `mean_iou_3` is the mean IoU of
   true-positive matches; `mean_iou_gt_3` divides matched IoU mass by all GT boxes,
-  so misses count as zero; `roc_auc_3` is image-level presence ranking;
+  so misses count as zero; `mae_3` is the per-class count error averaged over the
+  three classes; `roc_auc_3` is image-level presence ranking;
 - `mAP50_4`, `mAP50_95_4`, `mAP75_4`, `mAP90_4`, `precision_4`, `recall_4`,
   `macro_f1_4`, `mean_iou_4`, `mean_iou_gt_4`, `mae_4`, `roc_auc_4`: the same
   metrics over all four classes. Closed-set models have no pear head, so their pear
@@ -37,7 +40,7 @@ ensemble weights.
 
 ## Hard-label columns
 
-- `hard3_*`: three-class metrics on the 121 hard images;
+- `hard3_*`: three-class metrics on the 190 hard images;
 - `hard4_*`: four-class metrics on the same images (closed models get pear = 0).
 
 ## Empty-scene columns
@@ -50,7 +53,10 @@ ensemble weights.
   distribution, useful for an empty-scene veto.
 
 `<model>.json` keeps the per-class metrics, per-class AP, and the full
-`common`/`full`/`hard3`/`hard4`/`empty` blocks.
+`common`/`full`/`hard3`/`hard4`/`empty` blocks. A pear-rescue row is named
+`<model>+pearfix-emb` or `<model>+pearfix-stats`: same detector, apple/pear boxes
+re-labelled by the crop classifier. It keeps `pear_threshold` and the same metric
+blocks, so it drops into the same tables.
 `ens_weighted_weights.json` stores the fitted per-class/per-model ensemble weights.
 Raw predictions live in `results/preds/` and are ignored by git because they are
 large and reproducible from the cached scripts.

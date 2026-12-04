@@ -3,14 +3,29 @@
 Notes from the hackathon chat (2026-12-04), kept so the wording in the repository
 and the presentation stays accurate.
 
-## Data ownership and copyright
+## Data ownership and the 200-photo requirement
 
-Organiser position:
+Question from the chat:
 
-- state exactly where the data came from and what is ours;
-- do not call public images "our data";
-- if the images are public but the annotation was made by the team, say exactly
-  that.
+> Под собственной съёмкой в условиях подразумеваются публично опубликованные фото
+> или мы обязаны лично делать эти фото?
+
+Denis Levshin / organisers:
+
+> оба варианта уместны
+>
+> скорее даже ценность имеет разнообразие, свои или чужие но размеченные
+>
+> Да, нужно указывать где именно и что ВАШЕ. Авторское право. Изображение не ваше,
+> а разметка чья? Если датасет публичный и все так и указываете
+>
+> Нельзя говорить, что это ваши данные, если это не так
+
+So the 200-photo set may be personally captured **or** public photos, as long as
+the source and licence are stated and the team does not claim the images as its
+own. The value is diversity, not personal capture. The task page still asks for the
+200-photo split and at least one training/fine-tuning run; the source of the photos
+is the part that is flexible.
 
 Current status of this repository:
 
@@ -19,9 +34,12 @@ Current status of this repository:
 - Our contribution is selection, label remapping, duplicate removal, split
   construction, hard/empty views and evaluation code, not the photos or the original
   boxes.
-- The `own` source is reserved for the team's 200 photos and is currently empty.
-  When it is filled, images and annotations made by the team will be marked as
-  `own` and described separately. Public photos will never be moved into `own`.
+- The `own` source is reserved for genuinely team-captured photos and is currently
+  empty. Public photos are never moved into `own`; they stay under their source
+  names with attribution.
+- A 200-photo submission set can be assembled from the public sources with a
+  160/40 split and source links. The still-open task requirement is the training run
+  on that set, not the physical camera.
 
 ## Local detection vs external service
 

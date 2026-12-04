@@ -1,66 +1,77 @@
 {
  "train": {
-  "images": 1757,
-  "boxes": 11303,
-  "empty_images": 176,
-  "apple": 1605,
-  "banana": 206,
-  "orange": 193,
-  "pear": 9299,
+  "images": 14389,
+  "boxes": 65900,
+  "empty_images": 7891,
+  "apple": 12734,
+  "banana": 27739,
+  "orange": 15765,
+  "pear": 9662,
   "sources": {
-   "mbkinaci": 142,
-   "gtekx9": 612,
+   "mbkinaci": 157,
+   "gtekx9": 625,
    "pear640": 621,
-   "itsmeaman03": 136,
-   "afsananadia": 246
+   "gtekx9-negative": 2500,
+   "itsmeaman03": 152,
+   "afsananadia": 234,
+   "lakshaytyagi01": 5406,
+   "lvis_fruits": 4694
   }
  },
  "val": {
-  "images": 214,
-  "boxes": 1144,
-  "empty_images": 21,
-  "apple": 200,
-  "banana": 31,
-  "orange": 28,
-  "pear": 885,
+  "images": 4434,
+  "boxes": 22875,
+  "empty_images": 2557,
+  "apple": 5201,
+  "banana": 11123,
+  "orange": 5622,
+  "pear": 929,
   "sources": {
-   "mbkinaci": 18,
-   "gtekx9": 102,
+   "mbkinaci": 20,
+   "gtekx9": 91,
    "pear640": 40,
-   "itsmeaman03": 24,
-   "afsananadia": 30
+   "gtekx9-negative": 392,
+   "itsmeaman03": 19,
+   "afsananadia": 41,
+   "lakshaytyagi01": 1754,
+   "lvis_fruits": 2077
   }
  },
  "dev": {
-  "images": 153,
-  "boxes": 512,
-  "empty_images": 15,
-  "apple": 223,
-  "banana": 36,
-  "orange": 28,
-  "pear": 225,
+  "images": 1769,
+  "boxes": 8280,
+  "empty_images": 994,
+  "apple": 1471,
+  "banana": 4284,
+  "orange": 2241,
+  "pear": 284,
   "sources": {
-   "mbkinaci": 29,
-   "gtekx9": 80,
-   "itsmeaman03": 23,
-   "afsananadia": 21
+   "mbkinaci": 12,
+   "gtekx9": 78,
+   "gtekx9-negative": 297,
+   "itsmeaman03": 12,
+   "afsananadia": 22,
+   "lakshaytyagi01": 734,
+   "lvis_fruits": 614
   }
  },
  "test": {
-  "images": 685,
-  "boxes": 1996,
-  "empty_images": 176,
-  "apple": 785,
-  "banana": 89,
-  "orange": 78,
-  "pear": 1044,
+  "images": 1264,
+  "boxes": 3125,
+  "empty_images": 453,
+  "apple": 1203,
+  "banana": 276,
+  "orange": 597,
+  "pear": 1049,
   "sources": {
    "mbkinaci": 60,
    "gtekx9": 343,
    "pear640": 36,
    "gtekx9-negative": 120,
    "itsmeaman03": 49,
-   "afsananadia": 77
+   "afsananadia": 77,
+   "lakshaytyagi01": 450,
+   "lvis_fruits": 129
   }
  }
 }

@@ -1,7 +1,10 @@
 # data
 data/raw/
 data/fruitbench/images/
+data/fruitbench/yolo/
+data/submission/images/
 data/qa/
+data/pear_cls/
 
 # model weights and runs
 *.pt

@@ -14,6 +14,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import random
 import re
 import shutil
@@ -37,6 +38,8 @@ SOURCES = {
     "pear640": "Pear640 (CC BY 4.0)",
     "itsmeaman03": "Fruit Detection YOLO (Apache 2.0)",
     "afsananadia": "Fruits Images Dataset: Object Detection (CC0)",
+    "lakshaytyagi01": "Fruit Detection Dataset, 6 fruits (CC0)",
+    "lvis_fruits": "LVIS Fruits and Vegetables subset (MIT; LVIS images CC BY 4.0)",
     "coco": "COCO val2017 (CC BY 4.0 annotations)",
     "own": "Own photos (hackathon team)",
 }
@@ -208,6 +211,99 @@ def from_afsananadia():
     return out
 
 
+def _yolo_boxes(lbl, class_map):
+    boxes = []
+    for q in lbl.read_text().splitlines():
+        if not q.strip():
+            continue
+        cid, x, y, w, h = q.split()[:5]
+        if int(cid) in class_map:
+            boxes.append((class_map[int(cid)], float(x), float(y), float(w), float(h)))
+    return boxes
+
+
+def from_lakshaytyagi01():
+    """6-class YOLO fruit set; keep target boxes and other-fruit negatives."""
+    base = RAW / "lakshaytyagi01" / "Fruits-detection"
+    if not base.exists():
+        return []
+    images = _image_index(base)
+    class_map = {0: 0, 1: 1, 3: 2}  # apple, banana, orange
+    out = []
+    for folder, split in (("train", "train"), ("valid", "val"), ("test", "test")):
+        for lbl in (base / folder / "labels").glob("*.txt"):
+            img = images.get(lbl.stem)
+            if img is None:
+                continue
+            raw = _yolo_boxes(lbl, class_map)
+            ids = [int(q.split()[0]) for q in lbl.read_text().splitlines() if q.strip()]
+            if not ids:
+                continue
+            if set(ids) & set(class_map) and not set(ids) <= set(class_map):
+                continue  # mixed target/other: unlabeled fruit would be false negatives
+            with Image.open(img) as im:
+                iw, ih = im.size
+            boxes = [(c, (x - w / 2) * iw, (y - h / 2) * ih,
+                      (x + w / 2) * iw, (y + h / 2) * ih)
+                     for c, x, y, w, h in raw]
+            group = lbl.stem.split(".rf.")[0]
+            add(out, img, "lakshaytyagi01", split, group, boxes,
+                allow_empty=not boxes)
+    return out
+
+
+def from_lvis_fruits():
+    """LVIS fruit/vegetable subset; target classes are apple/banana/orange/pear."""
+    base = RAW / "lvis_fruits" / "LVIS_Fruits_And_Vegetables"
+    if not base.exists():
+        return []
+    images = _image_index(base)
+    class_map = {1: 0, 6: 1, 44: 2, 48: 3}  # apple, banana, orange, pear
+    out = []
+    for folder, split in (("train", "train"), ("val", "val"), ("test", "test")):
+        for lbl in (base / "labels" / folder).rglob("*.txt"):
+            img = images.get(lbl.stem)
+            if img is None:
+                continue
+            ids = [int(q.split()[0]) for q in lbl.read_text().splitlines() if q.strip()]
+            if not ids:
+                continue
+            if set(ids) & set(class_map) and not set(ids) <= set(class_map):
+                continue  # mixed target/other
+            raw = _yolo_boxes(lbl, class_map)
+            with Image.open(img) as im:
+                iw, ih = im.size
+            boxes = [(c, (x - w / 2) * iw, (y - h / 2) * ih,
+                      (x + w / 2) * iw, (y + h / 2) * ih)
+                     for c, x, y, w, h in raw]
+            add(out, img, "lvis_fruits", split, lbl.stem, boxes,
+                allow_empty=not boxes)
+    return out
+
+
+def from_gtekx9_negatives_train():
+    """All gtekx9 non-apple/pear scenes as training negatives."""
+    base = RAW / "gtekx9"
+    out = []
+    for folder in ("train", "validation", "test"):
+        ann_file = base / "annotations" / f"{folder}_annotations.json"
+        if not ann_file.exists():
+            continue
+        data = json.load(open(ann_file))
+        cats = {c["id"]: c["name"].lower() for c in data["categories"]}
+        by_img = defaultdict(list)
+        for a in data["annotations"]:
+            by_img[a["image_id"]].append(a)
+        for rec in data["images"]:
+            labels = {cats[a["category_id"]] for a in by_img[rec["id"]]}
+            if labels & {"apple", "pear"}:
+                continue
+            img = base / folder / "images" / rec["file_name"]
+            if img.exists():
+                add(out, img, "gtekx9-negative", "train", f"{folder}_{rec['id']}", [], allow_empty=True)
+    return out
+
+
 def from_pear640(seed=42):
     base = RAW / "pear640"
     images = {p.stem: p for p in (base / "images").glob("*.jpg")}
@@ -324,6 +420,7 @@ def from_own():
 
 def dhash(path, size=16):
     with Image.open(path) as im:
+        im.draft("L", (size * 4, size * 4))  # faster JPEG decode; hash is 16x16
         a = np.asarray(im.convert("L").resize((size + 1, size), Image.LANCZOS), dtype=np.int16)
     bits = (a[:, 1:] > a[:, :-1]).flatten()
     return int.from_bytes(np.packbits(bits).tobytes(), "big")
@@ -359,15 +456,27 @@ def dedup(records, max_dist=12):
 
 
 def split_val_dev(records, val_frac, dev_frac, seed):
-    """Carve val and dev from the train pool; pear640 keeps its group split."""
+    """Carve val/dev by group, not by frame; pear640 keeps its own group split."""
     rng = random.Random(seed)
     pool = [r for r in records if r["split"] == "train" and r["source"] != "pear640"]
-    rng.shuffle(pool)
-    n_val = int(len(pool) * val_frac)
-    n_dev = int(len(pool) * dev_frac)
-    for r in pool[:n_val]:
+    groups = defaultdict(list)
+    for r in pool:
+        groups[r["group"]].append(r)
+    keys = list(groups)
+    rng.shuffle(keys)
+    total = len(pool)
+
+    def take(n):
+        chosen, count = [], 0
+        while keys and count < n:
+            g = keys.pop()
+            chosen += groups[g]
+            count += len(groups[g])
+        return chosen
+
+    for r in take(int(total * val_frac)):
         r["split"] = "val"
-    for r in pool[n_val:n_val + n_dev]:
+    for r in take(int(total * dev_frac)):
         r["split"] = "dev"
     return records
 
@@ -398,7 +507,12 @@ def write_split(records, split, out_dir, next_img_id):
         rel = f"{r['source']}/{r['path'].stem}_{hashlib.md5(str(r['path']).encode()).hexdigest()[:6]}{r['path'].suffix.lower()}"
         dst = out_dir / "images" / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(r["path"], dst)
+        if dst.exists():
+            dst.unlink()
+        try:
+            os.link(r["path"], dst)  # hardlink: the benchmark can be 20k+ images
+        except OSError:
+            shutil.copy2(r["path"], dst)
         iid = next_img_id
         next_img_id += 1
         images.append(dict(id=iid, file_name=rel, width=r["width"], height=r["height"],
@@ -443,7 +557,9 @@ def main():
     out = Path(args.out)
     records = from_mbkinaci() + from_gtekx9() + from_pear640(args.seed)
     records += from_gtekx9_empty(seed=args.seed)
+    records += from_gtekx9_negatives_train()
     records += from_itsmeaman03() + from_afsananadia()
+    records += from_lakshaytyagi01() + from_lvis_fruits()
     if not args.no_coco:
         records += from_coco(args.coco_max_per_class, args.seed)
     if not args.no_own:
@@ -483,6 +599,16 @@ def main():
         view = dict(test, images=imgs,
                     annotations=[a for a in test["annotations"] if a["image_id"] in ids])
         json.dump(view, open(out / "annotations" / f"{name}.json", "w"), indent=1)
+
+    # LVIS validation is extremely banana-heavy (42k banana boxes in train), so a
+    # global threshold tuned on all val collapses to a very low confidence. Tune
+    # on the rest of val instead; LVIS stays in train/test.
+    val = json.load(open(out / "annotations" / "val.json"))
+    imgs = [im for im in val["images"] if im.get("source") != "lvis_fruits"]
+    ids = {im["id"] for im in imgs}
+    tune_view = dict(val, images=imgs,
+                     annotations=[a for a in val["annotations"] if a["image_id"] in ids])
+    json.dump(tune_view, open(out / "annotations" / "val_tune.json", "w"), indent=1)
 
     for split, s in stats.items():
         print(f"{split:5s} images={s['images']:4d} boxes={s['boxes']:5d} "

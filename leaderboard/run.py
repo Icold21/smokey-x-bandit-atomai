@@ -83,7 +83,8 @@ def run_one(name, floor, limit, force):
     spec = MODELS[name]
     classes = spec["classes"]
     val_preds, _ = predict(name, "val", floor, limit, force)
-    conf = tune(load_gt("val"), val_preds, classes)
+    tune_split = "val_tune" if (DATA / "annotations" / "val_tune.json").exists() else "val"
+    conf = tune(load_gt(tune_split), val_preds, classes)
     test_preds, meta = predict(name, "test", floor, limit, force)
     # Dev is only used to fit ensemble weights; it never touches val/test.
     if (DATA / "annotations" / "dev.json").exists():

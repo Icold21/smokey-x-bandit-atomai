@@ -54,6 +54,23 @@ def test_confusion_is_a_false_positive():
     assert m["macro_f1"] == 0.0
 
 
+def test_mae_is_per_class_then_averaged():
+    gt = dict(
+        images=[dict(id=1)],
+        categories=[dict(id=0, name="apple"), dict(id=1, name="banana")],
+        annotations=[dict(image_id=1, category_id=0, bbox=box(0, 0)),
+                     dict(image_id=1, category_id=0, bbox=box(30, 30))],
+    )
+    preds = [dict(image_id=1, category_id=1, bbox=box(0, 0), score=0.9),
+             dict(image_id=1, category_id=1, bbox=box(30, 30), score=0.9),
+             dict(image_id=1, category_id=1, bbox=box(60, 60), score=0.9)]
+    m = eval_prf(gt, preds, ["apple", "banana"], conf=0.5)
+    # apple |0-2|=2, banana |3-0|=3 -> mean 2.5, not the total count error of 1
+    assert m["per_class"]["apple"]["mae"] == 2.0
+    assert m["per_class"]["banana"]["mae"] == 3.0
+    assert m["mae"] == 2.5
+
+
 def test_roc_auc_ranks_presence():
     gt = dict(
         images=[dict(id=1), dict(id=2)],

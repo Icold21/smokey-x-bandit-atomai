@@ -130,16 +130,20 @@ def eval_prf(gt, preds, class_names, conf=0.25, iou_thr=0.5):
         if gt_count[cid]:
             f1s.append(f1)
 
-    # Class-agnostic count error per image.
-    n_gt, n_pr = defaultdict(int), defaultdict(int)
-    for a in gt["annotations"]:
-        if a["category_id"] in cats:
-            n_gt[a["image_id"]] += 1
-    for p in preds:
-        if p["category_id"] in cats and p["score"] >= conf:
-            n_pr[p["image_id"]] += 1
-    ids = {im["id"] for im in gt["images"]}
-    mae = float(np.mean([abs(n_pr[i] - n_gt[i]) for i in ids])) if ids else 0.0
+    # The task defines MAE per class, then averages the four class errors.
+    # Do not use the total number of fruits on the image.
+    ids = [im["id"] for im in gt["images"]]
+    for cid, name in cats.items():
+        n_gt = defaultdict(int)
+        n_pr = defaultdict(int)
+        for a in gt["annotations"]:
+            if a["category_id"] == cid:
+                n_gt[a["image_id"]] += 1
+        for p in preds:
+            if p["category_id"] == cid and p["score"] >= conf:
+                n_pr[p["image_id"]] += 1
+        per_class[name]["mae"] = float(np.mean([abs(n_pr[i] - n_gt[i]) for i in ids])) if ids else 0.0
+    mae = float(np.mean([v["mae"] for v in per_class.values()]))
 
     return dict(precision=float(np.mean([v["precision"] for v in per_class.values()])),
                 recall=float(np.mean([v["recall"] for v in per_class.values()])),

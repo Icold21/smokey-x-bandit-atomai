@@ -50,19 +50,24 @@ def nms(preds, thr=0.5):
 
 
 def collect(members, split):
-    """Filter each member at its own tuned threshold and concatenate."""
+    """Concatenate members at the shared floor.
+
+    Do not pre-filter at each model's tuned threshold: AP is threshold-free, and
+    cutting boxes per member would make ensemble AP incomparable with single-model
+    AP. The ensemble threshold is tuned later on `val`.
+    """
     out = []
     for model, classes in members:
-        row = result(model)
-        if row is None:
+        if result(model) is None:
             continue
         out += [p for p in load_preds(model, split)
-                if p["category_id"] in classes and p["score"] >= row["conf"]]
+                if p["category_id"] in classes and p["score"] >= 0.01]
     return out
 
 
 def score(name, val_preds, test_preds, classes, has_pear):
-    conf = tune(load_gt("val"), val_preds, ALL)
+    tune_split = "val_tune" if (DATA / "annotations" / "val_tune.json").exists() else "val"
+    conf = tune(load_gt(tune_split), val_preds, ALL)
     common = evaluate(load_gt("test"), test_preds, COCO3, conf)
     full = evaluate(load_gt("test"), test_preds, ALL, conf)
     hard_gt = load_gt("hard") if (DATA / "annotations/hard.json").exists() else None

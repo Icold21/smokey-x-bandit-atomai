@@ -1,7 +1,10 @@
 # Dataset pipeline
 
 `download.py` fetches the public sources. `build.py` converts them to one COCO-style
-benchmark. `qa.py` makes the contact sheets used in the notebook.
+benchmark. `build_submission.py` carves the 200-photo submission set from the
+internal `train` pool only. `export_yolo.py` writes a YOLO-format copy for
+fine-tuning (`dev` is excluded). `qa.py` makes the contact sheets used in the
+notebook.
 
 Output:
 
@@ -10,6 +13,7 @@ data/fruitbench/
   images/<source>/...
   annotations/train.json
   annotations/val.json
+  annotations/val_tune.json
   annotations/dev.json
   annotations/test.json
   annotations/hard.json
@@ -21,6 +25,17 @@ data/fruitbench/
 Category ids are fixed: 0 apple, 1 banana, 2 orange, 3 pear. Do not reorder them
 between training and evaluation.
 
+The submission set has its own output:
+
+```
+data/submission/
+  images/{train,val}    # hardlinks, gitignored
+  labels/{train,val}    # YOLO txt, class ids 0..3
+  data.yaml
+  manifest.csv          # source + licence per photo
+  stats.json
+```
+
 ## Sources
 
 | Folder | Used for | Licence |
@@ -30,12 +45,17 @@ between training and evaluation.
 | `pear640` | pear; orchard capture groups | CC BY 4.0 |
 | `itsmeaman03` | apple, banana, orange; single-fruit photos | Apache 2.0 |
 | `afsananadia` | apple, banana, orange; other fruits as negatives | CC0 |
+| `lakshaytyagi01` | apple, banana, orange; other fruits as negatives | CC0 |
+| `lvis_fruits` | apple, banana, orange, pear; other fruits as negatives | MIT annotations; LVIS images CC BY 4.0 |
 | `coco` | optional apple/banana/orange slice | CC BY 4.0 |
 
 `itsmeaman03` contains nine fruit classes. Only images whose labels are a subset of
 apple/banana/orange are used; mixing other fruit in without boxes would create
 false negatives. `afsananadia` labels apple/banana/orange and treats grapes, guava,
-mango, papaya, etc. as negative scenes.
+mango, papaya, etc. as negative scenes. `lakshaytyagi01` and `lvis_fruits` follow
+the same rule: target-only images keep boxes, other-fruit-only images become
+negatives, and mixed target/other images are dropped to avoid unlabeled target
+fruit.
 
 ## Splits
 
@@ -43,9 +63,13 @@ mango, papaya, etc. as negative scenes.
   same pool and is used only to fit ensemble weights.
 - `test` is frozen. It combines the official mbkinaci test split, target-only
   gtekx9 validation/test images, the afsananadia test folder, the itsmeaman03
-  validation folder, and a pear640 capture-group slice.
+  validation folder, the lakshaytyagi01 test folder, the lvis_fruits test folder,
+  and a pear640 capture-group slice.
 - pear640 is split by capture group, not by frame, so neighbouring orchard frames
   never land on both sides.
+- `val_tune.json` is `val` without LVIS validation. LVIS validation is extremely
+  banana-heavy and otherwise pulls the global threshold to 0.02. Threshold tuning
+  uses `val_tune`; LVIS images still contribute to train and test.
 - `hard.json` and `empty.json` are fixed sub-views of `test`. They never influence
   threshold tuning.
 
@@ -64,9 +88,10 @@ data/raw/own/images/*.jpg
 data/raw/own/labels/*.txt   # YOLO, class ids 0..3
 ```
 
-`build.py` picks them up as `train` automatically. The hackathon requires 200 own
-photos; they are not present yet. Only files under `data/raw/own` may be called
-"our photos" and "our annotation"; public images are never copied there.
+`build.py` picks them up as `train` automatically. Personal capture is optional:
+the organisers allow public photos with source attribution for the 200-photo
+submission set. Only files under `data/raw/own` may be called "our photos" and
+"our annotation"; public images are never copied there.
 
 No image or box in the current benchmark is ours. Original images and annotations
 come from the public sources; the team built the selection, remapping, split and

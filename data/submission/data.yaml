@@ -1,0 +1,4 @@
+path: C:/Users/Icold/Desktop/atomai_hack/data/submission
+train: images/train
+val: images/val
+names: ['apple', 'banana', 'orange', 'pear']
