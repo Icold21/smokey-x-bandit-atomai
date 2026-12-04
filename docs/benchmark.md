@@ -33,10 +33,10 @@ detector.
 
 | Source | Classes used | Licence | Role |
 | --- | --- | --- | --- |
-| Fruit Images for Object Detection (Kaggle, mbkinaci) | apple, banana, orange | CC0 | starter-style photos, official split |
-| Fruit Object Detection (Kaggle, gtekx9) | apple, pear | MIT | market and tabletop scenes |
-| Pear640 (Kaggle, projectlzp201910094) | pear | CC BY 4.0 | orchard pears, small test slice |
-| COCO val2017 | apple, banana, orange | CC BY 4.0 annotations | optional extra slice |
+| [Fruit Images for Object Detection](https://www.kaggle.com/datasets/mbkinaci/fruit-images-for-object-detection) | apple, banana, orange | CC0 | starter-style photos, official split |
+| [Fruit Object Detection](https://www.kaggle.com/datasets/gtekx9/fruit-object-detection) | apple, pear | MIT | market and tabletop scenes |
+| [Pear640](https://www.kaggle.com/datasets/projectlzp201910094/pear640) | pear | CC BY 4.0 | orchard pears, small test slice |
+| [COCO val2017](https://cocodataset.org/#detection-2017) | apple, banana, orange | CC BY 4.0 annotations | optional extra slice |
 
 COCO val2017 was planned as a statistically stronger apple/banana/orange slice. The
 official S3 mirror was throttled to a few bytes per second during the build, so the
@@ -95,6 +95,13 @@ Fine-tuning is not assumed. If the best zero-shot model is already good on the m
 slice but loses on hard/empty, that is the signal to fine-tune or add a small
 embedding-based "no fruit" filter.
 
+A cheap empty-scene filter is the next experiment: take the detector's pooled image
+embedding (or even the max box score), fit a tiny logistic regression on own empty
+photos, and veto the whole image when the score is low. It must be evaluated on the
+same `empty.json` and on the main slice, because a veto that removes real fruit is
+worse than a few false positives.
+
+
 
 ## Protocol
 
@@ -121,7 +128,7 @@ on a 6 GB GPU:
 | RF-DETR | current SOTA real-time detector, strong transfer on RF100-VL | Apache 2.0 |
 | D-FINE | strong real-time detector, clean COCO numbers | Apache 2.0 |
 | YOLO11m | fast, easy to fine-tune, strong baseline | AGPL-3.0 |
-| YOLO-World-S | open-vocabulary, four classes zero-shot | GPL/AGPL family |
+| YOLO-World-L | open-vocabulary, four classes zero-shot | GPL/AGPL family |
 | Grounding DINO Tiny | open-vocabulary, good zero-shot boxes | Apache 2.0 |
 | OWLv2 Base | open-vocabulary ViT, different failure modes | Apache 2.0 |
 
