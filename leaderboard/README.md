@@ -16,18 +16,33 @@ harness instead of the model.
 1. runs each model once per split at a low confidence floor and caches raw boxes;
 2. tunes one confidence threshold on `val` by macro F1;
 3. applies the frozen threshold to `test`;
-4. writes `results/leaderboard.csv` and `results/<model>.json`.
+4. also caches `dev` predictions, used only by the ensemble fitter;
+5. writes `results/leaderboard.csv` and `results/<model>.json`.
 
 The same threshold is reused on two fixed sub-views of `test`: `hard.json` for
 small/crowded/low-contrast images and `empty.json` for scenes without target fruit.
 These give the hard-slice mAP and the empty-scene false-positive rate.
 
-`ensembles.py` builds per-class routing and NMS unions from the cached boxes. It is
-deliberately offline: no model is re-run and no threshold is tuned on test.
+`evaluate.py` reports the task metrics plus diagnostics:
+
+- COCO mAP50, mAP50:95, AP75, AP90;
+- per-class precision, recall, F1 at IoU 0.50, plus macro F1;
+- mean IoU of true-positive matches, so box quality is visible separately from
+  detection quality;
+- image-level ROC-AUC for fruit scene vs empty/other-fruit scene;
+- count MAE and empty-scene false positives per image.
+
+`ensembles.py` builds per-class routing and NMS unions from cached boxes.
+`ensemble_tune.py` fits per-class, per-model weights on `dev` by coordinate ascent
+on AP50, then applies them to `val`/`test`. `slices.py` reads the per-model JSONs
+and writes the hard-label and empty-scene leaderboards separately, so those two
+questions are not mixed into one number. All of them are deliberately offline: no
+model is re-run and no threshold is tuned on test.
 
 The primary comparison is `mAP50_3` (apple, banana, orange) because every model
-supports those classes. `mAP50_4`, `macro_f1_4` and `pear_AP50` are reported for
-open-vocabulary models; closed-set COCO models cannot output pear zero-shot.
+supports those classes. `mAP50_4` and the four-class macro F1 include pear; for
+closed-set COCO models the pear head is missing, so pear AP/F1 are 0. This makes
+the four-class number honest rather than silently averaging three classes.
 
 Adding a model:
 

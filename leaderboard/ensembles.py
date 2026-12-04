@@ -62,29 +62,41 @@ def collect(members, split):
 
 
 def score(name, val_preds, test_preds, classes, has_pear):
-    conf = tune(load_gt("val"), val_preds, classes)
+    conf = tune(load_gt("val"), val_preds, ALL)
     common = evaluate(load_gt("test"), test_preds, COCO3, conf)
-    full = evaluate(load_gt("test"), test_preds, ALL, conf) if has_pear else None
-    hard = evaluate(load_gt("hard"), test_preds, COCO3, conf) if (DATA / "annotations/hard.json").exists() else {}
-    empty = empty_metrics(load_gt("empty"), test_preds, classes, conf) if (DATA / "annotations/empty.json").exists() else {}
+    full = evaluate(load_gt("test"), test_preds, ALL, conf)
+    hard_gt = load_gt("hard") if (DATA / "annotations/hard.json").exists() else None
+    hard3 = evaluate(hard_gt, test_preds, COCO3, conf) if hard_gt else {}
+    hard4 = evaluate(hard_gt, test_preds, ALL, conf) if hard_gt else {}
+    empty = empty_metrics(load_gt("empty"), test_preds, ALL, conf) if (DATA / "annotations/empty.json").exists() else {}
+    pear = full["per_class"].get("pear", {})
     row = dict(
         model=name, kind="ensemble", open_vocab=has_pear, conf=round(conf, 2),
         mAP50_3=common["mAP50"], mAP50_95_3=common["mAP50_95"],
-        macro_f1_3=common["macro_f1"], precision_3=common["precision"],
-        recall_3=common["recall"], mae_3=common["mae"],
-        mAP50_hard=hard.get("mAP50"), mAP50_95_hard=hard.get("mAP50_95"),
-        macro_f1_hard=hard.get("macro_f1"), mae_hard=hard.get("mae"),
+        mAP75_3=common.get("mAP75"), mAP90_3=common.get("mAP90"),
+        precision_3=common["precision"], recall_3=common["recall"],
+        macro_f1_3=common["macro_f1"], mean_iou_3=common.get("mean_iou"),
+        mean_iou_gt_3=common.get("mean_iou_gt"), mae_3=common["mae"],
+        roc_auc_3=common.get("roc_auc"),
+        mAP50_4=full["mAP50"], mAP50_95_4=full["mAP50_95"],
+        mAP75_4=full.get("mAP75"), mAP90_4=full.get("mAP90"),
+        precision_4=full["precision"], recall_4=full["recall"],
+        macro_f1_4=full["macro_f1"], mean_iou_4=full.get("mean_iou"),
+        mean_iou_gt_4=full.get("mean_iou_gt"), mae_4=full["mae"],
+        roc_auc_4=full.get("roc_auc"),
+        mAP50_hard=hard3.get("mAP50"), mAP50_95_hard=hard3.get("mAP50_95"),
+        macro_f1_hard=hard3.get("macro_f1"), mean_iou_hard=hard3.get("mean_iou"),
+        mean_iou_gt_hard=hard3.get("mean_iou_gt"), mae_hard=hard3.get("mae"),
+        mAP50_hard_4=hard4.get("mAP50"), macro_f1_hard_4=hard4.get("macro_f1"),
         empty_fp_per_image=empty.get("empty_fp_per_image"),
         empty_fp_rate=empty.get("empty_fp_rate"), empty_images=empty.get("empty_images"),
-        mAP50_4=full["mAP50"] if full else None,
-        mAP50_95_4=full["mAP50_95"] if full else None,
-        macro_f1_4=full["macro_f1"] if full else None,
-        mae_4=full["mae"] if full else None,
-        pear_AP50=full["per_class_ap"].get("pear", {}).get("mAP50") if full else None,
+        empty_fp_total=empty.get("empty_fp_total"),
+        pear_AP50=full["per_class_ap"].get("pear", {}).get("mAP50"),
+        pear_f1=pear.get("f1"), pear_mean_iou=pear.get("mean_iou"),
         latency_ms=None,
     )
-    json.dump(dict(row=row, per_class=common["per_class"], hard=hard.get("per_class"),
-                   pear=full["per_class"].get("pear") if full else None),
+    json.dump(dict(row=row, per_class=full["per_class"], ap=full["per_class_ap"],
+                   common=common, full=full, hard3=hard3, hard4=hard4, empty=empty),
               open(RESULTS / f"{name}.json", "w"), indent=1)
     return row
 

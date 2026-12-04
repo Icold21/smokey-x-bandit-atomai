@@ -26,3 +26,9 @@ care whether the backend is Ultralytics, Transformers or a future fine-tuned mod
 The LLM part is a sketch. It should consume structured detections and free text, not
 raw pixels, and it must not block the detection loop.
 
+Detection runs locally. The organisers explicitly forbid replacing local detection
+with an external closed service. Whether a self-hosted VM is acceptable instead of
+on-device inference is still an open question (see `docs/organizer_notes.md`);
+until it is answered, the safe design is local inference with no external detector
+API.
+

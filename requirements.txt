@@ -8,10 +8,16 @@ numpy
 pandas
 pillow
 matplotlib
+scikit-learn
 tqdm
 requests
 kaggle
 pyyaml
 
-# Optional: SOTA detectors not used by the first leaderboard run
-# rfdetr>=1.3.0
+# D-FINE / RF-DETR adapters
+peaceofcake
+
+# Tests and notebooks
+pytest
+nbformat
+jupyterlab

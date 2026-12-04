@@ -35,6 +35,8 @@ SOURCES = {
     "gtekx9": "Fruit Object Detection (MIT)",
     "gtekx9-negative": "Fruit Object Detection, non-target scenes (MIT)",
     "pear640": "Pear640 (CC BY 4.0)",
+    "itsmeaman03": "Fruit Detection YOLO (Apache 2.0)",
+    "afsananadia": "Fruits Images Dataset: Object Detection (CC0)",
     "coco": "COCO val2017 (CC BY 4.0 annotations)",
     "own": "Own photos (hackathon team)",
 }
@@ -132,6 +134,78 @@ def from_gtekx9_empty(max_images=120, seed=42):
                 add(out, img, "gtekx9-negative", "test", f"{folder}_{rec['id']}", [], allow_empty=True)
     random.Random(seed).shuffle(out)
     return out[:max_images]
+
+
+def _image_index(base):
+    return {p.stem: p for p in base.rglob("*")
+            if p.suffix.lower() in {".jpg", ".jpeg", ".png"}}
+
+
+def _is_test_path(path):
+    parts = [p.lower() for p in path.parts]
+    return any(p in {"val", "valid", "validation", "test"} or p.startswith("test") for p in parts)
+
+
+def from_itsmeaman03():
+    """Kaggle Fruit Detection YOLO: keep images whose labels are only target classes."""
+    base = next((RAW / "itsmeaman03").rglob("labels"), None)
+    if base is None:
+        return []
+    base = base.parent
+    images = _image_index(base)
+    class_ids = {0: 0, 2: 1, 6: 2}  # apple, banana, orange in the source order
+    out = []
+    for lbl in base.rglob("*.txt"):
+        img = images.get(lbl.stem)
+        if img is None:
+            continue
+        lines = [q for q in lbl.read_text().splitlines() if q.strip()]
+        if not lines:
+            continue
+        ids = [int(q.split()[0]) for q in lines]
+        # Other fruits are common in this source. Mixing them in without
+        # boxes would create false negatives, so keep pure target scenes.
+        if not set(ids) <= set(class_ids):
+            continue
+        with Image.open(img) as im:
+            iw, ih = im.size
+        boxes = []
+        for q in lines:
+            _, x, y, w, h = [float(v) for v in q.split()[:5]]
+            boxes.append((class_ids[int(q.split()[0])],
+                          (x - w / 2) * iw, (y - h / 2) * ih,
+                          (x + w / 2) * iw, (y + h / 2) * ih))
+        split = "test" if _is_test_path(lbl) else "train"
+        add(out, img, "itsmeaman03", split, lbl.stem, boxes)
+    return out
+
+
+def from_afsananadia():
+    """Single-object fruit photos; the file name carries the class."""
+    base = RAW / "afsananadia"
+    images = _image_index(base)
+    class_ids = {"apple": 0, "banana": 1, "orange": 2}
+    out = []
+    for lbl in base.rglob("*.txt"):
+        img = images.get(lbl.stem)
+        if img is None:
+            continue
+        fruit = re.sub(r"[^a-z]", "", lbl.stem.lower())
+        cls = class_ids.get(fruit)
+        with Image.open(img) as im:
+            iw, ih = im.size
+        boxes = []
+        if cls is not None:
+            for q in lbl.read_text().splitlines():
+                if not q.strip():
+                    continue
+                _, x, y, w, h = [float(v) for v in q.split()[:5]]
+                boxes.append((cls, (x - w / 2) * iw, (y - h / 2) * ih,
+                              (x + w / 2) * iw, (y + h / 2) * ih))
+        # Other fruits are valid hard negatives for the four target classes.
+        split = "test" if _is_test_path(lbl) else "train"
+        add(out, img, "afsananadia", split, lbl.stem, boxes, allow_empty=cls is None)
+    return out
 
 
 def from_pear640(seed=42):
@@ -256,32 +330,45 @@ def dhash(path, size=16):
 
 
 def dedup(records, max_dist=12):
-    """Drop test images that are near-duplicates of train/val (or each other)."""
-    ref = [dhash(r["path"]) for r in records if r["split"] != "test"]
-    seen, keep = [], []
-    removed = 0
-    for r in records:
-        if r["split"] != "test":
-            keep.append(r)
+    """Keep the frozen test slice; drop train/val copies of test images instead.
+
+    Public fruit datasets overlap heavily: the same stock photo can appear in
+    another source's train split. Dropping the test copy would silently shrink
+    the benchmark, so the test image wins and the duplicate in train/val/dev is
+    removed.
+    """
+    hashes = {id(r): dhash(r["path"]) for r in records}
+    order = {"mbkinaci": 0, "gtekx9": 1, "pear640": 2, "afsananadia": 3, "itsmeaman03": 4}
+    test = sorted([r for r in records if r["split"] == "test"],
+                  key=lambda r: (order.get(r["source"], 9), r["group"]))
+    rest = [r for r in records if r["split"] != "test"]
+    drop, kept = set(), []
+    for r in test:
+        h = hashes[id(r)]
+        if any((h ^ hashes[id(k)]).bit_count() <= max_dist for k in kept):
+            drop.add(id(r))
             continue
-        h = dhash(r["path"])
-        if any((h ^ other).bit_count() <= max_dist for other in ref + seen):
-            removed += 1
-            continue
-        keep.append(r)
-        seen.append(h)
-    print(f"dedup: removed {removed} near-duplicate test images")
-    return keep
+        for q in rest:
+            if id(q) not in drop and (h ^ hashes[id(q)]).bit_count() <= max_dist:
+                drop.add(id(q))
+        kept.append(r)
+    dropped_rest = sum(id(q) in drop for q in rest)
+    print(f"dedup: kept {len(kept)}/{len(test)} test images, "
+          f"dropped {dropped_rest} train/val copies")
+    return [r for r in records if id(r) not in drop]
 
 
-def split_val(records, frac, seed):
+def split_val_dev(records, val_frac, dev_frac, seed):
+    """Carve val and dev from the train pool; pear640 keeps its group split."""
     rng = random.Random(seed)
     pool = [r for r in records if r["split"] == "train" and r["source"] != "pear640"]
-    n = int(len(pool) * frac)
-    picked = set(id(r) for r in rng.sample(pool, n)) if n else set()
-    for r in records:
-        if id(r) in picked:
-            r["split"] = "val"
+    rng.shuffle(pool)
+    n_val = int(len(pool) * val_frac)
+    n_dev = int(len(pool) * dev_frac)
+    for r in pool[:n_val]:
+        r["split"] = "val"
+    for r in pool[n_val:n_val + n_dev]:
+        r["split"] = "dev"
     return records
 
 
@@ -345,21 +432,23 @@ def main():
     p.add_argument("--out", default=str(ROOT / "data" / "fruitbench"))
     p.add_argument("--coco-max-per-class", type=int, default=120)
     p.add_argument("--val-frac", type=float, default=0.12)
+    p.add_argument("--dev-frac", type=float, default=0.10)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--no-coco", action="store_true")
     p.add_argument("--no-dedup", action="store_true")
-    p.add_argument("--dedup-dist", type=int, default=12)
+    p.add_argument("--dedup-dist", type=int, default=8)
     p.add_argument("--no-own", action="store_true")
     args = p.parse_args()
 
     out = Path(args.out)
     records = from_mbkinaci() + from_gtekx9() + from_pear640(args.seed)
     records += from_gtekx9_empty(seed=args.seed)
+    records += from_itsmeaman03() + from_afsananadia()
     if not args.no_coco:
         records += from_coco(args.coco_max_per_class, args.seed)
     if not args.no_own:
         records += from_own()
-    records = split_val(records, args.val_frac, args.seed)
+    records = split_val_dev(records, args.val_frac, args.dev_frac, args.seed)
     if not args.no_dedup:
         records = dedup(records, args.dedup_dist)
 
@@ -367,7 +456,7 @@ def main():
         shutil.rmtree(out / "images")
     (out / "annotations").mkdir(parents=True, exist_ok=True)
     manifest, next_id = [], 1
-    for split in ("train", "val", "test"):
+    for split in ("train", "val", "dev", "test"):
         rows, next_id = write_split(records, split, out, next_id)
         manifest += rows
 
@@ -377,7 +466,7 @@ def main():
         writer.writerows(manifest)
 
     stats = {}
-    for split in ("train", "val", "test"):
+    for split in ("train", "val", "dev", "test"):
         sub = [r for r in records if r["split"] == split]
         counts = Counter(ID2NAME[b[0]] for r in sub for b in r["boxes"])
         stats[split] = dict(images=len(sub), boxes=sum(counts.values()),

@@ -21,6 +21,7 @@ __pycache__/
 venv/
 
 # task files and scratch
+docs/task/
 *.pdf
 *.pptx
 page*.png

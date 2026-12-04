@@ -9,6 +9,8 @@
    "gtekx9": "Fruit Object Detection (MIT)",
    "gtekx9-negative": "Fruit Object Detection, non-target scenes (MIT)",
    "pear640": "Pear640 (CC BY 4.0)",
+   "itsmeaman03": "Fruit Detection YOLO (Apache 2.0)",
+   "afsananadia": "Fruits Images Dataset: Object Detection (CC0)",
    "coco": "COCO val2017 (CC BY 4.0 annotations)",
    "own": "Own photos (hackathon team)"
   }
@@ -32,10 +34,18 @@
   },
   {
    "id": 5,
-   "name": "COCO val2017 (CC BY 4.0 annotations)"
+   "name": "Fruit Detection YOLO (Apache 2.0)"
   },
   {
    "id": 6,
+   "name": "Fruits Images Dataset: Object Detection (CC0)"
+  },
+  {
+   "id": 7,
+   "name": "COCO val2017 (CC BY 4.0 annotations)"
+  },
+  {
+   "id": 8,
    "name": "Own photos (hackathon team)"
   }
  ],
@@ -63,7 +73,7 @@
  ],
  "images": [
   {
-   "id": 2134,
+   "id": 2564,
    "file_name": "gtekx9-negative/0418_0b0bf0.jpg",
    "width": 225,
    "height": 225,
@@ -73,7 +83,7 @@
    "empty": true
   },
   {
-   "id": 2135,
+   "id": 2565,
    "file_name": "gtekx9-negative/1842_000dee.jpg",
    "width": 600,
    "height": 400,
@@ -83,7 +93,7 @@
    "empty": true
   },
   {
-   "id": 2136,
+   "id": 2566,
    "file_name": "gtekx9-negative/3050_cbbe1d.jpg",
    "width": 215,
    "height": 215,
@@ -93,7 +103,7 @@
    "empty": true
   },
   {
-   "id": 2137,
+   "id": 2567,
    "file_name": "gtekx9-negative/1526_bc64e5.jpg",
    "width": 1200,
    "height": 800,
@@ -103,7 +113,7 @@
    "empty": true
   },
   {
-   "id": 2138,
+   "id": 2568,
    "file_name": "gtekx9-negative/pine0321_ffa69f.jpg",
    "width": 2560,
    "height": 1440,
@@ -113,7 +123,7 @@
    "empty": true
   },
   {
-   "id": 2139,
+   "id": 2569,
    "file_name": "gtekx9-negative/1480_5f5c4f.jpg",
    "width": 800,
    "height": 450,
@@ -123,7 +133,7 @@
    "empty": true
   },
   {
-   "id": 2140,
+   "id": 2570,
    "file_name": "gtekx9-negative/0260_15a291.jpg",
    "width": 900,
    "height": 486,
@@ -133,7 +143,7 @@
    "empty": true
   },
   {
-   "id": 2141,
+   "id": 2571,
    "file_name": "gtekx9-negative/pine157_204787.jpg",
    "width": 620,
    "height": 827,
@@ -143,7 +153,7 @@
    "empty": true
   },
   {
-   "id": 2142,
+   "id": 2572,
    "file_name": "gtekx9-negative/0170_d36017.jpg",
    "width": 670,
    "height": 377,
@@ -153,7 +163,7 @@
    "empty": true
   },
   {
-   "id": 2143,
+   "id": 2573,
    "file_name": "gtekx9-negative/pine327_531d43.jpg",
    "width": 620,
    "height": 827,
@@ -163,7 +173,7 @@
    "empty": true
   },
   {
-   "id": 2144,
+   "id": 2574,
    "file_name": "gtekx9-negative/0264_650822.jpg",
    "width": 863,
    "height": 1300,
@@ -173,7 +183,7 @@
    "empty": true
   },
   {
-   "id": 2145,
+   "id": 2575,
    "file_name": "gtekx9-negative/d838_41a74f.jpg",
    "width": 620,
    "height": 827,
@@ -183,7 +193,7 @@
    "empty": true
   },
   {
-   "id": 2146,
+   "id": 2576,
    "file_name": "gtekx9-negative/pine75_e48a4f.jpg",
    "width": 620,
    "height": 782,
@@ -193,7 +203,7 @@
    "empty": true
   },
   {
-   "id": 2147,
+   "id": 2577,
    "file_name": "gtekx9-negative/d829_24f304.jpg",
    "width": 468,
    "height": 832,
@@ -203,7 +213,7 @@
    "empty": true
   },
   {
-   "id": 2148,
+   "id": 2578,
    "file_name": "gtekx9-negative/m253_b2c970.jpg",
    "width": 595,
    "height": 832,
@@ -213,7 +223,7 @@
    "empty": true
   },
   {
-   "id": 2149,
+   "id": 2579,
    "file_name": "gtekx9-negative/0415_70f2a4.jpg",
    "width": 506,
    "height": 500,
@@ -223,7 +233,7 @@
    "empty": true
   },
   {
-   "id": 2150,
+   "id": 2580,
    "file_name": "gtekx9-negative/grape407_b71716.jpg",
    "width": 554,
    "height": 832,
@@ -233,7 +243,7 @@
    "empty": true
   },
   {
-   "id": 2151,
+   "id": 2581,
    "file_name": "gtekx9-negative/1398_9f02c3.jpg",
    "width": 720,
    "height": 426,
@@ -243,7 +253,7 @@
    "empty": true
   },
   {
-   "id": 2152,
+   "id": 2582,
    "file_name": "gtekx9-negative/2952_c45809.jpg",
    "width": 613,
    "height": 405,
@@ -253,7 +263,7 @@
    "empty": true
   },
   {
-   "id": 2153,
+   "id": 2583,
    "file_name": "gtekx9-negative/2613_ec1c50.jpg",
    "width": 600,
    "height": 450,
@@ -263,7 +273,7 @@
    "empty": true
   },
   {
-   "id": 2154,
+   "id": 2584,
    "file_name": "gtekx9-negative/lemon406_0a6698.jpg",
    "width": 620,
    "height": 632,
@@ -273,7 +283,7 @@
    "empty": true
   },
   {
-   "id": 2155,
+   "id": 2585,
    "file_name": "gtekx9-negative/pine150_81b99b.jpg",
    "width": 468,
    "height": 832,
@@ -283,7 +293,7 @@
    "empty": true
   },
   {
-   "id": 2156,
+   "id": 2586,
    "file_name": "gtekx9-negative/m105_8ae9ca.jpg",
    "width": 480,
    "height": 640,
@@ -293,7 +303,7 @@
    "empty": true
   },
   {
-   "id": 2157,
+   "id": 2587,
    "file_name": "gtekx9-negative/d717_a34bc2.jpg",
    "width": 620,
    "height": 631,
@@ -303,7 +313,7 @@
    "empty": true
   },
   {
-   "id": 2158,
+   "id": 2588,
    "file_name": "gtekx9-negative/m433_c8fb77.jpg",
    "width": 512,
    "height": 512,
@@ -313,7 +323,7 @@
    "empty": true
   },
   {
-   "id": 2159,
+   "id": 2589,
    "file_name": "gtekx9-negative/grape99_b165d7.jpg",
    "width": 499,
    "height": 341,
@@ -323,7 +333,7 @@
    "empty": true
   },
   {
-   "id": 2160,
+   "id": 2590,
    "file_name": "gtekx9-negative/1290_659066.jpg",
    "width": 600,
    "height": 450,
@@ -333,7 +343,7 @@
    "empty": true
   },
   {
-   "id": 2161,
+   "id": 2591,
    "file_name": "gtekx9-negative/m415_63ff7d.jpg",
    "width": 740,
    "height": 416,
@@ -343,7 +353,7 @@
    "empty": true
   },
   {
-   "id": 2162,
+   "id": 2592,
    "file_name": "gtekx9-negative/grape415_9e420e.jpg",
    "width": 468,
    "height": 832,
@@ -353,7 +363,7 @@
    "empty": true
   },
   {
-   "id": 2163,
+   "id": 2593,
    "file_name": "gtekx9-negative/grape440_7998d9.jpg",
    "width": 468,
    "height": 832,
@@ -363,7 +373,7 @@
    "empty": true
   },
   {
-   "id": 2164,
+   "id": 2594,
    "file_name": "gtekx9-negative/grape246_3facb0.jpg",
    "width": 620,
    "height": 826,
@@ -373,7 +383,7 @@
    "empty": true
   },
   {
-   "id": 2165,
+   "id": 2595,
    "file_name": "gtekx9-negative/0696_7d9198.jpg",
    "width": 975,
    "height": 650,
@@ -383,7 +393,7 @@
    "empty": true
   },
   {
-   "id": 2166,
+   "id": 2596,
    "file_name": "gtekx9-negative/2926_f30e6b.jpg",
    "width": 866,
    "height": 650,
@@ -393,7 +403,7 @@
    "empty": true
   },
   {
-   "id": 2167,
+   "id": 2597,
    "file_name": "gtekx9-negative/grape388_c7b433.jpg",
    "width": 620,
    "height": 827,
@@ -403,7 +413,7 @@
    "empty": true
   },
   {
-   "id": 2168,
+   "id": 2598,
    "file_name": "gtekx9-negative/0269_8061e5.jpg",
    "width": 1000,
    "height": 1000,
@@ -413,7 +423,7 @@
    "empty": true
   },
   {
-   "id": 2169,
+   "id": 2599,
    "file_name": "gtekx9-negative/0310_58271c.jpg",
    "width": 1885,
    "height": 1414,
@@ -423,7 +433,7 @@
    "empty": true
   },
   {
-   "id": 2170,
+   "id": 2600,
    "file_name": "gtekx9-negative/0246_082860.jpg",
    "width": 600,
    "height": 324,
@@ -433,7 +443,7 @@
    "empty": true
   },
   {
-   "id": 2171,
+   "id": 2601,
    "file_name": "gtekx9-negative/1309_770be5.jpg",
    "width": 512,
    "height": 288,
@@ -443,7 +453,7 @@
    "empty": true
   },
   {
-   "id": 2172,
+   "id": 2602,
    "file_name": "gtekx9-negative/1851_47daa5.jpg",
    "width": 230,
    "height": 307,
@@ -453,7 +463,7 @@
    "empty": true
   },
   {
-   "id": 2173,
+   "id": 2603,
    "file_name": "gtekx9-negative/pine308_0b0c78.jpg",
    "width": 620,
    "height": 652,
@@ -463,7 +473,7 @@
    "empty": true
   },
   {
-   "id": 2174,
+   "id": 2604,
    "file_name": "gtekx9-negative/d925_6696d6.jpg",
    "width": 620,
    "height": 826,
@@ -473,7 +483,7 @@
    "empty": true
   },
   {
-   "id": 2175,
+   "id": 2605,
    "file_name": "gtekx9-negative/0473_3a172d.jpg",
    "width": 700,
    "height": 700,
@@ -483,7 +493,7 @@
    "empty": true
   },
   {
-   "id": 2176,
+   "id": 2606,
    "file_name": "gtekx9-negative/lemon388_a41066.jpg",
    "width": 550,
    "height": 825,
@@ -493,7 +503,7 @@
    "empty": true
   },
   {
-   "id": 2177,
+   "id": 2607,
    "file_name": "gtekx9-negative/pine430_83037e.jpg",
    "width": 550,
    "height": 778,
@@ -503,7 +513,7 @@
    "empty": true
   },
   {
-   "id": 2178,
+   "id": 2608,
    "file_name": "gtekx9-negative/2942_d0e153.jpg",
    "width": 400,
    "height": 266,
@@ -513,7 +523,7 @@
    "empty": true
   },
   {
-   "id": 2179,
+   "id": 2609,
    "file_name": "gtekx9-negative/0563_410aa2.jpg",
    "width": 1200,
    "height": 1200,
@@ -523,7 +533,7 @@
    "empty": true
   },
   {
-   "id": 2180,
+   "id": 2610,
    "file_name": "gtekx9-negative/pine471_33ed7a.jpg",
    "width": 620,
    "height": 827,
@@ -533,7 +543,7 @@
    "empty": true
   },
   {
-   "id": 2181,
+   "id": 2611,
    "file_name": "gtekx9-negative/pine0339_b9b61b.jpg",
    "width": 470,
    "height": 470,
@@ -543,7 +553,7 @@
    "empty": true
   },
   {
-   "id": 2182,
+   "id": 2612,
    "file_name": "gtekx9-negative/d847_249e60.jpg",
    "width": 555,
    "height": 740,
@@ -553,7 +563,7 @@
    "empty": true
   },
   {
-   "id": 2183,
+   "id": 2613,
    "file_name": "gtekx9-negative/pine370_e37dde.jpg",
    "width": 551,
    "height": 832,
@@ -563,7 +573,7 @@
    "empty": true
   },
   {
-   "id": 2184,
+   "id": 2614,
    "file_name": "gtekx9-negative/pine3_224be0.jpg",
    "width": 620,
    "height": 827,
@@ -573,7 +583,7 @@
    "empty": true
   },
   {
-   "id": 2185,
+   "id": 2615,
    "file_name": "gtekx9-negative/0068_69df06.jpg",
    "width": 259,
    "height": 194,
@@ -583,7 +593,7 @@
    "empty": true
   },
   {
-   "id": 2186,
+   "id": 2616,
    "file_name": "gtekx9-negative/pine0344_beb0b9.jpg",
    "width": 1254,
    "height": 836,
@@ -593,7 +603,7 @@
    "empty": true
   },
   {
-   "id": 2187,
+   "id": 2617,
    "file_name": "gtekx9-negative/0656_bad373.jpg",
    "width": 800,
    "height": 1781,
@@ -603,7 +613,7 @@
    "empty": true
   },
   {
-   "id": 2188,
+   "id": 2618,
    "file_name": "gtekx9-negative/0465_02cb3b.jpg",
    "width": 600,
    "height": 600,
@@ -613,7 +623,7 @@
    "empty": true
   },
   {
-   "id": 2189,
+   "id": 2619,
    "file_name": "gtekx9-negative/2040_c43707.jpg",
    "width": 512,
    "height": 512,
@@ -623,7 +633,7 @@
    "empty": true
   },
   {
-   "id": 2190,
+   "id": 2620,
    "file_name": "gtekx9-negative/grape275_629abe.jpg",
    "width": 280,
    "height": 396,
@@ -633,7 +643,7 @@
    "empty": true
   },
   {
-   "id": 2191,
+   "id": 2621,
    "file_name": "gtekx9-negative/o442_bd3e78.jpg",
    "width": 620,
    "height": 775,
@@ -643,7 +653,7 @@
    "empty": true
   },
   {
-   "id": 2192,
+   "id": 2622,
    "file_name": "gtekx9-negative/pine0342_f5cefa.jpg",
    "width": 287,
    "height": 710,
@@ -653,7 +663,7 @@
    "empty": true
   },
   {
-   "id": 2193,
+   "id": 2623,
    "file_name": "gtekx9-negative/m126_1d3f85.jpg",
    "width": 468,
    "height": 832,
@@ -663,7 +673,7 @@
    "empty": true
   },
   {
-   "id": 2194,
+   "id": 2624,
    "file_name": "gtekx9-negative/pine373_ea413b.jpg",
    "width": 620,
    "height": 826,
@@ -673,7 +683,7 @@
    "empty": true
   },
   {
-   "id": 2195,
+   "id": 2625,
    "file_name": "gtekx9-negative/0480_367d25.jpg",
    "width": 220,
    "height": 147,
@@ -683,7 +693,7 @@
    "empty": true
   },
   {
-   "id": 2196,
+   "id": 2626,
    "file_name": "gtekx9-negative/1505_44d041.jpg",
    "width": 1280,
    "height": 1739,
@@ -693,7 +703,7 @@
    "empty": true
   },
   {
-   "id": 2197,
+   "id": 2627,
    "file_name": "gtekx9-negative/0077_31e519.jpg",
    "width": 280,
    "height": 180,
@@ -703,7 +713,7 @@
    "empty": true
   },
   {
-   "id": 2198,
+   "id": 2628,
    "file_name": "gtekx9-negative/0536_9bf3f8.jpg",
    "width": 600,
    "height": 600,
@@ -713,7 +723,7 @@
    "empty": true
   },
   {
-   "id": 2199,
+   "id": 2629,
    "file_name": "gtekx9-negative/1748_ef85f3.jpg",
    "width": 276,
    "height": 183,
@@ -723,7 +733,7 @@
    "empty": true
   },
   {
-   "id": 2200,
+   "id": 2630,
    "file_name": "gtekx9-negative/d547_e6b363.jpg",
    "width": 768,
    "height": 512,
@@ -733,7 +743,7 @@
    "empty": true
   },
   {
-   "id": 2201,
+   "id": 2631,
    "file_name": "gtekx9-negative/0261_6fda75.jpg",
    "width": 600,
    "height": 600,
@@ -743,7 +753,7 @@
    "empty": true
   },
   {
-   "id": 2202,
+   "id": 2632,
    "file_name": "gtekx9-negative/lemon476_2693bd.jpg",
    "width": 683,
    "height": 512,
@@ -753,7 +763,7 @@
    "empty": true
   },
   {
-   "id": 2203,
+   "id": 2633,
    "file_name": "gtekx9-negative/2243_66b71c.jpg",
    "width": 1500,
    "height": 2100,
@@ -763,7 +773,7 @@
    "empty": true
   },
   {
-   "id": 2204,
+   "id": 2634,
    "file_name": "gtekx9-negative/0377_eb983a.jpg",
    "width": 581,
    "height": 640,
@@ -773,7 +783,7 @@
    "empty": true
   },
   {
-   "id": 2205,
+   "id": 2635,
    "file_name": "gtekx9-negative/0274_8ddd3a.jpg",
    "width": 1200,
    "height": 811,
@@ -783,7 +793,7 @@
    "empty": true
   },
   {
-   "id": 2206,
+   "id": 2636,
    "file_name": "gtekx9-negative/2312_897f89.jpg",
    "width": 680,
    "height": 275,
@@ -793,7 +803,7 @@
    "empty": true
   },
   {
-   "id": 2207,
+   "id": 2637,
    "file_name": "gtekx9-negative/2997_421785.jpg",
    "width": 694,
    "height": 508,
@@ -803,7 +813,7 @@
    "empty": true
   },
   {
-   "id": 2208,
+   "id": 2638,
    "file_name": "gtekx9-negative/1963_30d711.jpg",
    "width": 450,
    "height": 800,
@@ -813,7 +823,7 @@
    "empty": true
   },
   {
-   "id": 2209,
+   "id": 2639,
    "file_name": "gtekx9-negative/0156_0debae.jpg",
    "width": 649,
    "height": 733,
@@ -823,7 +833,7 @@
    "empty": true
   },
   {
-   "id": 2210,
+   "id": 2640,
    "file_name": "gtekx9-negative/0038_fe3333.jpg",
    "width": 1000,
    "height": 1000,
@@ -833,7 +843,7 @@
    "empty": true
   },
   {
-   "id": 2211,
+   "id": 2641,
    "file_name": "gtekx9-negative/0243_bd1415.jpg",
    "width": 612,
    "height": 488,
@@ -843,7 +853,7 @@
    "empty": true
   },
   {
-   "id": 2212,
+   "id": 2642,
    "file_name": "gtekx9-negative/0557_c6b279.jpg",
    "width": 320,
    "height": 320,
@@ -853,7 +863,7 @@
    "empty": true
   },
   {
-   "id": 2213,
+   "id": 2643,
    "file_name": "gtekx9-negative/0526_e38c3a.jpg",
    "width": 250,
    "height": 250,
@@ -863,7 +873,7 @@
    "empty": true
   },
   {
-   "id": 2214,
+   "id": 2644,
    "file_name": "gtekx9-negative/0425_0c0884.jpg",
    "width": 1280,
    "height": 720,
@@ -873,7 +883,7 @@
    "empty": true
   },
   {
-   "id": 2215,
+   "id": 2645,
    "file_name": "gtekx9-negative/2119_ad6ca4.jpg",
    "width": 512,
    "height": 512,
@@ -883,7 +893,7 @@
    "empty": true
   },
   {
-   "id": 2216,
+   "id": 2646,
    "file_name": "gtekx9-negative/pine479_16bcf2.jpg",
    "width": 910,
    "height": 512,
@@ -893,7 +903,7 @@
    "empty": true
   },
   {
-   "id": 2217,
+   "id": 2647,
    "file_name": "gtekx9-negative/0297_cdae76.jpg",
    "width": 1440,
    "height": 924,
@@ -903,7 +913,7 @@
    "empty": true
   },
   {
-   "id": 2218,
+   "id": 2648,
    "file_name": "gtekx9-negative/0233_2634ee.jpg",
    "width": 532,
    "height": 323,
@@ -913,7 +923,7 @@
    "empty": true
   },
   {
-   "id": 2219,
+   "id": 2649,
    "file_name": "gtekx9-negative/0307_d03b10.jpg",
    "width": 325,
    "height": 325,
@@ -923,7 +933,7 @@
    "empty": true
   },
   {
-   "id": 2220,
+   "id": 2650,
    "file_name": "gtekx9-negative/0163_0855c9.jpg",
    "width": 512,
    "height": 279,
@@ -933,7 +943,7 @@
    "empty": true
   },
   {
-   "id": 2221,
+   "id": 2651,
    "file_name": "gtekx9-negative/3006_2923e9.jpg",
    "width": 600,
    "height": 399,
@@ -943,7 +953,7 @@
    "empty": true
   },
   {
-   "id": 2222,
+   "id": 2652,
    "file_name": "gtekx9-negative/1906_bdfd48.jpg",
    "width": 384,
    "height": 512,
@@ -953,7 +963,7 @@
    "empty": true
   },
   {
-   "id": 2223,
+   "id": 2653,
    "file_name": "gtekx9-negative/1513_951f26.jpg",
    "width": 800,
    "height": 800,
@@ -963,7 +973,7 @@
    "empty": true
   },
   {
-   "id": 2224,
+   "id": 2654,
    "file_name": "gtekx9-negative/1957_51c5ee.jpg",
    "width": 512,
    "height": 341,
@@ -973,7 +983,7 @@
    "empty": true
   },
   {
-   "id": 2225,
+   "id": 2655,
    "file_name": "gtekx9-negative/0062_09b11e.jpg",
    "width": 550,
    "height": 550,
@@ -983,7 +993,7 @@
    "empty": true
   },
   {
-   "id": 2226,
+   "id": 2656,
    "file_name": "gtekx9-negative/m467_336600.jpg",
    "width": 540,
    "height": 512,
@@ -993,7 +1003,7 @@
    "empty": true
   },
   {
-   "id": 2227,
+   "id": 2657,
    "file_name": "gtekx9-negative/2559_a6c7ac.jpg",
    "width": 1300,
    "height": 870,
@@ -1003,7 +1013,7 @@
    "empty": true
   },
   {
-   "id": 2228,
+   "id": 2658,
    "file_name": "gtekx9-negative/1890_410540.jpg",
    "width": 640,
    "height": 360,
@@ -1013,7 +1023,7 @@
    "empty": true
   },
   {
-   "id": 2229,
+   "id": 2659,
    "file_name": "gtekx9-negative/0427_960cf9.jpg",
    "width": 530,
    "height": 338,
@@ -1023,7 +1033,7 @@
    "empty": true
   },
   {
-   "id": 2230,
+   "id": 2660,
    "file_name": "gtekx9-negative/0778_941230.jpg",
    "width": 550,
    "height": 365,
@@ -1033,7 +1043,7 @@
    "empty": true
   },
   {
-   "id": 2231,
+   "id": 2661,
    "file_name": "gtekx9-negative/0760_554e1e.jpg",
    "width": 550,
    "height": 340,
@@ -1043,7 +1053,7 @@
    "empty": true
   },
   {
-   "id": 2232,
+   "id": 2662,
    "file_name": "gtekx9-negative/0283_5d5c35.jpg",
    "width": 320,
    "height": 213,
@@ -1053,7 +1063,7 @@
    "empty": true
   },
   {
-   "id": 2233,
+   "id": 2663,
    "file_name": "gtekx9-negative/0661_642bec.jpg",
    "width": 975,
    "height": 650,
@@ -1063,7 +1073,7 @@
    "empty": true
   },
   {
-   "id": 2234,
+   "id": 2664,
    "file_name": "gtekx9-negative/grape354_8d96b4.jpg",
    "width": 416,
    "height": 832,
@@ -1073,7 +1083,7 @@
    "empty": true
   },
   {
-   "id": 2235,
+   "id": 2665,
    "file_name": "gtekx9-negative/pine215_e6d3b0.jpg",
    "width": 468,
    "height": 832,
@@ -1083,7 +1093,7 @@
    "empty": true
   },
   {
-   "id": 2236,
+   "id": 2666,
    "file_name": "gtekx9-negative/2375_f38ee5.jpg",
    "width": 450,
    "height": 300,
@@ -1093,7 +1103,7 @@
    "empty": true
   },
   {
-   "id": 2237,
+   "id": 2667,
    "file_name": "gtekx9-negative/0063_8c4e9a.jpg",
    "width": 224,
    "height": 224,
@@ -1103,7 +1113,7 @@
    "empty": true
   },
   {
-   "id": 2238,
+   "id": 2668,
    "file_name": "gtekx9-negative/2347_2cdde5.jpg",
    "width": 960,
    "height": 648,
@@ -1113,7 +1123,7 @@
    "empty": true
   },
   {
-   "id": 2239,
+   "id": 2669,
    "file_name": "gtekx9-negative/m443_69f23c.jpg",
    "width": 683,
    "height": 512,
@@ -1123,7 +1133,7 @@
    "empty": true
   },
   {
-   "id": 2240,
+   "id": 2670,
    "file_name": "gtekx9-negative/0222_9f25a0.jpg",
    "width": 250,
    "height": 190,
@@ -1133,7 +1143,7 @@
    "empty": true
   },
   {
-   "id": 2241,
+   "id": 2671,
    "file_name": "gtekx9-negative/pine428_1596c8.jpg",
    "width": 620,
    "height": 825,
@@ -1143,7 +1153,7 @@
    "empty": true
   },
   {
-   "id": 2242,
+   "id": 2672,
    "file_name": "gtekx9-negative/lemon482_a6eb75.jpg",
    "width": 620,
    "height": 827,
@@ -1153,7 +1163,7 @@
    "empty": true
   },
   {
-   "id": 2243,
+   "id": 2673,
    "file_name": "gtekx9-negative/d860_58cabb.jpg",
    "width": 890,
    "height": 512,
@@ -1163,7 +1173,7 @@
    "empty": true
   },
   {
-   "id": 2244,
+   "id": 2674,
    "file_name": "gtekx9-negative/grape402_0c9189.jpg",
    "width": 468,
    "height": 832,
@@ -1173,7 +1183,7 @@
    "empty": true
   },
   {
-   "id": 2245,
+   "id": 2675,
    "file_name": "gtekx9-negative/0050_d67b3b.jpg",
    "width": 720,
    "height": 720,
@@ -1183,7 +1193,7 @@
    "empty": true
   },
   {
-   "id": 2246,
+   "id": 2676,
    "file_name": "gtekx9-negative/1589_470965.jpg",
    "width": 1300,
    "height": 928,
@@ -1193,7 +1203,7 @@
    "empty": true
   },
   {
-   "id": 2247,
+   "id": 2677,
    "file_name": "gtekx9-negative/pine0324_44e59c.jpg",
    "width": 522,
    "height": 1028,
@@ -1203,7 +1213,7 @@
    "empty": true
   },
   {
-   "id": 2248,
+   "id": 2678,
    "file_name": "gtekx9-negative/d929_f2dcb0.jpg",
    "width": 620,
    "height": 827,
@@ -1213,7 +1223,7 @@
    "empty": true
   },
   {
-   "id": 2249,
+   "id": 2679,
    "file_name": "gtekx9-negative/0417_fecbb5.jpg",
    "width": 600,
    "height": 394,
@@ -1223,7 +1233,7 @@
    "empty": true
   },
   {
-   "id": 2250,
+   "id": 2680,
    "file_name": "gtekx9-negative/grape413_8cd6a7.jpg",
    "width": 550,
    "height": 733,
@@ -1233,7 +1243,7 @@
    "empty": true
   },
   {
-   "id": 2251,
+   "id": 2681,
    "file_name": "gtekx9-negative/0166_23dff4.jpg",
    "width": 1024,
    "height": 582,
@@ -1243,7 +1253,7 @@
    "empty": true
   },
   {
-   "id": 2252,
+   "id": 2682,
    "file_name": "gtekx9-negative/d854_e3a853.jpg",
    "width": 620,
    "height": 827,
@@ -1253,12 +1263,572 @@
    "empty": true
   },
   {
-   "id": 2253,
+   "id": 2683,
    "file_name": "gtekx9-negative/pine106_088cb5.jpg",
    "width": 468,
    "height": 832,
    "source": "gtekx9-negative",
    "group": "validation_736",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2734,
+   "file_name": "afsananadia/33_Grapes_096f0c.jpg",
+   "width": 612,
+   "height": 369,
+   "source": "afsananadia",
+   "group": "33_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2735,
+   "file_name": "afsananadia/33_Guava_866aac.jpg",
+   "width": 612,
+   "height": 443,
+   "source": "afsananadia",
+   "group": "33_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2736,
+   "file_name": "afsananadia/33_HogPlum_007b2a.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "33_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2737,
+   "file_name": "afsananadia/33_Jackfruit_684f7f.jpg",
+   "width": 277,
+   "height": 182,
+   "source": "afsananadia",
+   "group": "33_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2738,
+   "file_name": "afsananadia/33_Litchi_8a4b0e.jpg",
+   "width": 612,
+   "height": 410,
+   "source": "afsananadia",
+   "group": "33_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2739,
+   "file_name": "afsananadia/33_Mango_7e8615.jpg",
+   "width": 3024,
+   "height": 4032,
+   "source": "afsananadia",
+   "group": "33_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2741,
+   "file_name": "afsananadia/33_Papaya_0282a4.jpg",
+   "width": 612,
+   "height": 409,
+   "source": "afsananadia",
+   "group": "33_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2743,
+   "file_name": "afsananadia/34_Grapes_9f7bf2.jpg",
+   "width": 612,
+   "height": 406,
+   "source": "afsananadia",
+   "group": "34_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2744,
+   "file_name": "afsananadia/34_Guava_c25b58.jpg",
+   "width": 640,
+   "height": 360,
+   "source": "afsananadia",
+   "group": "34_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2745,
+   "file_name": "afsananadia/34_HogPlum_42e1b8.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "34_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2746,
+   "file_name": "afsananadia/34_Jackfruit_fb0d95.jpg",
+   "width": 3712,
+   "height": 5568,
+   "source": "afsananadia",
+   "group": "34_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2747,
+   "file_name": "afsananadia/34_Litchi_900b47.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "34_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2748,
+   "file_name": "afsananadia/34_Mango_6a8dce.jpg",
+   "width": 3757,
+   "height": 5636,
+   "source": "afsananadia",
+   "group": "34_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2750,
+   "file_name": "afsananadia/34_Papaya_0ce28d.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "34_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2752,
+   "file_name": "afsananadia/35_Grapes_d0e391.jpg",
+   "width": 612,
+   "height": 290,
+   "source": "afsananadia",
+   "group": "35_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2753,
+   "file_name": "afsananadia/35_Guava_d0d845.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "35_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2754,
+   "file_name": "afsananadia/35_HogPlum_8e912c.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "35_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2755,
+   "file_name": "afsananadia/35_Jackfruit_93b8f1.jpg",
+   "width": 4480,
+   "height": 6720,
+   "source": "afsananadia",
+   "group": "35_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2756,
+   "file_name": "afsananadia/35_Litchi_37d997.jpg",
+   "width": 612,
+   "height": 292,
+   "source": "afsananadia",
+   "group": "35_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2757,
+   "file_name": "afsananadia/35_Mango_626e6f.jpg",
+   "width": 4240,
+   "height": 2832,
+   "source": "afsananadia",
+   "group": "35_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2759,
+   "file_name": "afsananadia/35_Papaya_b66b70.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "35_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2762,
+   "file_name": "afsananadia/36_Grapes_9b26c1.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "36_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2763,
+   "file_name": "afsananadia/36_Guava_1b1f8c.jpg",
+   "width": 612,
+   "height": 458,
+   "source": "afsananadia",
+   "group": "36_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2764,
+   "file_name": "afsananadia/36_HogPlum_8dd5f1.jpg",
+   "width": 612,
+   "height": 417,
+   "source": "afsananadia",
+   "group": "36_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2765,
+   "file_name": "afsananadia/36_Jackfruit_d5a012.jpg",
+   "width": 4993,
+   "height": 3456,
+   "source": "afsananadia",
+   "group": "36_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2766,
+   "file_name": "afsananadia/36_Litchi_1ce50b.jpg",
+   "width": 612,
+   "height": 409,
+   "source": "afsananadia",
+   "group": "36_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2767,
+   "file_name": "afsananadia/36_Mango_78c486.jpg",
+   "width": 4000,
+   "height": 3000,
+   "source": "afsananadia",
+   "group": "36_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2769,
+   "file_name": "afsananadia/36_Papaya_ff5bda.jpg",
+   "width": 612,
+   "height": 362,
+   "source": "afsananadia",
+   "group": "36_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2772,
+   "file_name": "afsananadia/37_Grapes_169940.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "37_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2773,
+   "file_name": "afsananadia/37_Guava_ebb27e.jpg",
+   "width": 612,
+   "height": 425,
+   "source": "afsananadia",
+   "group": "37_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2774,
+   "file_name": "afsananadia/37_HogPlum_d3a811.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "37_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2775,
+   "file_name": "afsananadia/37_Jackfruit_effe36.jpg",
+   "width": 3265,
+   "height": 4898,
+   "source": "afsananadia",
+   "group": "37_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2776,
+   "file_name": "afsananadia/37_Litchi_9ec9b5.jpg",
+   "width": 612,
+   "height": 406,
+   "source": "afsananadia",
+   "group": "37_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2777,
+   "file_name": "afsananadia/37_Mango_89f76f.jpg",
+   "width": 4000,
+   "height": 6000,
+   "source": "afsananadia",
+   "group": "37_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2779,
+   "file_name": "afsananadia/37_Papaya_2cf7ef.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "37_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2782,
+   "file_name": "afsananadia/38_Grapes_94fdf5.jpg",
+   "width": 612,
+   "height": 390,
+   "source": "afsananadia",
+   "group": "38_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2783,
+   "file_name": "afsananadia/38_Guava_a2cce7.jpg",
+   "width": 640,
+   "height": 360,
+   "source": "afsananadia",
+   "group": "38_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2784,
+   "file_name": "afsananadia/38_HogPlum_a523aa.jpg",
+   "width": 612,
+   "height": 396,
+   "source": "afsananadia",
+   "group": "38_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2785,
+   "file_name": "afsananadia/38_Jackfruit_34b5bd.jpg",
+   "width": 5023,
+   "height": 3348,
+   "source": "afsananadia",
+   "group": "38_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2786,
+   "file_name": "afsananadia/38_Litchi_0568b0.jpg",
+   "width": 612,
+   "height": 459,
+   "source": "afsananadia",
+   "group": "38_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2787,
+   "file_name": "afsananadia/38_Mango_a3c455.jpg",
+   "width": 3295,
+   "height": 4579,
+   "source": "afsananadia",
+   "group": "38_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2789,
+   "file_name": "afsananadia/38_Papaya_f08d77.jpg",
+   "width": 612,
+   "height": 432,
+   "source": "afsananadia",
+   "group": "38_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2792,
+   "file_name": "afsananadia/39_Grapes_d9eed5.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "39_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2793,
+   "file_name": "afsananadia/39_Guava_49f68e.jpg",
+   "width": 612,
+   "height": 410,
+   "source": "afsananadia",
+   "group": "39_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2794,
+   "file_name": "afsananadia/39_HogPlum_a67a68.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "39_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2795,
+   "file_name": "afsananadia/39_Jackfruit_ea971c.jpg",
+   "width": 4000,
+   "height": 6000,
+   "source": "afsananadia",
+   "group": "39_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2796,
+   "file_name": "afsananadia/39_Litchi_21c73f.jpg",
+   "width": 640,
+   "height": 360,
+   "source": "afsananadia",
+   "group": "39_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2797,
+   "file_name": "afsananadia/39_Mango_0fd11b.jpg",
+   "width": 3708,
+   "height": 4242,
+   "source": "afsananadia",
+   "group": "39_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2799,
+   "file_name": "afsananadia/39_Papaya_37a455.jpg",
+   "width": 640,
+   "height": 360,
+   "source": "afsananadia",
+   "group": "39_Papaya",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2802,
+   "file_name": "afsananadia/40_Grapes_3d1f6c.jpg",
+   "width": 612,
+   "height": 215,
+   "source": "afsananadia",
+   "group": "40_Grapes",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2803,
+   "file_name": "afsananadia/40_Guava_67f965.jpg",
+   "width": 640,
+   "height": 360,
+   "source": "afsananadia",
+   "group": "40_Guava",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2804,
+   "file_name": "afsananadia/40_HogPlum_9183b6.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "40_HogPlum",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2805,
+   "file_name": "afsananadia/40_Jackfruit_e657b1.jpg",
+   "width": 3706,
+   "height": 5559,
+   "source": "afsananadia",
+   "group": "40_Jackfruit",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2806,
+   "file_name": "afsananadia/40_Litchi_58d92d.jpg",
+   "width": 612,
+   "height": 393,
+   "source": "afsananadia",
+   "group": "40_Litchi",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2807,
+   "file_name": "afsananadia/40_Mango_a4b9c4.jpg",
+   "width": 4160,
+   "height": 6240,
+   "source": "afsananadia",
+   "group": "40_Mango",
+   "hard": false,
+   "empty": true
+  },
+  {
+   "id": 2809,
+   "file_name": "afsananadia/40_Papaya_2232fa.jpg",
+   "width": 612,
+   "height": 408,
+   "source": "afsananadia",
+   "group": "40_Papaya",
    "hard": false,
    "empty": true
   }

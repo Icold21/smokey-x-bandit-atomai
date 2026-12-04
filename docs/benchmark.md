@@ -1,21 +1,25 @@
 # Internal benchmark
 
-This note describes the internal leaderboard used to choose the detector for the
-PyQt app. It is not a product feature. The benchmark is frozen so that model
-comparisons stay honest while the app is being built.
+This note is the technical record behind the model choice for the PyQt app. It is
+not a product feature. The benchmark is frozen so that model comparisons stay honest
+while the app is being built.
 
-## Target
+## 1. Target
 
-Four classes: apple, banana, orange, pear. The organisers' hidden set is 100 photos,
-20 without fruit, at least 50 instances per class. Reported metrics are mAP50,
-mAP50:95, per-class precision/recall/F1, macro F1 and mean absolute count error.
-Weights, preprocessing and the confidence threshold must be fixed before that set
-is opened.
+Four classes: apple, banana, orange, pear. Category ids are fixed at 0, 1, 2, 3 in
+every annotation file.
 
-The app will run on the participant's machine, so the practical limit is a 6 GB
-laptop GPU. A model that wins by 0.3 mAP but cannot run in the app is not useful.
+The organisers' hidden set is 100 photos, 20 without fruit, with at least 50
+instances per class. Reported metrics are mAP50, mAP50:95, per-class precision,
+recall and F1, macro F1 over four classes, and mean absolute count error. The
+working IoU is 0.50; the confidence threshold is chosen on our own validation part
+and frozen before the hidden set is opened.
 
-## Why not just COCO
+The practical limit is a 6 GB laptop GPU. A model that wins by 0.3 mAP but cannot
+run in the app is not useful. Latency is recorded for context, not used as a
+selection criterion.
+
+## 2. Why a custom benchmark
 
 COCO has apple, banana and orange, but no pear. This splits the candidates:
 
@@ -25,108 +29,147 @@ COCO has apple, banana and orange, but no pear. This splits the candidates:
   class names as prompts and need no training, but usually lose box quality.
 
 The leaderboard therefore reports a common three-class score for every model and a
-four-class score for open-vocabulary models. Comparing a three-class model with a
-four-class model on four-class mAP would measure the missing pear head, not the
-detector.
+four-class score for all models. A closed model's four-class score includes a zero
+pear head; that is deliberate, because the task is four-class.
 
-## Data
+## 3. Data sources
 
 | Source | Classes used | Licence | Role |
 | --- | --- | --- | --- |
-| [Fruit Images for Object Detection](https://www.kaggle.com/datasets/mbkinaci/fruit-images-for-object-detection) | apple, banana, orange | CC0 | starter-style photos, official split |
-| [Fruit Object Detection](https://www.kaggle.com/datasets/gtekx9/fruit-object-detection) | apple, pear | MIT | market and tabletop scenes |
-| [Pear640](https://www.kaggle.com/datasets/projectlzp201910094/pear640) | pear | CC BY 4.0 | orchard pears, small test slice |
-| [COCO val2017](https://cocodataset.org/#detection-2017) | apple, banana, orange | CC BY 4.0 annotations | optional extra slice |
+| mbkinaci / Fruit Images for Object Detection | apple, banana, orange | CC0 | starter-style photos, official train/test |
+| gtekx9 / Fruit Object Detection | apple, pear | MIT | market and tabletop scenes |
+| pear640 | pear | CC BY 4.0 | orchard pears, capture-group split |
+| itsmeaman03 / Fruit Detection YOLO | apple, banana, orange | Apache 2.0 | single-fruit photos, YOLO boxes |
+| afsananadia / Fruits Images Dataset | apple, banana, orange | CC0 | simple photos; other fruits as negatives |
+| COCO val2017 | apple, banana, orange | CC BY 4.0 annotations | optional extra slice |
 
-COCO val2017 was planned as a statistically stronger apple/banana/orange slice. The
-official S3 mirror was throttled to a few bytes per second during the build, so the
-download is optional and the current benchmark does not depend on it. A fast mirror
-or a Roboflow export can be added later without changing the evaluation code.
+**Ownership:** no current image or box is ours. All images and original annotations
+come from the public sources above. The team built the selection, remapping, split,
+hard/empty views and evaluation. Exact per-source attribution is in
+`docs/data_provenance.md`; organiser wording rules are in `docs/organizer_notes.md`.
 
 Build rules:
 
-- one COCO-style annotation file per split, fixed category ids 0 apple, 1 banana,
+- one COCO-style annotation file per split; category ids 0 apple, 1 banana,
   2 orange, 3 pear;
-- test images that are near-duplicates of train/val are removed with a 256-bit
-  dHash; the threshold is deliberately low because product photos on white
-  backgrounds can look similar without being copies;
-- pear640 is split by capture group, not by frame, so neighbouring orchard frames
-  do not land on both sides;
-- gtekx9 images are kept only if all labels are a subset of apple/pear; tangerines
+- `itsmeaman03` keeps only images whose labels are a subset of
+  apple/banana/orange. Other fruits are dropped rather than left as unlabeled
+  false negatives;
+- `afsananadia` uses the file name as the label. Apple/banana/orange get boxes;
+  grapes, guava, hog plum, jackfruit, litchi, mango and papaya become negative
+  scenes;
+- `gtekx9` keeps only images whose labels are a subset of apple/pear. Tangerines
   and lemons are not silently mapped to orange;
+- `pear640` is split by capture group (`DSC_*`), not by frame;
 - the team's own photos go to `data/raw/own/images` and `labels` and become part of
-  train, never part of the frozen test.
+  train, never part of the frozen test;
+- COCO val2017 is optional because the official mirror was throttled during the
+  build.
 
-Current split sizes:
+### Duplicate policy
+
+Public fruit datasets overlap: the same stock photo can appear in another source's
+train split. A naive "drop duplicate test images" rule silently shrinks the
+benchmark and can remove whole classes. The build therefore keeps the frozen test
+image and drops the duplicate in train/val/dev.
+
+The check is a 256-bit dHash at distance 8. It is deliberately low: product photos
+on white backgrounds can look similar without being copies. The current build keeps
+685/697 candidate test images and removes 115 train/val copies.
+
+## 4. Splits
 
 ```
-train 1540 images 11527 boxes  apple 1617  banana 155  orange 117  pear 9638
-val    165 images  1144 boxes  apple  283  banana  14  orange  23  pear  824
-test   548 images  1814 boxes  apple  745  banana  40  orange  42  pear  987
-       +120 negative images with no target fruit
+train 1757 images 11303 boxes  apple 1605  banana 206  orange 193  pear 9299
+val    214 images  1144 boxes  apple  200  banana  31  orange  28  pear  885
+dev    153 images   512 boxes  apple  223  banana  36  orange  28  pear  225
+test   685 images  1996 boxes  apple  785  banana  89  orange  78  pear 1044
+       +176 negative test images
 ```
+
+`val` and `dev` are random slices of the non-pear640 train pool; pear640 keeps its
+group split. `dev` is used only for ensemble weights.
+
+Test composition by source:
+
+| Source | Images | Apple | Banana | Orange | Pear |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| mbkinaci | 60 | 35 | 40 | 42 | 0 |
+| gtekx9 | 343 | 715 | 0 | 0 | 727 |
+| pear640 | 36 | 0 | 0 | 0 | 317 |
+| itsmeaman03 | 49 | 27 | 44 | 28 | 0 |
+| afsananadia | 77 | 8 | 5 | 8 | 0 |
+| gtekx9-negative | 120 | 0 | 0 | 0 | 0 |
+| **total** | **685** | **785** | **89** | **78** | **1044** |
 
 Pear dominates because orchard images contain many small fruits. Banana and orange
-are the weakest part of the benchmark; the per-class numbers for them are noisy and
-should not be over-interpreted.
+have fewer than 100 boxes each, so their per-class numbers are noisy. The benchmark
+is large enough to rank models, not large enough for narrow confidence claims.
 
-## Hard and empty slices
+## 5. Hard and empty views
 
-Overall mAP hides two product risks: difficult photos and false positives on scenes
-without fruit. Both are tracked as fixed sub-views of the same test split.
+`hard.json` is a heuristic slice of 121 test images. An image is hard when at least
+two of these hold:
 
-`hard.json` is a heuristic slice: an image is hard when at least two of these hold:
-small object (area under 2% or short side under 24 px), five or more instances,
-a box touching the image border, or low brightness/contrast. The threshold is still
-tuned on `val`, never on this slice.
+- small object: area under 2% of the image or short side under 24 px;
+- crowded: five or more instances;
+- border-truncated: a box touches the image border;
+- low brightness/contrast: mean under 70 or standard deviation under 25.
 
-`empty.json` contains images with no apple/banana/orange/pear annotation. Most are
-gtekx9 validation/test frames with other fruits (tangerine, durian, dragon fruit),
-so they are hard negatives, not blank walls. This measures the false-positive rate
-that matters for the 20 empty photos in the organisers' set.
+`empty.json` contains 176 test images with no apple/banana/orange/pear annotation.
+Most are gtekx9 and afsananadia frames with other fruits, so they are hard negatives,
+not blank walls. This measures the false-positive rate that matters for the 20 empty
+photos in the organisers' set.
 
-Leaderboard columns:
+Neither view influences threshold tuning.
 
-- `mAP50_3`, `macro_f1_3`, `mae_3`: overall frozen test;
-- `mAP50_hard`, `macro_f1_hard`, `mae_hard`: hard slice;
-- `empty_fp_per_image`, `empty_fp_rate`: false positives on negative scenes.
+## 6. Metrics
 
-Fine-tuning is not assumed. If the best zero-shot model is already good on the main
-slice but loses on hard/empty, that is the signal to fine-tune or add a small
-embedding-based "no fruit" filter.
+All box metrics come from pycocotools or from a matching pass at IoU 0.50.
 
-A cheap empty-scene filter is the next experiment: take the detector's pooled image
-embedding (or even the max box score), fit a tiny logistic regression on own empty
-photos, and veto the whole image when the score is low. It must be evaluated on the
-same `empty.json` and on the main slice, because a veto that removes real fruit is
-worse than a few false positives.
+- `mAP50`: COCO AP at IoU 0.50, threshold-free.
+- `mAP50_95`: COCO AP averaged over IoU 0.50..0.95.
+- `AP75`, `AP90`: AP at IoU 0.75 and 0.90. These show how much performance depends
+  on tight boxes; a large drop means the boxes are loose or unstable.
+- `precision`, `recall`, `F1`: computed at one confidence threshold and IoU 0.50.
+  A prediction on an image with no GT of that class counts as a false positive.
+- `macro F1`: average of per-class F1. The four-class version is the task metric;
+  the three-class version is the fair comparison for closed-set models.
+- `IoU@TP`: average IoU of true-positive matches at IoU 0.50. This is box quality
+  for the objects that were found; it is not a replacement for AP.
+- `IoU@GT`: matched IoU mass divided by all GT boxes, so a miss contributes zero.
+  This combines box quality and recall and is the harsher IoU number.
+- `MAE`: mean absolute error of the object count per image.
+- `ROC-AUC`: image-level presence detection. The score is the maximum confidence on
+  the image; positive means at least one target-class GT box. It is threshold-free
+  and directly measures empty/other-fruit ranking.
+- `empty_fp_per_image`: boxes above threshold on an empty scene, divided by the
+  number of empty images.
+- `empty_fp_rate`: fraction of empty images with at least one box above threshold.
 
+## 7. Protocol
 
-
-## Protocol
-
-1. Run every model once per split at a low confidence floor and cache raw boxes.
+1. Run every model once per split at confidence floor 0.01 and cache raw boxes.
 2. Tune one global confidence threshold on `val` by macro F1.
-3. Freeze the threshold, apply it to `test` once.
-4. Report mAP50 / mAP50:95 (pycocotools), per-class P/R/F1 at IoU 0.5, macro F1 and
-   count MAE.
+3. Freeze the threshold and apply it to `test` once.
+4. Evaluate overall, hard and empty views at that threshold.
+5. Fit ensemble weights on `dev` only, then tune the ensemble threshold on `val`.
+6. Never tune on `test`.
 
 Each adapter keeps its native preprocessing. Forcing a shared resize would measure
-the harness, not the model. Grounding DINO and OWLv2 also keep their native text
+the harness, not the model. Grounding DINO and OWLv2 keep their native text
 prompt/query handling.
 
 The primary ranking metric is `mAP50_3` on apple/banana/orange. `mAP50_4`,
-`macro_f1_4` and `pear_AP50` are reported for open-vocabulary models only.
+`macro_f1_4` and `pear_AP50` are reported for every model; closed-set models get a
+zero pear head.
 
-## Candidates
-
-The list is based on public COCO and RF100-VL results plus practical installability
-on a 6 GB GPU:
+## 8. Candidates
 
 | Model | Why it is here | Licence |
 | --- | --- | --- |
-| RF-DETR | current SOTA real-time detector, strong transfer on RF100-VL | Apache 2.0 |
-| D-FINE | strong real-time detector, clean COCO numbers | Apache 2.0 |
+| RF-DETR-S/M | current SOTA real-time detector, strong RF100-VL transfer | Apache 2.0 |
+| D-FINE-S/M | strong real-time detector, clean COCO numbers | Apache 2.0 |
 | YOLO11m | fast, easy to fine-tune, strong baseline | AGPL-3.0 |
 | YOLO-World-L | open-vocabulary, four classes zero-shot | GPL/AGPL family |
 | Grounding DINO Tiny | open-vocabulary, good zero-shot boxes | Apache 2.0 |
@@ -134,65 +177,171 @@ on a 6 GB GPU:
 
 RT-DETR-L was tried through Ultralytics 8.3.67 and produced wrong classes and
 normalised boxes even on the standard bus image, so it is excluded until the
-integration is fixed. It is not the strongest candidate anyway.
+integration is fixed.
 
-## Ensembles
+## 9. Results
 
-Once single models are measured, add several ensemble rows to the same leaderboard:
+Overall frozen test, threshold tuned on `val`:
 
-- per-class router: use the best model per class by per-class AP/F1;
-- closed + open: YOLO/RF-DETR for apple/banana/orange, open-vocabulary model only
-  for pear;
-- union + NMS: merge two or three closed-set models, class-wise NMS at IoU 0.5;
-- weighted box fusion if simple NMS shows a real gain.
+| Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ens_weighted | 0.940 | 0.541 | 0.355 | 0.542 | 0.486 | 0.503 | 0.830 | 0.407 | 0.914 | 0.873 |
+| grounding-dino-t | 0.580 | 0.518 | 0.363 | 0.499 | 0.529 | 0.467 | 0.843 | 0.454 | 0.880 | 1.032 |
+| rfdetr-m | 0.560 | 0.479 | 0.301 | 0.457 | 0.622 | 0.468 | 0.824 | 0.521 | 0.869 | 1.400 |
+| rfdetr-s | 0.460 | 0.461 | 0.295 | 0.393 | 0.694 | 0.448 | 0.827 | 0.583 | 0.853 | 1.758 |
+| yoloworld-l | 0.700 | 0.453 | 0.296 | 0.497 | 0.535 | 0.454 | 0.830 | 0.455 | 0.857 | 1.127 |
+| dfine-m | 0.870 | 0.446 | 0.292 | 0.489 | 0.441 | 0.418 | 0.842 | 0.369 | 0.852 | 1.260 |
+| ens_union | 0.630 | 0.441 | 0.290 | 0.455 | 0.690 | 0.494 | 0.829 | 0.585 | 0.870 | 1.289 |
+| ens_route | 0.460 | 0.429 | 0.292 | 0.530 | 0.593 | 0.539 | 0.832 | 0.500 | 0.825 | 0.901 |
+| yolo11m | 0.530 | 0.428 | 0.269 | 0.392 | 0.587 | 0.415 | 0.816 | 0.485 | 0.848 | 1.496 |
+| dfine-s | 0.850 | 0.400 | 0.268 | 0.481 | 0.357 | 0.371 | 0.829 | 0.297 | 0.844 | 1.215 |
+| ens_best_plus_pear | 0.580 | 0.382 | 0.282 | 0.499 | 0.529 | 0.467 | 0.843 | 0.454 | 0.858 | 1.032 |
 
-Ensembles must use the same `val`/`test` split and the same threshold rule. Add them
-as `ens_*` rows in `results/leaderboard.csv`; do not tune on test.
+| Model | mAP50_4 | mAP50:95_4 | Macro F1_4 | IoU@TP_4 | IoU@GT_4 | ROC-AUC_4 | Hard mAP50 | Empty FP/img | Pear AP50 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ens_weighted | 0.408 | 0.267 | 0.378 | 0.623 | 0.305 | 0.834 | 0.527 | 0.324 | 0.009 |
+| grounding-dino-t | 0.389 | 0.272 | 0.350 | 0.632 | 0.341 | 0.818 | 0.543 | 0.648 | 0.001 |
+| rfdetr-m | 0.359 | 0.226 | 0.351 | 0.618 | 0.391 | 0.864 | 0.446 | 0.710 | 0.000 |
+| rfdetr-s | 0.346 | 0.221 | 0.336 | 0.620 | 0.437 | 0.864 | 0.459 | 1.142 | 0.000 |
+| yoloworld-l | 0.342 | 0.223 | 0.340 | 0.623 | 0.341 | 0.822 | 0.581 | 0.631 | 0.009 |
+| dfine-m | 0.335 | 0.219 | 0.313 | 0.632 | 0.277 | 0.845 | 0.474 | 0.312 | 0.000 |
+| ens_union | 0.331 | 0.217 | 0.371 | 0.622 | 0.439 | 0.869 | 0.459 | 0.824 | 0.000 |
+| ens_route | 0.322 | 0.219 | 0.404 | 0.624 | 0.375 | 0.699 | 0.422 | 0.449 | 0.000 |
+| yolo11m | 0.321 | 0.202 | 0.311 | 0.612 | 0.364 | 0.800 | 0.483 | 1.227 | 0.000 |
+| dfine-s | 0.300 | 0.201 | 0.278 | 0.622 | 0.223 | 0.811 | 0.453 | 0.358 | 0.000 |
+| ens_best_plus_pear | 0.286 | 0.212 | 0.350 | 0.632 | 0.341 | 0.741 | 0.348 | 0.648 | 0.000 |
 
-## Current results
+### Hard-label slice
 
-Zero-shot, frozen test, threshold tuned on val:
+121 test images with small, crowded, truncated or low-contrast objects. The
+threshold is still the one tuned on the full `val` split, so this is a held-out
+difficulty view, not a separately optimised benchmark. Full table:
+`results/leaderboard_hard.csv`.
 
-| Model | conf | mAP50_3 | mAP50:95_3 | macro F1_3 | mAP50_hard | empty FP/img | pear AP50 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Grounding DINO-T | 0.37 | 0.556 | 0.382 | 0.748 | 0.622 | 2.92 | 0.002 |
-| YOLO-World-L | 0.31 | 0.501 | 0.308 | 0.750 | 0.532 | 2.63 | 0.013 |
-| RF-DETR-M | 0.36 | 0.483 | 0.296 | 0.706 | 0.389 | 1.67 | — |
-| D-FINE-M | 0.52 | 0.464 | 0.293 | 0.667 | 0.327 | 2.15 | — |
-| RF-DETR-S | 0.36 | 0.463 | 0.296 | 0.684 | 0.405 | 1.61 | — |
-| YOLO11m | 0.27 | 0.438 | 0.265 | 0.649 | 0.430 | 1.88 | — |
+| Model | mAP50_3 | mAP50:95_3 | P_3 | R_3 | F1_3 | IoU@TP_3 | IoU@GT_3 | ROC-AUC_3 | MAE_3 | mAP50_4 | F1_4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| yoloworld-l | 0.581 | 0.439 | 0.128 | 0.515 | 0.155 | 0.888 | 0.458 | 0.899 | 2.413 | 0.447 | 0.117 |
+| grounding-dino-t | 0.543 | 0.401 | 0.136 | 0.355 | 0.166 | 0.578 | 0.309 | 0.878 | 2.116 | 0.410 | 0.125 |
+| ens_weighted | 0.527 | 0.387 | 0.129 | 0.325 | 0.148 | 0.581 | 0.283 | 0.927 | 2.347 | 0.406 | 0.111 |
+| yolo11m | 0.483 | 0.352 | 0.096 | 0.633 | 0.127 | 0.871 | 0.549 | 0.858 | 3.256 | 0.362 | 0.095 |
+| dfine-m | 0.474 | 0.348 | 0.055 | 0.298 | 0.058 | 0.886 | 0.260 | 0.723 | 3.752 | 0.355 | 0.043 |
+| rfdetr-s | 0.459 | 0.341 | 0.093 | 0.700 | 0.139 | 0.867 | 0.607 | 0.802 | 3.992 | 0.344 | 0.104 |
+| ens_union | 0.459 | 0.342 | 0.118 | 0.659 | 0.169 | 0.886 | 0.587 | 0.838 | 2.612 | 0.344 | 0.127 |
+| dfine-s | 0.453 | 0.332 | 0.079 | 0.219 | 0.074 | 0.585 | 0.188 | 0.805 | 3.595 | 0.340 | 0.055 |
+| rfdetr-m | 0.446 | 0.323 | 0.104 | 0.626 | 0.143 | 0.872 | 0.547 | 0.824 | 3.331 | 0.334 | 0.108 |
+| ens_route | 0.422 | 0.326 | 0.139 | 0.455 | 0.173 | 0.885 | 0.401 | 0.845 | 2.107 | 0.317 | 0.130 |
+| ens_best_plus_pear | 0.348 | 0.259 | 0.136 | 0.355 | 0.166 | 0.578 | 0.309 | 0.842 | 2.116 | 0.261 | 0.125 |
 
-Grounding DINO-T is the strongest on the common classes and on the hard slice. It is
-also slow: about 770 ms per image on the 6 GB card, versus 47 ms for YOLO-World-L and
-34 ms for YOLO11m. YOLO-World-L has the best macro F1 among single models and is much
-faster. RF-DETR-M is the best closed-set model and has the lowest empty-scene FP rate
-of the strong models.
+### Empty-scene slice
 
-Pear is the open problem. YOLO-World-L gets 0.013 AP50 and Grounding DINO 0.002;
-both are effectively unusable despite the prompt. This is a pear-specific gap, not a
-reason to fine-tune all four classes.
+176 test images with no target fruit. `FP total` is the number of boxes above
+threshold; `FP/img` and `FP rate` are the product-facing numbers; the per-class
+breakdown shows whether a model is confused by a particular fruit. Full table:
+`results/leaderboard_empty.csv`.
 
-Preliminary ensembles built from cached boxes:
+| Model | Images | FP total | FP/img | FP rate | Images with FP | apple | banana | orange | pear | mean max score |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dfine-m | 176 | 55 | 0.312 | 0.170 | 30 | 3 | 3 | 49 | 0 | 0.524 |
+| ens_weighted | 176 | 57 | 0.324 | 0.125 | 22 | 18 | 6 | 31 | 2 | 0.602 |
+| dfine-s | 176 | 63 | 0.358 | 0.182 | 32 | 12 | 6 | 45 | 0 | 0.570 |
+| ens_route | 176 | 79 | 0.449 | 0.188 | 33 | 28 | 2 | 49 | 0 | 0.160 |
+| yoloworld-l | 176 | 111 | 0.631 | 0.227 | 40 | 21 | 1 | 89 | 0 | 0.373 |
+| ens_best_plus_pear | 176 | 114 | 0.648 | 0.165 | 29 | 28 | 2 | 84 | 0 | 0.105 |
+| grounding-dino-t | 176 | 114 | 0.648 | 0.165 | 29 | 28 | 2 | 84 | 0 | 0.382 |
+| rfdetr-m | 176 | 125 | 0.710 | 0.239 | 42 | 29 | 1 | 95 | 0 | 0.332 |
+| ens_union | 176 | 145 | 0.824 | 0.244 | 43 | 40 | 1 | 104 | 0 | 0.240 |
+| rfdetr-s | 176 | 201 | 1.142 | 0.307 | 54 | 54 | 2 | 145 | 0 | 0.337 |
+| yolo11m | 176 | 216 | 1.227 | 0.409 | 72 | 66 | 10 | 140 | 0 | 0.376 |
 
-| Ensemble | mAP50_3 | macro F1_3 | mAP50_hard | empty FP/img | pear AP50 |
-| --- | --- | --- | --- | --- | --- |
-| best single + open pear | 0.542 | 0.748 | 0.602 | 2.96 | 0.001 |
-| union + NMS | 0.498 | 0.760 | 0.488 | 1.64 | 0.001 |
-| per-class route | 0.491 | 0.718 | 0.511 | 2.30 | 0.001 |
+### Per-class detail
 
-The union gives the best macro F1, count MAE and empty-scene FP rate, but loses mAP
-and hard-slice accuracy to Grounding DINO alone. It is a useful product trade-off,
-not an automatic winner. None of the ensembles fixes pear.
+Best single model by common mAP50: `grounding-dino-t`.
 
+| Class | P | R | F1 | TP | FP | FN | GT | IoU@TP | IoU@GT |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| apple | 0.742 | 0.668 | 0.703 | 524 | 182 | 261 | 785 | 0.905 | 0.604 |
+| banana | 0.551 | 0.303 | 0.391 | 27 | 22 | 62 | 89 | 0.772 | 0.234 |
+| orange | 0.203 | 0.615 | 0.306 | 48 | 188 | 30 | 78 | 0.853 | 0.525 |
+| pear | 0.000 | 0.000 | 0.000 | 0 | 1 | 1044 | 1044 | 0.000 | 0.000 |
 
+## 10. Ensembles
 
-## Reproduce
+Four offline ensembles are kept in the same leaderboard:
+
+- `ens_route`: per-class router, best model per class by per-class F1;
+- `ens_union`: union of the strongest three-class models + NMS at IoU 0.50;
+- `ens_best_plus_pear`: best three-class model for apple/banana/orange, best
+  open-vocabulary model for pear;
+- `ens_weighted`: one weight per (model, class), fitted on `dev` by coordinate
+  ascent on AP50, then merged with weighted scores and class-wise NMS.
+
+`ens_weighted` is the only ensemble that fits anything on a separate set. The
+weights are coarse (eight grid values, two passes) and `dev` is small, so the result
+is a candidate, not a guarantee.
+
+| Model | apple | banana | orange | pear |
+| --- | --- | --- | --- | --- |
+| yolo11m | 1.00 | 1.50 | 0.00 | 0.00 |
+| rfdetr-s | 1.00 | 0.00 | 1.00 | 0.00 |
+| rfdetr-m | 0.00 | 1.00 | 0.00 | 0.00 |
+| dfine-s | 0.25 | 0.25 | 0.00 | 0.00 |
+| dfine-m | 0.00 | 0.00 | 0.00 | 0.00 |
+| yoloworld-l | 0.75 | 0.00 | 0.00 | 1.50 |
+| grounding-dino-t | 1.50 | 0.75 | 1.50 | 0.25 |
+
+## 11. What the numbers mean
+
+Grounding DINO-T is the strongest single model on the common classes
+(mAP50 0.518) and on the hard-label slice (0.543), but it is the most
+false-positive-prone on empty scenes (0.648 FP/img) and still has no usable pear.
+RF-DETR-M is the best closed-set model (0.479 mAP50, 0.446 hard); its four-class
+macro F1 (0.351) is close to Grounding DINO (0.350) because its precision on the
+common classes is better. YOLO-World-L wins the hard-label slice (0.581 mAP50,
+0.447 four-class) but is weaker overall and fires on other fruits. D-FINE-M is the
+cleanest on empty scenes (0.312 FP/img) at the cost of recall.
+
+The weighted ensemble is the best overall compromise: 0.541 mAP50_3, 0.503 macro
+F1_3, 0.408 mAP50_4, 0.378 macro F1_4, 0.914 ROC-AUC_3 and 0.324 empty FP/img. It
+does not fix pear (AP50 0.009, F1 0) and loses slightly on the hard slice (0.527 vs
+0.543 for Grounding DINO). If the product optimises mAP, the weighted ensemble is
+the candidate; if it optimises simplicity, Grounding DINO or RF-DETR-M is enough.
+
+Hard F1 is low for every model because the global threshold is tuned on the full
+`val` split; hard mAP is the threshold-free number to compare. The empty table shows
+orange is the main false-positive class for closed models, while open-vocabulary
+models spread errors across apple and orange. Pear remains the blocker: no
+zero-shot model gets usable pear AP/F1, so the next step is a pear-specific
+fine-tune or dedicated detector, not a full four-class retrain by default.
+
+## 12. Known limitations
+
+- The test set is 685 images. It is large enough to rank these models, but banana
+  and orange per-class numbers are noisy and should not drive fine-tuning decisions
+  alone.
+- Public data is not the organisers' data. A model can win here and lose on their
+  100 photos because of lighting, background or capture device.
+- The team's own 200 photos are not collected yet. The hackathon requires them;
+  until they exist, the benchmark cannot measure the domain shift that matters most.
+- Pear zero-shot is effectively unusable. The code keeps the pear branch because it
+  documents the gap, not because it is a product option.
+- The empty slice is mostly other fruits, not blank walls. A model that fires on a
+  mango may still be fine on a white table, and vice versa.
+- Latency is measured on the available 6 GB GPU and is not comparable across
+  machines. It is recorded for context only.
+
+## 13. Reproduce
 
 ```bash
+pip install -r requirements.txt
 python datasets/download.py
-python datasets/build.py
-python leaderboard/run.py --models yolo11m,rtdetr-l,yoloworld-s,grounding-dino-t,owlv2-b
+python datasets/build.py --dedup-dist 8
+python leaderboard/run.py
+python leaderboard/ensembles.py
+python leaderboard/ensemble_tune.py
+python leaderboard/slices.py
+python -m pytest tests -q
 ```
 
 `leaderboard/run.py` writes `results/leaderboard.csv`, one JSON per model with
-per-class metrics, and cached raw boxes under `results/preds/`.
+per-class metrics, and cached raw boxes under `results/preds/`. The cache is
+gitignored; the CSV and per-model JSONs are committed as the final result.

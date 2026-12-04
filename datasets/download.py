@@ -19,6 +19,8 @@ KAGGLE = {
     "mbkinaci/fruit-images-for-object-detection": "mbkinaci",
     "gtekx9/fruit-object-detection": "gtekx9",
     "projectlzp201910094/pear640": "pear640",
+    "itsmeaman03/fruit-detection-yolo": "itsmeaman03",
+    "afsananadia/fruits-images-dataset-object-detection": "afsananadia",
 }
 
 COCO = {
@@ -30,7 +32,10 @@ COCO = {
 def kaggle_download(ref: str, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     marker = out / ".done"
-    ready = marker.exists() or any((out / n).exists() for n in ("images", "train_zip", "annotations"))
+    ready = marker.exists() or any((out / n).exists() for n in (
+        "images", "train_zip", "annotations", "fruit-detection-dataset",
+        "Train File", "Test File",
+    ))
     if ready:
         print(f"skip {ref} (already extracted)")
         return
