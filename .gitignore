@@ -5,6 +5,7 @@ data/fruitbench/yolo/
 data/submission/images/
 data/qa/
 data/pear_cls/
+data/app/
 
 # model weights and runs
 *.pt

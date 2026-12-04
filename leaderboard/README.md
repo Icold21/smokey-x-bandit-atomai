@@ -57,6 +57,11 @@ supports those classes. `mAP50_4` and the four-class macro F1 include pear; for
 closed-set COCO models the pear head is missing, so pear AP/F1 are 0. This makes
 the four-class number honest rather than silently averaging three classes.
 
+`MODELS` carries a `commercial` flag. Ultralytics YOLO/YOLO-World are
+AGPL/GPL-family and cannot ship inside a closed product, so they are benchmark-only:
+`run.py` records the flag, `ensembles.py`/`ensemble_tune.py` never select them, and
+`tables.py` filters them out of every shipping table.
+
 Adding a model:
 
 1. add an entry to `MODELS` in `models.py`;

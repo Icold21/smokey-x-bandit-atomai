@@ -211,8 +211,12 @@ def _classify_crops(paths, kind, clf):
     return clf.predict_proba(X)[:, 1]
 
 
-def pear_probs(model="grounding-dino-t", kind="emb", split="test"):
-    """Class probability for every apple/pear prediction; NaN for other classes."""
+def pear_probs(model="grounding-dino-t", kind="emb", split="test", min_score=0.0):
+    """Class probability for every apple/pear prediction; NaN for other classes.
+
+    Predictions below `min_score` are skipped: they can never survive the tuned
+    confidence threshold, so classifying them would only waste crops and GPU time.
+    """
     import joblib
 
     clf = joblib.load(CROPS / f"clf_{kind}.joblib")
@@ -225,7 +229,7 @@ def pear_probs(model="grounding-dino-t", kind="emb", split="test"):
             old.unlink()
     paths, idx = [], []
     for i, p in enumerate(preds):
-        if p["category_id"] not in (0, 3):
+        if p["category_id"] not in (0, 3) or p["score"] < min_score:
             continue
         rec = images[p["image_id"]]
         path = DATA / "images" / rec["file_name"]
@@ -252,8 +256,8 @@ def postprocess(model="grounding-dino-t", kind="emb"):
     row = json.load(open(RESULTS / f"{model}.json"))["row"]
     conf = row["conf"]
     tune_split = "val_tune" if (DATA / "annotations/val_tune.json").exists() else "val"
-    val_preds, val_p = pear_probs(model, kind, tune_split)
-    test_preds, test_p = pear_probs(model, kind, "test")
+    val_preds, val_p = pear_probs(model, kind, tune_split, min_score=conf)
+    test_preds, test_p = pear_probs(model, kind, "test", min_score=conf)
     val_gt = json.load(open(DATA / f"annotations/{tune_split}.json"))
     test_gt = json.load(open(DATA / "annotations/test.json"))
 

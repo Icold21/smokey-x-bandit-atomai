@@ -1,3 +1,6 @@
+# Desktop app
+PyQt6>=6.6
+
 # Core benchmark
 torch>=2.2
 torchvision>=0.17

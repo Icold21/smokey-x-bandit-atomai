@@ -1,34 +1,104 @@
-# PyQt app (next stage)
+# Fruit detector app
 
-The final interface is a desktop PyQt app, not a notebook. There are two modes.
+Local PyQt6 desktop app: open one photo, see boxes and per-class counts, save the
+scene to SQLite, run batch folders/CSV, and build an optional KBJU card with a
+local Ollama model. Detection never calls an external service.
 
-Single request:
+## Install and run
 
-- open one image and see boxes, labels, confidence and per-class counts immediately;
-- optionally send the detected fruits plus a short user request to an LLM and show a
-  suggested recipe or serving idea;
-- save the scene (image path, timestamp, model, threshold, detections, optional text)
-  to SQLite;
-- reopen history after restart and export a selected scene or the whole history to
-  CSV/JSON.
+```bash
+pip install -r requirements.txt
+python -m app
+# or
+python app/main.py
+```
 
-Batch mode stays pure detection:
+The first detection loads the RF-DETR weights and the pear classifier, so it can
+take a few seconds. Later images are fast (~70–90 ms on the 6 GB GPU).
 
-- open a folder or a CSV with image paths;
-- run the same detector in batch;
-- write a CSV with one row per detected object plus a per-image summary;
-- no LLM in this path, so the batch result is only the detection task.
+Optional local LLM card:
 
-The detector interface is the same as in `leaderboard/models.py`: `predict(path, conf)`
-returns boxes, scores and labels in original image coordinates. The app should not
-care whether the backend is Ultralytics, Transformers or a future fine-tuned model.
+```bash
+ollama pull qwen3.5:4b       # already present on the hackathon machine
+ollama serve                 # usually started by the desktop app
+```
 
-The LLM part is a sketch. It should consume structured detections and free text, not
-raw pixels, and it must not block the detection loop.
+## What is inside
 
-Detection runs locally. The organisers explicitly forbid replacing local detection
-with an external closed service. Whether a self-hosted VM is acceptable instead of
-on-device inference is still an open question (see `docs/organizer_notes.md`);
-until it is answered, the safe design is local inference with no external detector
-API.
+| File | Role |
+| --- | --- |
+| `app/pipeline.py` | detector adapter, NMS, pear re-labelling, batch CSV, thumbnails |
+| `app/db.py` | SQLite scenes and cached KBJU cards |
+| `app/llm.py` | Ollama client (`qwen3.5:4b`, JSON output) |
+| `app/ui.py` | PyQt6 window: detection tab and history tab |
+| `app/config.py` | model choice, thresholds, colours, paths |
 
+### Model
+
+The shipping detector is **RF-DETR-S + pearfix-emb** (Apache 2.0):
+
+- confidence threshold from `results/rfdetr-s.json`;
+- pear threshold from `results/rfdetr-s+pearfix-emb.json`;
+- apple/pear boxes re-labelled by the frozen-embedding crop classifier.
+
+Switch to the more accurate RF-DETR-M with `FRUIT_MODEL=rfdetr-m`. Disable the
+pear post-process with `FRUIT_PEARFIX=0`. YOLO models are not shipped because
+their AGPL/GPL licence is incompatible with a closed product.
+
+If the result files are missing, the app falls back to `conf=0.40` and
+`pear_threshold=0.65`; the numbers are then uncalibrated.
+
+### Single image
+
+1. Open a photo.
+2. Boxes are drawn with class and confidence; the table lists coordinates.
+3. The counters show apple / banana / orange / pear.
+4. **Save scene** writes image path, timestamp, model, thresholds, counts,
+   detections and a 640 px thumbnail to SQLite.
+5. **KBJU card** asks the local model for per-100 g values and one serving idea.
+
+### Batch
+
+- **Folder**: every image below the folder, recursively.
+- **CSV**: first column is an image path; relative paths are resolved against the
+  CSV directory.
+
+Output goes to `fruit_results/detections.csv` (one row per object) and
+`fruit_results/detections_summary.csv` (one row per image). Batch mode never calls
+the LLM.
+
+### History
+
+The second tab lists saved scenes, shows the image with boxes, exports the whole
+history to CSV/JSON, deletes a scene, and can build the KBJU card for a saved
+scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
+
+## Configuration
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `FRUIT_MODEL` | `rfdetr-s` | detector key from `leaderboard/models.py` |
+| `FRUIT_PEARFIX` | `1` | re-label apple/pear with the crop classifier |
+| `FRUIT_DB` | `data/app/history.sqlite` | history database path |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | local Ollama endpoint |
+| `OLLAMA_MODEL` | `qwen3.5:4b` | local model for the KBJU card |
+
+## Privacy and limits
+
+- Detection and the KBJU card run on the local machine. No image, box or text is
+  sent to a closed detector API.
+- The KBJU values are approximate and model-generated; the card says so. Do not
+  treat them as medical or dietary advice.
+- The app shows what the detector sees. A scene is “empty” when no target box is
+  above the tuned confidence threshold.
+- The pear classifier only re-labels existing apple/pear boxes; it cannot add a
+  box for a missed pear.
+
+## Tests
+
+```bash
+python -m pytest tests/test_app.py -q
+```
+
+The UI shell is tested with `QT_QPA_PLATFORM=offscreen`; the detector is replaced
+by a fake in pipeline tests, so the suite does not need a GPU.
