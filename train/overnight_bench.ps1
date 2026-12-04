@@ -22,6 +22,8 @@ python leaderboard/ensembles.py *>> $log
 python leaderboard/ensemble_tune.py *>> $log
 Log "slices"
 python leaderboard/slices.py *>> $log
+Log "occluded view"
+python leaderboard/occluded_eval.py *>> $log
 Log "tables"
 python leaderboard/tables.py > results/tables.md 2>> $log
 Log "pear analysis"

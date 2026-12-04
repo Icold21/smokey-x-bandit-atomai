@@ -9,9 +9,10 @@ AGPL/GPL-family licence.
 
 Baseline:
 
-1. `datasets/export_yolo.py` writes `data/fruitbench/yolo` with `train`/`val` only.
-   `test` is the holdout and is physically absent from the YOLO tree; `dev` is
-   reserved for ensemble weights.
+1. `datasets/hard_mining.py` + `datasets/synthesize_hard.py` build the hard pool;
+   `datasets/build_finetune.py` writes `data/finetune` with extra public sources,
+   hard duplicates and synthetic occlusions. `test` is the holdout and is
+   physically absent; `dev` is reserved for ensemble weights.
 2. `datasets/build_submission.py` writes the 200-photo set from the internal train
    pool only.
 3. fine-tune RF-DETR-M on four classes, 576 px, AMP/Lightning, early stopping;
@@ -19,12 +20,12 @@ Baseline:
    untouched holdout through `leaderboard/run.py`.
 
 ```bash
-python datasets/export_yolo.py
 python datasets/build_submission.py
 python train/finetune_rfdetr.py --data data/submission/data.yaml \
     --epochs 40 --batch-size 2 --grad-accum 4 --name submission-rfdetr-m
-python train/finetune_rfdetr.py --data data/fruitbench/yolo/data.yaml \
-    --epochs 10 --batch-size 2 --grad-accum 4 --name fruit-rfdetr-m
+python datasets/build_finetune.py
+python train/finetune_rfdetr.py --data data/finetune/data.yaml \
+    --epochs 6 --batch-size 2 --grad-accum 4 --name fruit-rfdetr-m
 python leaderboard/run.py --models rfdetr-m-ft
 ```
 

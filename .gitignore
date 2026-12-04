@@ -6,6 +6,10 @@ data/submission/images/
 data/qa/
 data/pear_cls/
 data/app/
+data/box_cls/
+data/finetune/
+data/fruitbench/synthetic/
+results/overnight_bench.log
 
 # model weights and runs
 *.pt
