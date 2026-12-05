@@ -18,7 +18,7 @@ on the local machine; only public model weights are downloaded on first use.
 
 ![Fruit Lens demo — 30 seconds](docs/demo.gif)
 
-<sub>[Открыть видео в репозитории](docs/demo.mp4)</sub>
+<sub>[Open the video in the repository](docs/demo.mp4)</sub>
 
 **Product at a glance**
 
