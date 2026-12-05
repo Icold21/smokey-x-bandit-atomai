@@ -23,7 +23,7 @@ CACHE_PATH = DATA / "cards.json"
 # It already has a pear head, so pearfix is off by default for it.
 MODEL_KEY = os.environ.get("FRUIT_MODEL", "rfdetr-s")
 # Four-class fine-tunes already have a pear head; pearfix would overwrite it.
-_FOUR_CLASS = {"rfdetr-m-ft", "rfdetr-m-bal2", "rfdetr-m-bal3"}
+_FOUR_CLASS = {"rfdetr-m-ft", "rfdetr-m-bal2"}
 _default_pearfix = "0" if (MODEL_KEY.endswith("-ft") or MODEL_KEY in _FOUR_CLASS) else "1"
 PEARFIX = os.environ.get("FRUIT_PEARFIX", _default_pearfix) not in {"0", "false", "False"}
 

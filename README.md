@@ -1029,9 +1029,10 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 
 ## Participants and sources
 
-**Participation:** single participant (GitHub `Icold21`). Contribution: the
-problem framing, benchmark protocol, data selection/remapping, split and dHash
-audit, the zero-shot and fine-tune runs, the PyQt app, tests and documentation.
+**Participation:** two participants, GitHub `Icold21` and `zhekren`. `Icold21`
+led the benchmark protocol, data selection/remapping, split and dHash audit, the
+zero-shot and fine-tune runs, the PyQt app, tests and documentation. `zhekren`
+contributed to the product idea, the recipe library and the user-facing review.
 
 **External components:** RF-DETR / D-FINE / Grounding DINO / OWLv2 weights and code
 (Apache 2.0), PyTorch, torchvision, transformers, peaceofcake, PyQt6, pycocotools,
