@@ -221,171 +221,141 @@ integration is fixed.
 
 ## 9. Results
 
-Overall frozen test, threshold tuned on `val_tune`. `_3` means the three COCO classes
-(apple, banana, orange); `_4` means all four classes, pear included:
+Frozen balanced holdout, threshold tuned on `val_tune`. `_3` means the three COCO
+classes (apple, banana, orange); `_4` means all four classes, pear included.
+`rfdetr-m-ft` is the four-class RF-DETR-M fine-tune (see
+[finetune.md](finetune.md)).
 
 | Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ens_route | 0.550 | 0.544 | 0.363 | 0.478 | 0.708 | 0.487 | 0.826 | 0.595 | 0.811 | 1.439 |
-| ens_weighted | 0.940 | 0.541 | 0.355 | 0.542 | 0.486 | 0.503 | 0.830 | 0.407 | 0.914 | 0.873 |
-| grounding-dino-t | 0.580 | 0.518 | 0.363 | 0.499 | 0.529 | 0.467 | 0.843 | 0.454 | 0.880 | 1.032 |
-| ens_best_plus_pear | 0.580 | 0.518 | 0.363 | 0.499 | 0.529 | 0.467 | 0.843 | 0.454 | 0.880 | 1.032 |
-| ens_union | 0.630 | 0.489 | 0.316 | 0.455 | 0.690 | 0.494 | 0.829 | 0.585 | 0.871 | 1.289 |
-| rfdetr-m | 0.560 | 0.479 | 0.301 | 0.457 | 0.622 | 0.468 | 0.824 | 0.521 | 0.869 | 1.400 |
-| rfdetr-s | 0.460 | 0.461 | 0.295 | 0.393 | 0.694 | 0.448 | 0.827 | 0.583 | 0.853 | 1.758 |
-| yoloworld-l | 0.700 | 0.453 | 0.296 | 0.497 | 0.535 | 0.454 | 0.830 | 0.455 | 0.857 | 1.127 |
-| dfine-m | 0.870 | 0.446 | 0.292 | 0.489 | 0.441 | 0.418 | 0.842 | 0.369 | 0.852 | 1.260 |
-| yolo11m | 0.530 | 0.428 | 0.269 | 0.392 | 0.587 | 0.415 | 0.816 | 0.485 | 0.848 | 1.496 |
-| dfine-s | 0.850 | 0.400 | 0.268 | 0.481 | 0.357 | 0.371 | 0.829 | 0.297 | 0.844 | 1.215 |
+| ens_route | 0.570 | 0.603 | 0.452 | 0.559 | 0.601 | 0.561 | 0.890 | 0.534 | 0.912 | 0.445 |
+| rfdetr-m-ft | 0.410 | 0.586 | 0.431 | 0.643 | 0.520 | 0.568 | 0.883 | 0.460 | 0.945 | 0.343 |
+| ens_union | 0.560 | 0.585 | 0.436 | 0.519 | 0.620 | 0.562 | 0.895 | 0.555 | 0.866 | 0.453 |
+| ens_best_plus_pear | 0.440 | 0.527 | 0.388 | 0.463 | 0.601 | 0.517 | 0.890 | 0.535 | 0.847 | 0.526 |
+| rfdetr-m | 0.440 | 0.527 | 0.388 | 0.463 | 0.601 | 0.517 | 0.890 | 0.535 | 0.847 | 0.526 |
+| rfdetr-s | 0.430 | 0.520 | 0.380 | 0.456 | 0.602 | 0.513 | 0.887 | 0.534 | 0.838 | 0.531 |
+| dfine-m | 0.680 | 0.505 | 0.375 | 0.480 | 0.535 | 0.504 | 0.891 | 0.476 | 0.838 | 0.481 |
+| grounding-dino-t | 0.390 | 0.503 | 0.389 | 0.435 | 0.603 | 0.494 | 0.899 | 0.542 | 0.790 | 0.612 |
+| dfine-s | 0.620 | 0.496 | 0.370 | 0.446 | 0.577 | 0.497 | 0.890 | 0.514 | 0.812 | 0.539 |
 
 | Model | mAP50_4 | mAP50:95_4 | Macro F1_4 | IoU@TP_4 | IoU@GT_4 | ROC-AUC_4 | Hard mAP50 | Empty FP/img | Pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ens_route | 0.410 | 0.273 | 0.366 | 0.619 | 0.446 | 0.731 | 0.590 | 1.381 | 0.009 |
-| ens_weighted | 0.408 | 0.267 | 0.378 | 0.623 | 0.305 | 0.834 | 0.527 | 0.324 | 0.009 |
-| grounding-dino-t | 0.389 | 0.272 | 0.350 | 0.632 | 0.341 | 0.818 | 0.543 | 0.648 | 0.001 |
-| ens_best_plus_pear | 0.391 | 0.273 | 0.350 | 0.632 | 0.341 | 0.814 | 0.543 | 0.659 | 0.009 |
-| ens_union | 0.369 | 0.239 | 0.371 | 0.622 | 0.439 | 0.878 | 0.491 | 0.835 | 0.009 |
-| rfdetr-m | 0.359 | 0.226 | 0.351 | 0.618 | 0.391 | 0.864 | 0.446 | 0.710 | 0 |
-| rfdetr-s | 0.346 | 0.221 | 0.336 | 0.620 | 0.437 | 0.864 | 0.459 | 1.142 | 0 |
-| yoloworld-l | 0.342 | 0.223 | 0.340 | 0.623 | 0.341 | 0.822 | 0.581 | 0.631 | 0.009 |
-| dfine-m | 0.335 | 0.219 | 0.313 | 0.632 | 0.277 | 0.845 | 0.474 | 0.312 | 0 |
-| yolo11m | 0.321 | 0.202 | 0.311 | 0.612 | 0.364 | 0.800 | 0.483 | 1.227 | 0 |
-| dfine-s | 0.300 | 0.201 | 0.278 | 0.622 | 0.223 | 0.811 | 0.453 | 0.358 | 0 |
+| rfdetr-m-ft | 0.675 | 0.503 | 0.645 | 0.881 | 0.550 | 0.951 | 0.562 | 0.274 | 0.941 |
+| ens_route | 0.452 | 0.339 | 0.421 | 0.667 | 0.401 | 0.867 | 0.596 | 0.788 | 0.000 |
+| ens_union | 0.439 | 0.327 | 0.421 | 0.671 | 0.416 | 0.925 | 0.579 | 0.554 | 0.000 |
+| ens_best_plus_pear | 0.395 | 0.291 | 0.388 | 0.888 | 0.401 | 0.912 | 0.512 | 0.702 | 0.000 |
+| rfdetr-m | 0.395 | 0.291 | 0.388 | 0.667 | 0.401 | 0.914 | 0.512 | 0.678 | 0.000 |
+| rfdetr-s | 0.390 | 0.285 | 0.384 | 0.665 | 0.401 | 0.914 | 0.507 | 0.717 | 0.000 |
+| dfine-m | 0.379 | 0.281 | 0.378 | 0.668 | 0.357 | 0.899 | 0.482 | 0.709 | 0.000 |
+| grounding-dino-t | 0.377 | 0.292 | 0.372 | 0.891 | 0.407 | 0.857 | 0.477 | 1.483 | 0.000 |
+| dfine-s | 0.372 | 0.277 | 0.373 | 0.668 | 0.386 | 0.866 | 0.477 | 1.113 | 0.000 |
+
+Two-stage pear rescue on the zero-shot detectors:
+
+| Model | pear thr | mAP50_3 | mAP50_4 | Macro F1_4 | Pear AP50 | Pear F1 | Empty FP/img |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| rfdetr-m-ft+pearfix-emb | 0.500 | 0.559 | 0.647 | 0.635 | 0.908 | 0.877 | 0.274 |
+| rfdetr-s+pearfix-emb | 0.700 | 0.550 | 0.501 | 0.541 | 0.354 | 0.529 | 0.717 |
+| rfdetr-m+pearfix-emb | 0.650 | 0.555 | 0.498 | 0.539 | 0.329 | 0.511 | 0.678 |
+| dfine-s+pearfix-emb | 0.850 | 0.522 | 0.474 | 0.523 | 0.330 | 0.509 | 1.113 |
+| dfine-m+pearfix-emb | 0.700 | 0.530 | 0.473 | 0.521 | 0.300 | 0.483 | 0.709 |
+| grounding-dino-t+pearfix-emb | 0.700 | 0.512 | 0.465 | 0.514 | 0.323 | 0.505 | 1.483 |
 
 ### Hard-label slice
 
-121 test images with small, crowded, truncated or low-contrast objects. The
-threshold is still the one tuned on `val_tune`, so this is a held-out
-difficulty view, not a separately optimised benchmark. Full table:
+The 298 hard test images (small, crowded, truncated or low-contrast objects) are
+reported separately. The threshold is still the one tuned on `val_tune`, so this
+is a held-out difficulty view, not a separately optimised benchmark. Full table:
 `results/leaderboard_hard.csv`.
 
 | Model | mAP50_3 | mAP50:95_3 | P_3 | R_3 | F1_3 | IoU@TP_3 | IoU@GT_3 | ROC-AUC_3 | MAE_3 | mAP50_4 | F1_4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ens_route | 0.590 | 0.442 | 0.139 | 0.718 | 0.182 | 0.869 | 0.625 | 0.807 | 2.455 | 0.453 | 0.137 |
-| yoloworld-l | 0.581 | 0.439 | 0.128 | 0.515 | 0.155 | 0.888 | 0.458 | 0.899 | 2.413 | 0.447 | 0.117 |
-| ens_best_plus_pear | 0.543 | 0.401 | 0.136 | 0.355 | 0.166 | 0.578 | 0.309 | 0.878 | 2.116 | 0.418 | 0.125 |
-| grounding-dino-t | 0.543 | 0.401 | 0.136 | 0.355 | 0.166 | 0.578 | 0.309 | 0.878 | 2.116 | 0.410 | 0.125 |
-| ens_weighted | 0.527 | 0.387 | 0.129 | 0.325 | 0.148 | 0.581 | 0.283 | 0.927 | 2.347 | 0.406 | 0.111 |
-| ens_union | 0.491 | 0.367 | 0.118 | 0.659 | 0.169 | 0.886 | 0.587 | 0.835 | 2.612 | 0.379 | 0.127 |
-| yolo11m | 0.483 | 0.352 | 0.096 | 0.633 | 0.127 | 0.871 | 0.549 | 0.858 | 3.256 | 0.362 | 0.095 |
-| dfine-m | 0.474 | 0.348 | 0.055 | 0.298 | 0.058 | 0.886 | 0.260 | 0.723 | 3.752 | 0.355 | 0.043 |
-| rfdetr-s | 0.459 | 0.341 | 0.093 | 0.700 | 0.139 | 0.867 | 0.607 | 0.802 | 3.992 | 0.344 | 0.104 |
-| dfine-s | 0.453 | 0.332 | 0.079 | 0.219 | 0.074 | 0.585 | 0.188 | 0.805 | 3.595 | 0.340 | 0.055 |
-| rfdetr-m | 0.446 | 0.323 | 0.104 | 0.626 | 0.143 | 0.872 | 0.547 | 0.824 | 3.331 | 0.334 | 0.108 |
+| ens_route | 0.596 | 0.410 | 0.197 | 0.450 | 0.243 | 0.877 | 0.395 | 0.937 | 1.059 | 0.447 | 0.182 |
+| ens_union | 0.579 | 0.392 | 0.157 | 0.447 | 0.223 | 0.882 | 0.395 | 0.768 | 1.299 | 0.434 | 0.168 |
+| rfdetr-m-ft | 0.562 | 0.370 | 0.208 | 0.365 | 0.248 | 0.857 | 0.315 | 0.945 | 1.094 | 0.657 | 0.353 |
+| rfdetr-m+pearfix-emb | 0.550 | 0.379 | 0.164 | 0.448 | 0.230 | 0.886 | 0.397 | 0.863 | 1.129 | 0.500 | 0.280 |
+| rfdetr-s+pearfix-emb | 0.547 | 0.372 | 0.162 | 0.456 | 0.229 | 0.881 | 0.403 | 0.886 | 1.133 | 0.504 | 0.285 |
+| rfdetr-m-ft+pearfix-emb | 0.537 | 0.352 | 0.194 | 0.357 | 0.235 | 0.857 | 0.309 | 0.878 | 1.128 | 0.631 | 0.346 |
+| dfine-s+pearfix-emb | 0.525 | 0.371 | 0.154 | 0.422 | 0.216 | 0.887 | 0.375 | 0.896 | 1.109 | 0.484 | 0.275 |
+| dfine-m+pearfix-emb | 0.521 | 0.359 | 0.162 | 0.376 | 0.210 | 0.880 | 0.330 | 0.893 | 1.183 | 0.468 | 0.258 |
+| rfdetr-m | 0.512 | 0.351 | 0.140 | 0.448 | 0.207 | 0.886 | 0.397 | 0.724 | 1.477 | 0.384 | 0.155 |
+| rfdetr-s | 0.507 | 0.343 | 0.138 | 0.458 | 0.205 | 0.881 | 0.404 | 0.708 | 1.512 | 0.380 | 0.154 |
+| grounding-dino-t+pearfix-emb | 0.491 | 0.366 | 0.147 | 0.456 | 0.216 | 0.896 | 0.408 | 0.793 | 1.224 | 0.447 | 0.261 |
+| dfine-m | 0.482 | 0.329 | 0.135 | 0.376 | 0.190 | 0.880 | 0.331 | 0.741 | 1.509 | 0.361 | 0.142 |
+| dfine-s | 0.477 | 0.335 | 0.132 | 0.423 | 0.195 | 0.887 | 0.376 | 0.730 | 1.500 | 0.358 | 0.146 |
+| grounding-dino-t | 0.477 | 0.356 | 0.130 | 0.460 | 0.199 | 0.896 | 0.412 | 0.674 | 1.545 | 0.358 | 0.150 |
 
 ### Empty-scene slice
 
-453 test images with no target fruit. `FP total` is the number of boxes above
+The 453 test images with no target fruit. `FP total` is the number of boxes above
 threshold; `FP/img` and `FP rate` are the product-facing numbers; the per-class
 breakdown shows whether a model is confused by a particular fruit. Full table:
 `results/leaderboard_empty.csv`.
 
 | Model | Images | FP total | FP/img | FP rate | Images with FP | apple | banana | orange | pear | mean max score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| dfine-m | 176 | 55 | 0.312 | 0.170 | 30 | 3 | 3 | 49 | 0 | 0.524 |
-| ens_weighted | 176 | 57 | 0.324 | 0.125 | 22 | 18 | 6 | 31 | 2 | 0.602 |
-| dfine-s | 176 | 63 | 0.358 | 0.182 | 32 | 12 | 6 | 45 | 0 | 0.570 |
-| yoloworld-l | 176 | 111 | 0.631 | 0.227 | 40 | 21 | 1 | 89 | 0 | 0.373 |
-| grounding-dino-t | 176 | 114 | 0.648 | 0.165 | 29 | 28 | 2 | 84 | 0 | 0.382 |
-| ens_best_plus_pear | 176 | 116 | 0.659 | 0.176 | 31 | 28 | 2 | 84 | 2 | 0.371 |
-| rfdetr-m | 176 | 125 | 0.710 | 0.239 | 42 | 29 | 1 | 95 | 0 | 0.332 |
-| ens_union | 176 | 147 | 0.835 | 0.250 | 44 | 40 | 1 | 104 | 2 | 0.459 |
-| rfdetr-s | 176 | 201 | 1.142 | 0.307 | 54 | 54 | 2 | 145 | 0 | 0.337 |
-| yolo11m | 176 | 216 | 1.227 | 0.409 | 72 | 66 | 10 | 140 | 0 | 0.376 |
-| ens_route | 176 | 243 | 1.381 | 0.347 | 61 | 36 | 0 | 204 | 3 | 0.457 |
-
-### Per-class detail
-
-Best single model by common mAP50: `grounding-dino-t`.
-
-| Class | P | R | F1 | TP | FP | FN | GT | IoU@TP | IoU@GT |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| apple | 0.742 | 0.668 | 0.703 | 524 | 182 | 261 | 785 | 0.905 | 0.604 |
-| banana | 0.551 | 0.303 | 0.391 | 27 | 22 | 62 | 89 | 0.772 | 0.234 |
-| orange | 0.203 | 0.615 | 0.306 | 48 | 188 | 30 | 78 | 0.853 | 0.525 |
-| pear | 0.000 | 0.000 | 0.000 | 0 | 1 | 1044 | 1044 | 0.000 | 0.000 |
+| rfdetr-m-ft | 453 | 124 | 0.274 | 0.071 | 32 | 37 | 27 | 30 | 30 | 0.077 |
+| ens_union | 453 | 251 | 0.554 | 0.166 | 75 | 83 | 24 | 144 | 0 | 0.276 |
+| rfdetr-m | 453 | 307 | 0.678 | 0.194 | 88 | 104 | 24 | 179 | 0 | 0.246 |
+| dfine-m | 453 | 321 | 0.709 | 0.269 | 122 | 121 | 33 | 167 | 0 | 0.404 |
+| rfdetr-s | 453 | 325 | 0.717 | 0.199 | 90 | 113 | 19 | 193 | 0 | 0.248 |
+| ens_route | 453 | 357 | 0.788 | 0.236 | 107 | 22 | 56 | 279 | 0 | 0.334 |
+| dfine-s | 453 | 504 | 1.113 | 0.342 | 155 | 206 | 59 | 239 | 0 | 0.452 |
+| grounding-dino-t | 453 | 672 | 1.483 | 0.329 | 149 | 223 | 44 | 387 | 18 | 0.257 |
 
 ### Per-class F1 and AP50 by model
 
 | Model | apple F1 | banana F1 | orange F1 | pear F1 | apple AP50 | banana AP50 | orange AP50 | pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ens_route | 0.709 | 0.526 | 0.227 | 0 | 0.788 | 0.447 | 0.396 | 0.009 |
-| ens_weighted | 0.682 | 0.497 | 0.332 | 0 | 0.778 | 0.459 | 0.387 | 0.009 |
-| grounding-dino-t | 0.703 | 0.391 | 0.306 | 0 | 0.788 | 0.399 | 0.367 | 0.001 |
-| ens_best_plus_pear | 0.703 | 0.391 | 0.306 | 0 | 0.788 | 0.399 | 0.367 | 0.009 |
-| ens_union | 0.668 | 0.490 | 0.324 | 0 | 0.696 | 0.449 | 0.323 | 0.009 |
-| rfdetr-m | 0.575 | 0.497 | 0.332 | 0 | 0.630 | 0.486 | 0.320 | 0 |
-| rfdetr-s | 0.559 | 0.509 | 0.275 | 0 | 0.607 | 0.447 | 0.329 | 0 |
-| yoloworld-l | 0.654 | 0.414 | 0.293 | 0 | 0.721 | 0.393 | 0.246 | 0.009 |
-| dfine-m | 0.355 | 0.494 | 0.405 | 0 | 0.491 | 0.451 | 0.396 | 0 |
-| yolo11m | 0.543 | 0.443 | 0.258 | 0 | 0.594 | 0.419 | 0.270 | 0 |
-| dfine-s | 0.402 | 0.365 | 0.347 | 0 | 0.537 | 0.323 | 0.339 | 0 |
+| rfdetr-m-ft | 0.679 | 0.609 | 0.416 | 0.877 | 0.719 | 0.614 | 0.424 | 0.941 |
+| ens_route | 0.657 | 0.575 | 0.451 | 0 | 0.719 | 0.621 | 0.468 | 0 |
+| ens_union | 0.566 | 0.649 | 0.470 | 0 | 0.608 | 0.683 | 0.464 | 0 |
+| rfdetr-m | 0.499 | 0.599 | 0.453 | 0 | 0.531 | 0.618 | 0.432 | 0 |
+| rfdetr-s | 0.487 | 0.605 | 0.446 | 0 | 0.513 | 0.618 | 0.430 | 0 |
+| dfine-m | 0.415 | 0.618 | 0.479 | 0 | 0.426 | 0.621 | 0.468 | 0 |
+| grounding-dino-t | 0.504 | 0.590 | 0.388 | 0.005 | 0.610 | 0.593 | 0.304 | 0 |
+| dfine-s | 0.454 | 0.581 | 0.456 | 0 | 0.453 | 0.594 | 0.441 | 0 |
 
 ## 10. Ensembles
 
-Four offline ensembles are kept in the same leaderboard:
+Three offline ensembles are kept in the leaderboard:
 
-- `ens_route`: per-class router, best model per class by per-class F1;
-- `ens_union`: union of the strongest three-class models + NMS at IoU 0.50;
-- `ens_best_plus_pear`: best three-class model for apple/banana/orange, best
-  open-vocabulary model for pear;
-- `ens_weighted`: one weight per (model, class), fitted on `dev` by coordinate
-  ascent on AP50, then merged with weighted scores and class-wise NMS.
+- `ens_route`: per-class router, best member per class by per-class F1 on
+  `val_tune`; post-process rows (`+pearfix-emb`, `+boxverifier`) are valid
+  members;
+- `ens_union`: union of the strongest base models + class-wise NMS at IoU 0.50;
+- `ens_best_plus_pear`: best base model for apple/banana/orange, best
+  pear-capable member for pear.
 
-`ens_weighted` is the only ensemble that fits anything on a separate set. The
-weights are coarse (eight grid values, two passes) and `dev` is small, so the result
-is a candidate, not a guarantee.
-
-| Model | apple | banana | orange | pear |
-| --- | --- | --- | --- | --- |
-| yolo11m | 1.00 | 1.50 | 0.00 | 0.00 |
-| rfdetr-s | 1.00 | 0.00 | 1.00 | 0.00 |
-| rfdetr-m | 0.00 | 1.00 | 0.00 | 0.00 |
-| dfine-s | 0.25 | 0.25 | 0.00 | 0.00 |
-| dfine-m | 0.00 | 0.00 | 0.00 | 0.00 |
-| yoloworld-l | 0.75 | 0.00 | 0.00 | 1.50 |
-| grounding-dino-t | 1.50 | 0.75 | 1.50 | 0.25 |
+The route ensemble wins the three-class AP because it can pick a different model
+per class, but one shared confidence threshold destroys pear. It is an upper
+bound on routing, not the product model. The weighted ensemble was dropped from
+the shipping table: its coordinate-ascent search did not beat the fine-tune.
 
 ## 11. What the numbers mean
 
-Grounding DINO-T is the strongest single model on the common classes
-(mAP50 0.518) and on the hard-label slice (0.543), but it is the most
-false-positive-prone on empty scenes (0.648 FP/img) and still has no usable pear.
-RF-DETR-M is the best closed-set model (0.479 mAP50, 0.446 hard); its four-class
-macro F1 (0.351) is close to Grounding DINO (0.350) because its precision on the
-common classes is better. YOLO-World-L wins the hard-label slice (0.581 mAP50,
-0.447 four-class) but is weaker overall and fires on other fruits. D-FINE-M is the
-cleanest on empty scenes (0.312 FP/img) at the cost of recall.
+The four-class fine-tune is the winner on every four-class and robustness view:
+0.675 mAP50_4 / 0.645 macro F1_4 overall, 0.657 mAP50_4 on the hard slice, and
+0.524 mAP50_4 under occlusion. Pear AP50 moves from 0 (closed-set zero-shot) or
+0.35 (two-stage pearfix) to 0.94. It also cuts empty-scene false positives from
+0.72 to 0.27 per image.
 
-`ens_route` has the highest mAP50_3 (0.544) and hard mAP (0.590), but it is much
-noisier on empty scenes (1.381 FP/img) and its macro F1_3 is lower (0.487). The
-weighted ensemble is the better product compromise: 0.541 mAP50_3, 0.503 macro
-F1_3, 0.408 mAP50_4, 0.378 macro F1_4, 0.914 ROC-AUC_3 and 0.324 empty FP/img. It
-does not fix pear (AP50 0.009, F1 0) and loses slightly on the hard slice (0.527 vs
-0.543 for Grounding DINO). If the product optimises mAP only, `ens_route` is
-slightly ahead; if it also cares about false positives and F1, `ens_weighted` is
-the better candidate.
-
-Hard F1 is low for every model because the global threshold is tuned on the full
-`val` split; hard mAP is the threshold-free number to compare. The empty table shows
-orange is the main false-positive class for closed models, while open-vocabulary
-models spread errors across apple and orange. Pear remains the blocker: no
-zero-shot model gets usable pear AP/F1, so the next step is a pear-specific
-fine-tune or dedicated detector, not a full four-class retrain by default. The
-separate diagnosis in [pear_analysis.md](pear_analysis.md) shows that the pear
-labels are correct and that the boxes are mostly found, but classified as apple.
+Orange is the remaining weak class (F1 0.416, AP50 0.424); it is the
+smallest-object class in the holdout and the main source of empty-scene false
+positives. Banana, apple and pear are all above 0.60 AP50. Per-class confidence
+thresholds would add +0.012 macro F1_4 but break the single-threshold protocol,
+so they are a product option rather than a reported number.
 
 ## 12. Known limitations
 
-- The test set is 1,264 images. It is large enough to rank these models, but it is
-  still not the organisers' hidden set; a model can win here and lose there.
+- The test set is 2,288 images / 4,819 boxes. It is large enough to rank these
+  models, but it is still not the organisers' hidden set; a model can win here
+  and lose there.
 - Public data is not the organisers' data. A model can win here and lose on their
-  100 photos because of lighting, background or capture device.
-- The 200-photo submission set can be public photos with attribution, so a personal
-  shoot is optional. The still-open part is the fine-tuning run on that set; the
-  current benchmark is still zero-shot only.
-- Pear zero-shot is effectively unusable. The code keeps the pear branch because it
-  documents the gap, not because it is a product option.
+  photos because of lighting, background or capture device.
+- `rfdetr-m-ft` was trained on 4,200 images from the expanded public pool, not on
+  the 200-photo submission set. The submission set is still available for a
+  final adaptation run.
 - The empty slice is mostly other fruits, not blank walls. A model that fires on a
   mango may still be fine on a white table, and vice versa.
 - Latency is measured on the available 6 GB GPU and is not comparable across
@@ -400,13 +370,17 @@ python datasets/build.py --dedup-dist 8
 python datasets/fill_holdout.py --quota 1200
 python datasets/holdout_audit.py
 python datasets/build_submission.py
-python datasets/export_yolo.py
 python leaderboard/run.py
-python leaderboard/ensembles.py
-python leaderboard/ensemble_tune.py
-python leaderboard/slices.py
-python leaderboard/pear_analysis.py
-python -m pytest tests -q
+# four-class fine-tune (GPU; see docs/finetune.md)
+python datasets/hard_mining.py
+python datasets/build_finetune.py
+python datasets/build_finetune_subset.py
+python train/finetune_rfdetr.py --data data/finetune_sub/data.yaml \
+    --epochs 4 --batch-size 2 --grad-accum 2 --img-size 512 \
+    --name fruit-rfdetr-m-v2
+python leaderboard/run.py --models rfdetr-m-ft
+# derived tables, slices, occluded view, tests
+powershell -ExecutionPolicy Bypass -File train/rebuild_results.ps1
 ```
 
 `leaderboard/run.py` writes `results/leaderboard.csv`, one JSON per model with

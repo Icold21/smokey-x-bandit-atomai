@@ -41,9 +41,18 @@ The shipping detector is **RF-DETR-S + pearfix-emb** (Apache 2.0):
 - pear threshold from `results/rfdetr-s+pearfix-emb.json`;
 - apple/pear boxes re-labelled by the frozen-embedding crop classifier.
 
-Switch to the more accurate RF-DETR-M with `FRUIT_MODEL=rfdetr-m`. Disable the
-pear post-process with `FRUIT_PEARFIX=0`. YOLO models are not shipped because
-their AGPL/GPL licence is incompatible with a closed product.
+The strongest option is the four-class fine-tune:
+
+```bash
+# checkpoint lives under runs/rfdetr/fruit-rfdetr-m-v2/
+FRUIT_MODEL=rfdetr-m-ft python -m app        # PowerShell: $env:FRUIT_MODEL="rfdetr-m-ft"
+```
+
+It scores 0.675 mAP50_4 / 0.645 macro F1_4 and already has a pear head, so
+`pearfix` is disabled automatically for `-ft` models. Set `FRUIT_PEARFIX=0`
+explicitly for the other detectors to skip the post-process. The default
+`rfdetr-s` + pearfix path needs no local training run. YOLO models are not
+shipped because their AGPL/GPL licence is incompatible with a closed product.
 
 If the result files are missing, the app falls back to `conf=0.40` and
 `pear_threshold=0.65`; the numbers are then uncalibrated.
@@ -78,7 +87,7 @@ scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `FRUIT_MODEL` | `rfdetr-s` | detector key from `leaderboard/models.py` |
-| `FRUIT_PEARFIX` | `1` | re-label apple/pear with the crop classifier |
+| `FRUIT_PEARFIX` | `1` (`0` for `-ft` models) | re-label apple/pear with the crop classifier |
 | `FRUIT_DB` | `data/app/history.sqlite` | history database path |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | local Ollama endpoint |
 | `OLLAMA_MODEL` | `qwen3.5:4b` | local model for the KBJU card |

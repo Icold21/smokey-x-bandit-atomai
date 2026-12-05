@@ -8,6 +8,8 @@ data/pear_cls/
 data/app/
 data/box_cls/
 data/finetune/
+data/finetune_sub/
+data/calib/
 data/fruitbench/synthetic/
 results/overnight_bench.log
 
@@ -39,3 +41,5 @@ scripts/
 # os
 .DS_Store
 Thumbs.db
+results/*.log
+results/train_smoke-*.json

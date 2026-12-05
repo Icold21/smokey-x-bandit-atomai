@@ -1,5 +1,6 @@
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 import pandas as pd
@@ -22,9 +23,29 @@ def load_preds(model, split):
     return json.load(open(RESULTS / "preds" / f"{model}_{split}.json"))
 
 
+def has_preds(model, split):
+    return (RESULTS / "preds" / f"{model}_{split}.json").exists()
+
+
 def result(model):
     path = RESULTS / f"{model}.json"
     return json.load(open(path))["row"] if path.exists() else None
+
+
+def catalog():
+    """Base detectors plus the pear-rescue / verifier post-process variants.
+
+    The post-process outputs already carry remapped category ids and a full
+    four-class score, so they are valid ensemble members. Excluding them was why
+    the earlier ensembles had pear AP 0.
+    """
+    cat = dict(MODELS)
+    for path in sorted(RESULTS.glob("*+pearfix-emb.json")):
+        row = json.load(open(path)).get("row", {})
+        if row.get("kind") == "postprocess" and row.get("commercial", True):
+            cat[path.stem] = dict(kind="postprocess", classes=ALL,
+                                  open_vocab=False, commercial=True)
+    return cat
 
 
 def iou(a, b):
@@ -36,13 +57,13 @@ def iou(a, b):
 
 
 def nms(preds, thr=0.5):
+    groups = defaultdict(list)
+    for p in preds:
+        groups[(p["image_id"], p["category_id"])].append(p)
     out = []
-    keys = {(p["image_id"], p["category_id"]) for p in preds}
-    for key in keys:
-        group = sorted([p for p in preds if (p["image_id"], p["category_id"]) == key],
-                       key=lambda p: p["score"], reverse=True)
+    for group in groups.values():
         keep = []
-        for p in group:
+        for p in sorted(group, key=lambda p: p["score"], reverse=True):
             if all(iou(p["bbox"], q["bbox"]) < thr for q in keep):
                 keep.append(p)
         out += keep
@@ -58,7 +79,7 @@ def collect(members, split):
     """
     out = []
     for model, classes in members:
-        if result(model) is None:
+        if result(model) is None or not has_preds(model, split):
             continue
         out += [p for p in load_preds(model, split)
                 if p["category_id"] in classes and p["score"] >= 0.01]
@@ -109,42 +130,49 @@ def score(name, val_preds, test_preds, classes, has_pear):
 
 def main():
     rows = []
+    cat = catalog()
     # Only permissively licensed models may take part in the shipping ensemble.
-    available = {m: result(m) for m in MODELS if MODELS[m].get("commercial", True)}
+    available = {m: result(m) for m in cat if cat[m].get("commercial", True)}
+    val_split = "val_tune" if (DATA / "annotations" / "val_tune.json").exists() else "val"
+    usable = {m for m in available if has_preds(m, val_split) and has_preds(m, "test")}
     three = sorted([m for m, r in available.items()
-                    if r and all(c in MODELS[m]["classes"] for c in COCO3)
+                    if m in usable and r and all(c in cat[m]["classes"] for c in COCO3)
                     and r["mAP50_3"] == r["mAP50_3"]],
                    key=lambda m: available[m]["mAP50_3"], reverse=True)
-    openv = [m for m, r in available.items() if r and r["open_vocab"]]
-    best_open = max(openv, key=lambda m: available[m]["pear_AP50"] or 0) if openv else None
+    pear_pool = [m for m, r in available.items()
+                 if m in usable and r and 3 in cat[m]["classes"]
+                 and (r.get("pear_AP50") or 0) > 0]
+    best_pear = max(pear_pool, key=lambda m: available[m]["pear_AP50"]) if pear_pool else None
     if not three:
         print("no single-model results yet")
         return
 
-    # 1. Best model per class. Pear only comes from an open-vocabulary model.
-    val_split = "val_tune" if (DATA / "annotations" / "val_tune.json").exists() else "val"
+    # 1. Best model per class, including the pear-rescue post-process.
     route = []
     for cid, name in enumerate(["apple", "banana", "orange"]):
-        pool = [m for m in three if name in MODELS[m]["classes"]]
+        pool = [m for m in three if name in cat[m]["classes"]]
         if pool:
             best = max(pool, key=lambda m: json.load(open(RESULTS / f"{m}.json"))["per_class"][name]["f1"])
             route.append((best, [cid]))
-    if best_open:
-        route.append((best_open, [3]))
+    if best_pear:
+        route.append((best_pear, [3]))
     if route:
         rows.append(score("ens_route", collect(route, val_split), collect(route, "test"),
-                          ALL if best_open else COCO3, bool(best_open)))
+                          ALL if best_pear else COCO3, bool(best_pear)))
 
-    # 2. Union of the strongest three-class models, pear from the best open model.
-    union = [(m, [0, 1, 2]) for m in three[:3]]
-    if best_open:
-        union.append((best_open, [3]))
+    # 2. Union of the strongest three-class models, pear from the best
+    #    pear-capable member (base or post-process).
+    base_three = [m for m in three if cat[m]["kind"] != "postprocess"]
+    union = [(m, [0, 1, 2]) for m in (base_three or three)[:3]]
+    if best_pear:
+        union.append((best_pear, [3]))
     rows.append(score("ens_union", nms(collect(union, val_split)), nms(collect(union, "test")),
-                      ALL if best_open else COCO3, bool(best_open)))
+                      ALL if best_pear else COCO3, bool(best_pear)))
 
-    # 3. One strong three-class model + pear from the best open model.
-    if best_open:
-        pair = [(three[0], [0, 1, 2]), (best_open, [3])]
+    # 3. One strong three-class model + the best pear source.
+    if best_pear:
+        anchor = next((m for m in three if cat[m]["kind"] != "postprocess"), three[0])
+        pair = [(anchor, [0, 1, 2]), (best_pear, [3])]
         rows.append(score("ens_best_plus_pear", collect(pair, val_split), collect(pair, "test"),
                           ALL, True))
 

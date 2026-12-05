@@ -240,7 +240,7 @@ def _apply(preds, probs, reject_thr, min_prob):
 
 
 def evaluate(model="rfdetr-m", split="test"):
-    from leaderboard.evaluate import evaluate as eval_boxes
+    from leaderboard.evaluate import empty_metrics, eval_prf, evaluate as eval_boxes
 
     val = json.load(open(DATA / "annotations" / "val_tune.json"))
     test = json.load(open(DATA / "annotations" / "test.json"))
@@ -250,10 +250,12 @@ def evaluate(model="rfdetr-m", split="test"):
     test_preds, test_probs = _probs_for_preds(model, split, None, conf)
 
     best = (-1, None)
+    # The grid only needs P/R/F1; full COCO mAP on 100k boxes per cell would
+    # dominate the runtime and the memory footprint.
+    names = ["apple", "banana", "orange", "pear"]
     for reject in np.arange(0.4, 0.96, 0.05):
         for minp in np.arange(0.2, 0.91, 0.1):
-            m = eval_boxes(val, _apply(val_preds, val_probs, reject, minp),
-                           ["apple", "banana", "orange", "pear"], conf)
+            m = eval_prf(val, _apply(val_preds, val_probs, reject, minp), names, conf)
             if m["macro_f1"] > best[0]:
                 best = (m["macro_f1"], (float(reject), float(minp)))
     reject, minp = best[1]
@@ -261,6 +263,10 @@ def evaluate(model="rfdetr-m", split="test"):
     fixed = _apply(test_preds, test_probs, reject, minp)
     full = eval_boxes(test, fixed, ["apple", "banana", "orange", "pear"], conf)
     common = eval_boxes(test, fixed, ["apple", "banana", "orange"], conf)
+    empty_gt = DATA / "annotations" / "empty.json"
+    empty = (empty_metrics(json.load(open(empty_gt)), fixed,
+                           ["apple", "banana", "orange", "pear"], conf)
+             if empty_gt.exists() else {})
     out = dict(model=f"{model}+boxverifier", base_model=model, reject_thr=reject,
                min_prob=minp, conf=conf, mAP50_3=common["mAP50"],
                mAP50_4=full["mAP50"], macro_f1_4=full["macro_f1"],
@@ -268,8 +274,11 @@ def evaluate(model="rfdetr-m", split="test"):
                pear_f1=full["per_class"].get("pear", {}).get("f1"),
                apple_f1=full["per_class"].get("apple", {}).get("f1"),
                orange_f1=full["per_class"].get("orange", {}).get("f1"),
-               empty_fp_per_image=None)
-    json.dump(dict(row=out, per_class=full["per_class"], ap=full["per_class_ap"]),
+               empty_fp_per_image=empty.get("empty_fp_per_image"),
+               empty_fp_total=empty.get("empty_fp_total"),
+               empty_fp_rate=empty.get("empty_fp_rate"))
+    json.dump(dict(row=out, per_class=full["per_class"], ap=full["per_class_ap"],
+                   empty=empty),
               open(RESULTS / f"{model}+boxverifier.json", "w"), indent=1)
     json.dump(fixed, open(RESULTS / "preds" / f"{model}+boxverifier_{split}.json", "w"))
     print(json.dumps(out, indent=1))

@@ -1,10 +1,11 @@
 # Results
 
-Three generated leaderboards:
+Four generated leaderboards:
 
 - `leaderboard.csv`: overall frozen test, one row per model/ensemble;
 - `leaderboard_hard.csv`: the 298 hard-labeled test images;
-- `leaderboard_empty.csv`: the 453 empty scenes.
+- `leaderboard_empty.csv`: the 453 empty scenes;
+- `leaderboard_occluded.csv`: the 121-image occluded sub-view (report only).
 
 `leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`,
 `leaderboard/ensemble_tune.py` and `leaderboard/pear_classifier.py postprocess`.
@@ -61,7 +62,12 @@ train/val/dev for file, group and dHash overlap (`datasets/holdout_audit.py`).
 `common`/`full`/`hard3`/`hard4`/`empty` blocks. A pear-rescue row is named
 `<model>+pearfix-emb` or `<model>+pearfix-stats`: same detector, apple/pear boxes
 re-labelled by the crop classifier. It keeps `pear_threshold` and the same metric
-blocks, so it drops into the same tables.
+blocks, so it drops into the same tables. A `+boxverifier` row applies the
+five-class crop verifier (apple/banana/orange/pear/other) on top of a detector
+or pearfix row; `reject_thr` and `min_prob` are tuned on `val_tune` only.
+`rfdetr-m-ft` is the four-class RF-DETR-M fine-tune (see `docs/finetune.md`).
+Missing `+pearfix-emb_val_tune.json` predictions are rebuilt deterministically
+from the cached probability arrays by `leaderboard/regen_pearfix_val.py`.
 `ens_weighted_weights.json` stores the fitted per-class/per-model ensemble weights.
 Raw predictions live in `results/preds/` and are ignored by git because they are
 large and reproducible from the cached scripts.

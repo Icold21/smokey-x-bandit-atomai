@@ -55,17 +55,17 @@ def main():
                        "mean_iou_gt_4", "roc_auc_4", "mAP50_hard", "empty_fp_per_image",
                        "pear_AP50"],
                 ["Model", "mAP50_4", "mAP50:95_4", "Macro F1_4", "IoU@TP_4", "IoU@GT_4",
-                 "ROC-AUC_4", "Hard mAP50", "Empty FP/img", "Pear AP50"], sort="mAP50_3"))
+                 "ROC-AUC_4", "Hard mAP50", "Empty FP/img", "Pear AP50"], sort="mAP50_4"))
 
     if len(pearfix):
         print("\n### PEARFIX")
-        cols = ["model", "pear_threshold", "mAP50_3", "mAP50_4", "macro_f1_4",
-                "pear_AP50", "pear_f1", "pear_recall", "empty_fp_per_image"]
-        available = [c for c in cols if c in pearfix.columns]
-        print(table(pearfix, available,
-                    ["Model", "pear thr", "mAP50_3", "mAP50_4", "Macro F1_4", "Pear AP50",
-                     "Pear F1", "Pear R", "Empty FP/img"][:len(available)],
-                    sort="mAP50_4"))
+        cols = ["model", "pear_threshold", "reject_thr", "min_prob", "mAP50_3",
+                "mAP50_4", "macro_f1_4", "pear_AP50", "pear_f1", "empty_fp_per_image"]
+        headers = ["Model", "pear thr", "reject", "min p", "mAP50_3", "mAP50_4",
+                   "Macro F1_4", "Pear AP50", "Pear F1", "Empty FP/img"]
+        available = [(c, h) for c, h in zip(cols, headers) if c in pearfix.columns]
+        print(table(pearfix, [c for c, _ in available],
+                    [h for _, h in available], sort="mAP50_4"))
 
     hard = pd.read_csv(RESULTS / "leaderboard_hard.csv")
     if "commercial" in hard.columns:
@@ -91,6 +91,15 @@ def main():
                 ["Model", "Images", "FP total", "FP/img", "FP rate", "Images with FP",
                  "apple", "banana", "orange", "pear", "mean max score"],
                 sort="empty_fp_per_image"))
+
+    occ_path = RESULTS / "leaderboard_occluded.csv"
+    if occ_path.exists():
+        occ = pd.read_csv(occ_path)
+        print("\n### OCCLUDED")
+        print(table(occ, ["model", "conf", "mAP50_3", "mAP50_4", "macro_f1_4",
+                          "pear_AP50", "pear_f1", "images", "boxes"],
+                    ["Model", "conf", "mAP50_3", "mAP50_4", "Macro F1_4", "Pear AP50",
+                     "Pear F1", "Images", "Boxes"], sort="mAP50_4"))
 
     print("\n### PER_CLASS")
     rows = []

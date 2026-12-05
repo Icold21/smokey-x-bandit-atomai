@@ -86,12 +86,30 @@ The holdout `test` is not in the dataset at all. `datasets/build_finetune.py` al
 runs a dHash check against every holdout image and drops near-duplicates from the
 fine-tune pool.
 
+## Time-boxed subset
+
+`datasets/build_finetune_subset.py` samples 4,200 train / 500 monitoring-val
+images from the pool by source quota. It keeps the pear-heavy and synthetic
+hard examples, adds other-fruit negatives and bounds the run to a few hours on
+the local 6 GB GPU:
+
+```
+train 4200 images / 24 761 boxes
+      pear 14 584  orange 4 409  apple 3 728  banana 2 040  empty 1 407
+```
+
+See [finetune.md](finetune.md) for the RF-DETR-M run, its evaluation and the
+`rfdetr-m-ft` leaderboard entry. The subset is not used for any reported
+metric except through the normal frozen-holdout runner.
+
 ## Reproduce
 
 ```bash
 python datasets/hard_mining.py
 python datasets/synthesize_hard.py --per-image 1
-python datasets/build_finetune.py
-python train/finetune_rfdetr.py --data data/finetune/data.yaml --epochs 6 \
-    --batch-size 2 --grad-accum 4 --name fruit-rfdetr-m
+python datasets/build_finetune.py            # full 25k-image pool
+python datasets/build_finetune_subset.py     # 4.2k time-boxed subset
+python train/finetune_rfdetr.py --data data/finetune_sub/data.yaml \
+    --epochs 4 --batch-size 2 --grad-accum 2 --img-size 512 \
+    --name fruit-rfdetr-m-v2
 ```

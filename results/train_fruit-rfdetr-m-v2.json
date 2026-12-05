@@ -1,0 +1,19 @@
+{
+ "name": "fruit-rfdetr-m-v2",
+ "model": "rfdetr-m-coco",
+ "data": "data/finetune_sub/data.yaml",
+ "epochs": 4,
+ "batch_size": 2,
+ "grad_accum_steps": 2,
+ "lr": 0.0001,
+ "img_size": 512,
+ "seed": 0,
+ "started": "2026-12-04T21:15:12.994347+00:00",
+ "finished": "2026-12-05T00:55:34.011002+00:00",
+ "output_dir": "runs\\rfdetr\\fruit-rfdetr-m-v2",
+ "checkpoints": [
+  "runs\\rfdetr\\fruit-rfdetr-m-v2\\checkpoint_best_ema.pth",
+  "runs\\rfdetr\\fruit-rfdetr-m-v2\\checkpoint_best_total.pth",
+  "runs\\rfdetr\\fruit-rfdetr-m-v2\\last_ema.pth"
+ ]
+}

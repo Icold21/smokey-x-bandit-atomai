@@ -37,7 +37,10 @@ def main():
         if "row" not in data:
             continue
         row = data["row"]
-        model, kind, conf = row["model"], row["kind"], row["conf"]
+        model = row.get("model")
+        if not model:
+            continue
+        kind, conf = row.get("kind"), row.get("conf")
         commercial[model] = row.get("commercial", True)
         if data.get("hard3"):
             hard_rows.append(flatten(model, kind, conf, data["hard3"], "hard3_"))

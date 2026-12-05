@@ -7,11 +7,13 @@ DATA = ROOT / "data" / "app"
 DB_PATH = Path(os.environ.get("FRUIT_DB", DATA / "history.sqlite"))
 CACHE_PATH = DATA / "cards.json"
 
-# rfdetr-s + pearfix is the best commercial compromise on the frozen holdout:
-# 0.501 mAP50_4 / 0.541 macro F1_4, ~71 ms per image. rfdetr-m is slightly more
-# accurate and slower; switch with FRUIT_MODEL=rfdetr-m.
+# Default: rfdetr-s + pearfix, which needs no local training run. The four-class
+# fine-tune is the strongest option once its checkpoint exists:
+#   FRUIT_MODEL=rfdetr-m-ft python -m app
+# It already has a pear head, so pearfix is off by default for it.
 MODEL_KEY = os.environ.get("FRUIT_MODEL", "rfdetr-s")
-PEARFIX = os.environ.get("FRUIT_PEARFIX", "1") not in {"0", "false", "False"}
+_default_pearfix = "0" if MODEL_KEY.endswith("-ft") else "1"
+PEARFIX = os.environ.get("FRUIT_PEARFIX", _default_pearfix) not in {"0", "false", "False"}
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")

@@ -156,13 +156,63 @@ def eval_prf(gt, preds, class_names, conf=0.25, iou_thr=0.5):
 
 
 def tune(gt, preds, class_names, lo=0.01, hi=0.95, step=0.01):
-    """Pick the confidence threshold that maximises macro F1 on the dev split."""
-    best = (-1, None)
+    """Pick the confidence threshold that maximises macro F1 on the dev split.
+
+    Greedy matching is stable under a confidence sweep: a prediction's match
+    only depends on higher-scoring predictions. So we match once and then count
+    matched/unmatched scores per class for every threshold. This is equivalent
+    to calling `eval_prf` for each threshold, but ~50x faster on 100k boxes.
+    """
+    cats = {c["id"]: c["name"] for c in gt["categories"] if c["name"] in class_names}
+    gt_by = defaultdict(list)
+    for a in gt["annotations"]:
+        if a["category_id"] in cats:
+            gt_by[(a["image_id"], a["category_id"])].append(xywh_to_xyxy(a["bbox"]))
+    pr_by = defaultdict(list)
+    for p in preds:
+        if p["category_id"] in cats:
+            pr_by[(p["image_id"], p["category_id"])].append(
+                (p["score"], xywh_to_xyxy(p["bbox"])))
+
+    gt_count = defaultdict(int)
+    for (_, cid), boxes in gt_by.items():
+        gt_count[cid] += len(boxes)
+    matched, unmatched = defaultdict(list), defaultdict(list)
+    for key in set(gt_by) | set(pr_by):
+        boxes = gt_by.get(key, [])
+        used = [False] * len(boxes)
+        for score, pb in sorted(pr_by.get(key, []), reverse=True):
+            best, best_iou = -1, 0.5
+            for j, gb in enumerate(boxes):
+                if not used[j]:
+                    v = iou(pb, gb)
+                    if v >= best_iou:
+                        best, best_iou = j, v
+            if best >= 0:
+                used[best] = True
+                matched[key[1]].append(score)
+            else:
+                unmatched[key[1]].append(score)
+
+    match = {cid: np.sort(np.array(v, dtype=np.float64))[::-1]
+             for cid, v in matched.items()}
+    miss = {cid: np.sort(np.array(v, dtype=np.float64))[::-1]
+            for cid, v in unmatched.items()}
+    best = (-1.0, None)
     for conf in np.arange(lo, hi + 1e-9, step):
-        m = eval_prf(gt, preds, class_names, conf=float(conf))
-        key = (m["macro_f1"], float(conf))
-        if key > best:
-            best = (m["macro_f1"], float(conf))
+        f1s = []
+        for cid in cats:
+            tp = int(np.searchsorted(-match.get(cid, np.empty(0)), -conf, side="right"))
+            fp = int(np.searchsorted(-miss.get(cid, np.empty(0)), -conf, side="right"))
+            fn = gt_count[cid] - tp
+            prec = tp / (tp + fp) if tp + fp else 0.0
+            rec = tp / (tp + fn) if tp + fn else 0.0
+            f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+            if gt_count[cid]:
+                f1s.append(f1)
+        macro = float(np.mean(f1s)) if f1s else 0.0
+        if macro >= best[0]:
+            best = (macro, float(conf))
     return best[1]
 
 

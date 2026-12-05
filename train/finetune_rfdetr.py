@@ -27,6 +27,8 @@ def main():
     p.add_argument("--grad-accum", type=int, default=4)
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--img-size", type=int, default=None,
+                   help="override the multi-scale training resolution (default 736)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--name", default="submission-rfdetr-m")
     args = p.parse_args()
@@ -36,6 +38,7 @@ def main():
     out_dir = ROOT / "runs" / "rfdetr" / args.name
     model = RFDETR(args.model)
     t0 = datetime.now(timezone.utc)
+    extra = {"img_size": args.img_size} if args.img_size else {}
     model.train(
         data=args.data,
         epochs=args.epochs,
@@ -45,12 +48,14 @@ def main():
         num_workers=args.workers,
         seed=args.seed,
         output_dir=str(out_dir),
+        **extra,
     )
-    checkpoints = sorted(str(p.relative_to(ROOT)) for p in out_dir.rglob("*.pth"))
+    checkpoints = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.pth")
+                         if str(out_dir.name) in str(p))
     row = dict(
         name=args.name, model=args.model, data=args.data, epochs=args.epochs,
         batch_size=args.batch_size, grad_accum_steps=args.grad_accum, lr=args.lr,
-        seed=args.seed, started=t0.isoformat(),
+        img_size=args.img_size, seed=args.seed, started=t0.isoformat(),
         finished=datetime.now(timezone.utc).isoformat(),
         output_dir=str(out_dir.relative_to(ROOT)), checkpoints=checkpoints,
     )

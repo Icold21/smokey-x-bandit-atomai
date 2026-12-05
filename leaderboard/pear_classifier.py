@@ -278,6 +278,9 @@ def postprocess(model="grounding-dino-t", kind="emb"):
     print(f"{model} {kind}: val macro F1 {best[0]:.4f} at pear threshold {best[1]:.2f}")
 
     COCO3 = ["apple", "banana", "orange"]
+    fixed_val = relabel(val_preds, val_p, best[1])
+    json.dump(fixed_val, open(RESULTS / "preds" /
+                             f"{model}+pearfix-{kind}_val_tune.json", "w"))
     fixed = relabel(test_preds, test_p, best[1])
     full = evaluate(test_gt, fixed, ["apple", "banana", "orange", "pear"], conf)
     common = evaluate(test_gt, fixed, COCO3, conf)

@@ -31,6 +31,13 @@ MODELS = {
                         commercial=False),
     "yoloworld-l": dict(kind="ultra", weights="yolov8l-worldv2.pt", classes=ALL, open_vocab=True,
                         commercial=False),
+    # Four-class RF-DETR-M fine-tuned on the expanded internal train pool. The
+    # checkpoint train order is the YOLO data.yaml order (apple, banana, orange,
+    # pear), so labels map straight through. Resolved lazily in Peace.
+    "rfdetr-m-ft": dict(kind="peace", weights="runs/rfdetr/fruit-rfdetr-m-v2",
+                        classes=ALL, open_vocab=False, commercial=True,
+                        label_map={0: "apple", 1: "banana", 2: "orange", 3: "pear"},
+                        checkpoint="checkpoint_best_total.pth"),
     "grounding-dino-t": dict(kind="grounding", model="IDEA-Research/grounding-dino-tiny",
                              local="data/models/grounding-dino-tiny", classes=ALL, open_vocab=True,
                              commercial=True),
@@ -134,8 +141,20 @@ class Peace:
         self.torch = torch
         self.classes = spec["classes"]
         self.label_map = {int(k): v for k, v in spec.get("label_map", {}).items()}
-        cls = RFDETR if spec["weights"].startswith("rfdetr") else DFINE
-        self.model = cls(spec["weights"])
+        weights = spec["weights"]
+        root = Path(__file__).resolve().parents[1]
+        if spec.get("checkpoint"):
+            candidates = []
+            for name in (spec["checkpoint"], "checkpoint_best_ema.pth"):
+                candidates = sorted((root / weights).rglob(name),
+                                    key=lambda p: p.stat().st_mtime, reverse=True)
+                if candidates:
+                    break
+            if not candidates:
+                raise FileNotFoundError(f"no {spec['checkpoint']} under {weights}")
+            weights = str(candidates[0])
+        cls = RFDETR if ("rfdetr" in weights or "rfdetr" in spec["weights"]) else DFINE
+        self.model = cls(weights)
 
     def predict(self, path, conf=0.01):
         device = "cuda" if self.torch.cuda.is_available() else "cpu"
