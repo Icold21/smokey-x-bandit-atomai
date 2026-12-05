@@ -27,8 +27,9 @@ The shipping detector is **rfdetr-m-ft**, a four-class RF-DETR-M fine-tune
 (Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear AP50 0.941 and 0.274
 empty-scene false positives per image on the frozen holdout. The zero-setup
 default is RF-DETR-S + `pearfix`, which needs no training run; the fine-tune is
-an optional accuracy upgrade. Details: [Quality check](#quality-check) and
-[docs/finetune.md](docs/finetune.md).
+an optional accuracy upgrade, downloadable from
+[Hugging Face](https://huggingface.co/Icold/fruit-lens-rfdetr-m). Details:
+[Quality check](#quality-check) and [docs/finetune.md](docs/finetune.md).
 
 ```bash
 pip install -r requirements.txt
@@ -220,14 +221,34 @@ checkpoint is unavailable, retrieval falls back to TF-IDF and fruit keywords.
 
 ### Weights
 
+The four-class fine-tune is published on Hugging Face:
+
+**https://huggingface.co/Icold/fruit-lens-rfdetr-m**
+
+```bash
+python scripts/download_weights.py
+# Windows without activating the venv: .\scripts\download_weights.ps1
+```
+
+The script places `checkpoint_best_total.pth`, `checkpoint_best_ema.pth` and
+`last_ema.pth` under `runs/rfdetr/fruit-rfdetr-m-v2/`, and refreshes
+`app/assets/pearfix_emb.joblib`. Then:
+
+```bash
+FRUIT_MODEL=rfdetr-m-ft python -m app
+# Windows: $env:FRUIT_MODEL="rfdetr-m-ft"; .\FruitLens.bat
+```
+
+`FruitLens.bat`, `scripts/run_windows.ps1` and the packaged `FruitLens.exe`
+select the fine-tune automatically when the checkpoint is present; an explicit
+`FRUIT_MODEL` still wins.
+
 - Default app path: RF-DETR-S COCO weights are downloaded automatically by
   `peaceofcake` on first use; no manual step.
-- Shipping fine-tune: `runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth`
-  (133 MB, gitignored). Rebuild it with the command in
-  [Model and training](#model-and-training); the run log is
-  `results/train_fruit-rfdetr-m-v2.json`.
-- The project runs **without retraining** on the default path. The fine-tune is an
-  optional accuracy upgrade.
+- Fine-tune metrics and the run log are in
+  `results/train_fruit-rfdetr-m-v2.json`; the checkpoint itself is gitignored.
+- The project runs **without retraining** on the default path. The fine-tune is
+  an optional accuracy upgrade.
 
 The first detection loads the detector weights; with the default model it also
 loads the pear classifier. Model assets and the full app guide are in
@@ -945,7 +966,8 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 | [data/recipes/recipes.json](data/recipes/recipes.json) | Curated team-authored fruit recipe book used by the local RAG. |
 | [data/recipes/recipes_public_domain.json](data/recipes/recipes_public_domain.json) | 576 historical public-domain fruit recipes with source title, year and URL. |
 | [docs/next_steps.md](docs/next_steps.md) | Optional extra epoch and other post-deadline improvements. |
-| [INSTALL.md](INSTALL.md) | End-user install guide, Ollama setup and troubleshooting. |
+| [Hugging Face weights](https://huggingface.co/Icold/fruit-lens-rfdetr-m) | Four-class RF-DETR-M fine-tune checkpoints, model card and direct downloads. |
+| [INSTALL.md](INSTALL.md) | End-user install guide, Ollama setup, weight download and troubleshooting. |
 | [scripts/install_windows.ps1](scripts/install_windows.ps1) | One-command Windows setup: venv, PyTorch, requirements, shortcut. |
 | [packaging/](packaging) · [installer/](installer) | PyInstaller build and Inno Setup script for `FruitLens-Setup.exe`. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |

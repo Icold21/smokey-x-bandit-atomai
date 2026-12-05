@@ -7,6 +7,9 @@ external service.
 
 ## Install and run
 
+End users: see [INSTALL.md](../INSTALL.md) or run
+`scripts\install_windows.ps1`. The commands below are the manual path.
+
 ```bash
 pip install -r requirements.txt
 python -m app
@@ -64,8 +67,12 @@ is the four-class fine-tune:
 
 ```bash
 # checkpoint lives under runs/rfdetr/fruit-rfdetr-m-v2/
+python scripts/download_weights.py           # from https://huggingface.co/Icold/fruit-lens-rfdetr-m
 FRUIT_MODEL=rfdetr-m-ft python -m app        # PowerShell: $env:FRUIT_MODEL="rfdetr-m-ft"
 ```
+
+`FruitLens.bat`, `scripts/run_windows.ps1` and the packaged app auto-select the
+fine-tune when the downloaded checkpoint exists.
 
 It scores 0.675 mAP50_4 / 0.645 macro F1_4 and already has a pear head, so
 `pearfix` is disabled automatically for `-ft` models. Set `FRUIT_PEARFIX=0`

@@ -19,6 +19,7 @@ param(
     [string]$Venv = ".venv",
     [switch]$Cpu,
     [switch]$PullOllamaModel,
+    [switch]$DownloadWeights,
     [switch]$NoShortcut
 )
 
@@ -78,6 +79,16 @@ Write-Step "Verifying imports"
 & $Vpy -c "import PyQt6, torch, torchvision, transformers, sklearn, pypdf; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
 if ($LASTEXITCODE -ne 0) { throw "Import check failed; see the pip output above." }
 
+if ($DownloadWeights) {
+    Write-Step "Downloading fine-tune weights from Hugging Face"
+    & $Vpy (Join-Path $Root "scripts\download_weights.py")
+    if ($LASTEXITCODE -ne 0) { throw "Weight download failed." }
+} else {
+    Write-Host "`nFine-tune weights are optional. Download them later with:"
+    Write-Host "  .\scripts\download_weights.ps1" -ForegroundColor White
+    Write-Host "  https://huggingface.co/Icold/fruit-lens-rfdetr-m" -ForegroundColor White
+}
+
 Write-Step "Checking Ollama (optional)"
 $ollama = Get-Command ollama -ErrorAction SilentlyContinue
 $running = $false
@@ -119,3 +130,4 @@ Write-Host "or from PowerShell:"
 Write-Host "  .\scripts\run_windows.ps1" -ForegroundColor White
 Write-Host "`nOptional: use the four-class fine-tune if its checkpoint is present:"
 Write-Host '  $env:FRUIT_MODEL="rfdetr-m-ft"; .\FruitLens.bat' -ForegroundColor White
+Write-Host "Weights: https://huggingface.co/Icold/fruit-lens-rfdetr-m" -ForegroundColor White

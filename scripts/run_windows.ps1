@@ -11,5 +11,9 @@ if (-not (Test-Path $py)) {
 }
 
 Set-Location $Root
+if (-not $env:FRUIT_MODEL -and
+    (Test-Path (Join-Path $Root "runs\rfdetr\fruit-rfdetr-m-v2\checkpoint_best_total.pth"))) {
+    $env:FRUIT_MODEL = "rfdetr-m-ft"
+}
 & $py -m app
 exit $LASTEXITCODE
