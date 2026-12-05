@@ -33,12 +33,15 @@ These give the hard-slice mAP and the empty-scene false-positive rate.
 - image-level ROC-AUC for fruit scene vs empty/other-fruit scene;
 - count MAE and empty-scene false positives per image.
 
-`ensembles.py` builds per-class routing and NMS unions from cached boxes.
+`ensembles.py` builds per-class routing and NMS unions from cached boxes; members
+are selected on `val_tune` and post-process rows are valid members.
 `ensemble_tune.py` fits per-class, per-model weights on `dev` by coordinate ascent
-on AP50, then applies them to `val`/`test`. `slices.py` reads the per-model JSONs
-and writes the hard-label and empty-scene leaderboards separately, so those two
-questions are not mixed into one number. All of them are deliberately offline: no
-model is re-run and no threshold is tuned on test.
+on AP50; it is prototyped but not part of the shipping table.
+`box_verifier.py` trains the five-class crop verifier and writes `+boxverifier`
+JSON rows (kept out of the shipping CSV). `slices.py` reads the per-model JSONs and writes the hard-label and
+empty-scene leaderboards separately, and `occluded_eval.py` writes the report-only
+occluded view, so those questions are not mixed into one number. All of them are
+deliberately offline: no model is re-run and no threshold is tuned on test.
 
 `pear_classifier.py` is the pear post-processor. `build` exports every apple/pear
 box as a 160 px crop, `embed` extracts a frozen ResNet18 embedding, `stats` builds
@@ -61,6 +64,11 @@ the four-class number honest rather than silently averaging three classes.
 AGPL/GPL-family and cannot ship inside a closed product, so they are benchmark-only:
 `run.py` records the flag, `ensembles.py`/`ensemble_tune.py` never select them, and
 `tables.py` filters them out of every shipping table.
+
+`models.py` also registers `rfdetr-m-ft`, the four-class RF-DETR-M fine-tune. It
+resolves the newest `checkpoint_best_total.pth` (or `checkpoint_best_ema.pth`)
+under `runs/rfdetr/fruit-rfdetr-m-v2` and maps class ids 0–3 straight through, so
+the standard runner and all tables work unchanged.
 
 Adding a model:
 

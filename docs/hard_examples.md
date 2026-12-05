@@ -45,9 +45,9 @@ explicit:
 - sensor noise;
 - small cutout away from the full box.
 
-The boxes are unchanged. Pear images get an extra copy because pear is the scarce
-class. Copies live under `data/fruitbench/synthetic/` and are added only to the
-fine-tuning train split.
+The boxes are unchanged. Pear images get an extra copy because pear had the weakest
+zero-shot AP. Copies live under `data/fruitbench/synthetic/` and are added only to
+the fine-tuning train split.
 
 ## Extra public training data
 

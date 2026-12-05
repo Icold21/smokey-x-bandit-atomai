@@ -4,15 +4,15 @@ Hackathon product for finding apples, bananas, oranges and pears in photos. The 
 opens one image or a folder/CSV of images, sees boxes and per-class counts right
 away, saves a scene to a local database, and can reopen or export the history later.
 
-The shipped model is **rfdetr-m-ft**, a four-class fine-tune of RF-DETR-M
-(Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear AP50 0.941 and 0.27
-empty-scene false positives per image on the frozen holdout. The PyQt6 desktop
-app wraps it with single-image and batch modes, SQLite history and an optional
-KBJU card from a local `qwen3.5:4b` through Ollama. No image or box is sent to an
-external detector API.
+The strongest model, and the shipping target, is **rfdetr-m-ft**, a four-class
+fine-tune of RF-DETR-M (Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear
+AP50 0.941 and 0.27 empty-scene false positives per image on the frozen holdout.
+The PyQt6 desktop app adds single-image and batch modes, SQLite history and an
+optional KBJU card from a local `qwen3.5:4b` through Ollama. No image or box is
+sent to an external detector API.
 
-The app defaults to RF-DETR-S + `pearfix` so it runs without a training run. To
-use the fine-tune, keep the checkpoint under
+The app's zero-setup default is RF-DETR-S + `pearfix`, which needs no training
+run. To use the fine-tune, keep the checkpoint under
 `runs/rfdetr/fruit-rfdetr-m-v2` and start with:
 
 ```bash
@@ -29,8 +29,9 @@ python -m app.cli image photo.jpg
 python -m app.cli folder ./photos --out ./out
 ```
 
-The first detection loads the weights and the pear classifier. Model assets and the
-full app guide are in [app/README.md](app/README.md).
+The first detection loads the detector weights; with the default model it also
+loads the pear classifier. Model assets and the full app guide are in
+[app/README.md](app/README.md).
 
 ## What the app does
 
@@ -47,9 +48,9 @@ without fruit, and good enough on difficult boxes. Public leaderboards do not an
 that question: COCO has no pear, and zero-shot and fine-tuned models are not directly
 comparable without a shared protocol.
 
-So the repository contains a frozen internal benchmark. It is a development tool, not
-a product feature. Its job is to make model choices reproducible and to expose the
-pear/hard/empty gaps before the PyQt app is built.
+So the repository contains a frozen internal benchmark. It is a development tool,
+not a product feature. Its job is to make model choices reproducible and to expose
+the pear/hard/empty gaps before a model is committed to the app.
 
 ### Classes and target
 
@@ -79,15 +80,15 @@ apple/banana/orange are used. Other fruits are dropped rather than silently turn
 into false negatives. `afsananadia` labels apple/banana/orange and treats grapes,
 guava, mango, papaya and the rest as negative scenes.
 
-`lakshaytyagi01` and `lvis_fruits` are the main expansion: 8,479 and 8,401 public
-images, target-only images with boxes, other-fruit images as negatives, and mixed
-target/other images dropped. LVIS is also the main source of pear boxes outside
-pear640 and gtekx9.
+`lakshaytyagi01` and `lvis_fruits` are the main expansion: about 8.3k and 7.5k
+usable images, target-only images with boxes, other-fruit images as negatives, and
+mixed target/other images dropped. Pear boxes come almost entirely from pear640 (7,310
+train) and gtekx9 (1,895 train); LVIS adds only 298 train and 5 test pear boxes.
 
-COCO val2017 is planned as an extra statistically stable slice. The official S3
-mirror was throttled during the build, so the current benchmark does not depend on
-it. A fast mirror or a Roboflow export can be added without changing the evaluation
-code.
+COCO val2017 is an optional extra slice in `datasets/build.py`. The official S3
+mirror was throttled during the build, so the current benchmark does not include
+COCO and does not depend on it. A fast mirror or a Roboflow export can be added
+without changing the evaluation code.
 
 ### Splits and size
 
@@ -96,7 +97,7 @@ train 13365 images 64206 boxes  apple 12727  banana 26815  orange 15161  pear  9
 val    4434 images 22875 boxes  apple  5201  banana 11123  orange  5622  pear   929
 dev    1769 images  8280 boxes  apple  1471  banana  4284  orange  2241  pear   284
 test   2288 images  4819 boxes  apple  1210  banana  1200  orange  1201  pear  1208
-       +453 negative test images with no target fruit
+       (453 of these test images have no target fruit)
 ```
 
 Total: **21,856 images**. This is a 20k+ benchmark, not a toy slice. The frozen
@@ -106,7 +107,8 @@ Balanced images were moved out of train, never copied, and the audit checks that
 moved image is a near-duplicate of anything left in train/val/dev.
 
 `train`, `val` and `dev` come from the training sources. `dev` is carved from the
-same pool and is used only to fit ensemble weights. `test` is frozen:
+same pool and is reserved for ensemble weight fitting; the shipping model does not
+use it. `test` is frozen:
 
 - the official mbkinaci test split;
 - target-only gtekx9 validation/test images;
@@ -163,24 +165,21 @@ image wins and the duplicate in train/val/dev is removed. The check is a 256-bit
 dHash at distance 8; this is low enough not to merge different product photos that
 happen to share a white background.
 
-The test set is now 2,386 images and 4,835 boxes, with roughly 1,200 instances of
-every class. It is still small compared with a production benchmark, but large
-enough to compare models and to see per-class behaviour without a single source
-dominating.
-
 ### Views
 
-`test` is evaluated as a whole and through two fixed sub-views:
+`test` is evaluated as a whole and through three fixed sub-views:
 
-- `hard`: 190 images where at least two of these hold: object area under 2% or short
-  side under 24 px, five or more instances, a box touching the border, or low
-  brightness/contrast;
+- `hard`: 298 images where at least two of these hold: object area under 2% or
+  short side under 24 px, five or more instances, a box touching the border, or
+  low brightness/contrast;
 - `empty`: 453 images with no apple/banana/orange/pear annotation. Most are other
   fruits from gtekx9, lakshaytyagi01, afsananadia and LVIS, so they are hard
-  negatives, not blank walls.
+  negatives, not blank walls;
+- `occluded`: 121 images where a target box overlaps another box or a
+  branch/leaf, used only as a report.
 
-The threshold is still tuned on `val`; hard/empty are only evaluated. That is how we
-see whether a model needs fine-tuning or a better "no fruit" filter.
+The threshold is tuned on `val_tune`; all three views are only evaluated. That is
+how we see whether a model needs fine-tuning or a better "no fruit" filter.
 
 ### Metrics
 
@@ -243,8 +242,9 @@ the 20 empty photos in the organisers' set, but it does not replace box mAP.
    `val` without the banana-heavy LVIS validation slice, which would otherwise
    pull the threshold to an unusable 0.02.
 3. Freeze the threshold and apply it to `test` once.
-4. Evaluate overall, hard and empty views at that threshold.
-5. Fit ensemble weights on `dev` only, then tune the ensemble threshold on `val`.
+4. Evaluate overall plus the hard, empty and occluded views at that threshold.
+5. Select ensemble members per class on `val_tune`; `dev` is reserved for weight
+   fitting and is not used by the shipping model.
 6. Never tune on `test`, and never choose a model by its hard/empty slice alone.
 
 Each adapter keeps its native preprocessing. Ultralytics letterboxes, Grounding DINO
@@ -253,12 +253,12 @@ resize would measure the harness instead of the model.
 
 ### Candidates
 
-| Model | Why it is here | Licence |
-| --- | --- | --- |
-| RF-DETR-S/M | current SOTA real-time detector, strong RF100-VL transfer | Apache 2.0 |
-| D-FINE-S/M | strong real-time detector, clean COCO numbers | Apache 2.0 |
-| Grounding DINO Tiny | open-vocabulary, good zero-shot boxes | Apache 2.0 |
-| OWLv2 Base | open-vocabulary ViT, different failure modes | Apache 2.0 |
+| Model | Why it is here | Licence | Status |
+| --- | --- | --- | --- |
+| RF-DETR-S/M | strong real-time detector, RF100-VL transfer | Apache 2.0 | evaluated; M also fine-tuned |
+| D-FINE-S/M | strong real-time detector, clean COCO numbers | Apache 2.0 | evaluated |
+| Grounding DINO Tiny | open-vocabulary, good zero-shot boxes | Apache 2.0 | evaluated |
+| OWLv2 Base | open-vocabulary ViT, different failure modes | Apache 2.0 | adapter ready, not run overnight |
 
 YOLO11m and YOLO-World-L were useful during development, but their Ultralytics
 licence is AGPL/GPL family. They are **excluded from the shipping leaderboard**:
@@ -274,7 +274,8 @@ integration is fixed.
 Overall frozen test, threshold tuned on `val_tune`. Here `_3` means the three
 COCO classes (apple, banana, orange) and `_4` means all four classes, pear
 included. `rfdetr-m-ft` is the four-class fine-tune described in
-[docs/finetune.md](docs/finetune.md); it is the shipping model.
+[docs/finetune.md](docs/finetune.md); it is the shipping target, while the app's
+zero-setup default remains RF-DETR-S + pearfix.
 
 | Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -300,7 +301,9 @@ included. `rfdetr-m-ft` is the four-class fine-tune described in
 | grounding-dino-t | 0.377 | 0.292 | 0.372 | 0.891 | 0.407 | 0.857 | 0.477 | 1.483 | 0.000 |
 | dfine-s | 0.372 | 0.277 | 0.373 | 0.668 | 0.386 | 0.866 | 0.477 | 1.113 | 0.000 |
 
-Two-stage pear rescue remains useful for the zero-shot detectors:
+Two-stage pear rescue applied to each base detector. It remains useful for the
+zero-shot detectors; the `rfdetr-m-ft` row is shown for completeness and is worse
+than the fine-tune alone:
 
 | Model | pear thr | mAP50_3 | mAP50_4 | Macro F1_4 | Pear AP50 | Pear F1 | Empty FP/img |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -339,10 +342,10 @@ small/crowded/truncated objects. The full table is
 
 ### Empty-scene slice
 
-The 453 empty scenes are reported separately from the detection score. These are
-false positives at the tuned threshold, the number of clean images, the per-class
-breakdown, and the threshold-free max-score distribution. The full table is
-[results/leaderboard_empty.csv](results/leaderboard_empty.csv).
+The 453 empty scenes are reported separately from the detection score. The table
+lists false positives at the tuned threshold, the number of clean images, the
+per-class breakdown and the threshold-free max-score distribution. The full table
+is [results/leaderboard_empty.csv](results/leaderboard_empty.csv).
 
 | Model | Images | FP total | FP/img | FP rate | Images with FP | apple | banana | orange | pear | mean max score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -379,7 +382,8 @@ F1_4**, **0.941 pear AP50** and **0.274 empty FP/img**. It beats the best
 two-stage pipeline (RF-DETR-S + pearfix: 0.501 / 0.541) by a wide margin and is
 also the best model on the hard slice (0.657 mAP50_4, F1 0.353) and under
 occlusion (0.524 mAP50_4, pear AP 0.584). Pear was the blocker for every
-zero-shot model: its AP50 goes from 0 for closed-set detectors to 0.94.
+zero-shot model; the fine-tune moves its AP50 from 0 (closed-set) or 0.35
+(two-stage pearfix) to 0.94.
 
 `ens_route` has the highest three-class mAP50 (0.603) because it can pick a
 different detector per class, but its four-class score collapses (0.452) as soon
@@ -393,8 +397,8 @@ all above 0.60 AP50. Per-class confidence thresholds would add a further +0.012
 macro F1_4 (0.645 → 0.657) but break the single-threshold protocol used across
 the leaderboard, so they are kept as a product option, not a reported number.
 
-Hard F1 is low for every model because the global threshold is tuned on the full
-`val_tune` split; hard mAP is the threshold-free number to compare.
+Hard F1 is low because one global threshold is tuned on the overall `val_tune`
+distribution; hard mAP is the threshold-free number to compare.
 
 ### Ensembles
 
@@ -410,8 +414,9 @@ ensembles looked at base detectors only and their pear AP was 0.
 
 The route ensemble wins the three-class metric because it can pick a different
 detector per class, but with one shared confidence threshold it loses pear
-entirely. The weighted ensemble is not part of the shipping table: its
-coordinate-ascent search was slow and did not beat the fine-tune.
+entirely. A weighted ensemble was prototyped in `ensemble_tune.py` but is not in
+the shipping table: the coordinate-ascent search was too slow to finish reliably
+overnight, and the fine-tune already dominates every four-class view.
 
 ### Reproduce
 
@@ -422,8 +427,7 @@ python datasets/build.py --dedup-dist 8
 python datasets/fill_holdout.py --quota 1200
 python datasets/holdout_audit.py
 python datasets/build_submission.py
-python datasets/export_yolo.py
-python leaderboard/run.py
+python leaderboard/run.py --models rfdetr-s,rfdetr-m,dfine-s,dfine-m,grounding-dino-t
 python leaderboard/pear_classifier.py build
 python leaderboard/pear_classifier.py embed
 python leaderboard/pear_classifier.py stats
@@ -431,6 +435,7 @@ python leaderboard/pear_classifier.py train --kind emb
 python leaderboard/pear_classifier.py train --kind stats
 python leaderboard/pear_classifier.py postprocess --model grounding-dino-t --kind emb
 # four-class detector fine-tune (needs a GPU; see docs/finetune.md)
+pip install -r requirements-train.txt
 python datasets/hard_mining.py
 python datasets/synthesize_hard.py --per-image 1
 python datasets/build_finetune.py
@@ -443,6 +448,7 @@ python leaderboard/run.py --models rfdetr-m-ft
 powershell -ExecutionPolicy Bypass -File train/rebuild_results.ps1
 jupyter lab notebooks/01_dataset.ipynb
 jupyter lab notebooks/02_leaderboard.ipynb
+jupyter lab notebooks/03_finetune.ipynb
 jupyter lab notebooks/04_pear_classifier.ipynb
 ```
 
@@ -452,9 +458,10 @@ evaluation after a metric change reuses those boxes and does not re-run the mode
 ## Per-class analysis
 
 F1 is measured at the tuned confidence threshold; AP50 is threshold-free. For
-closed-set models the pear column is zero because they have no pear head. Read this
-table together with the per-class support in `docs/benchmark.md`: apple has 1,210
-boxes, banana 1,200, orange 1,201 and pear 1,208.
+zero-shot closed-set models the pear column is zero because they have no pear
+head; `rfdetr-m-ft` learns it. Read this table together with the per-class support
+in `docs/benchmark.md`: apple has 1,210 boxes, banana 1,200, orange 1,201 and pear
+1,208.
 
 | Model | apple F1 | banana F1 | orange F1 | pear F1 | apple AP50 | banana AP50 | orange AP50 | pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -471,7 +478,7 @@ boxes, banana 1,200, orange 1,201 and pear 1,208.
 
 | Document | What is inside |
 | --- | --- |
-| [docs/benchmark.md](docs/benchmark.md) | Full benchmark protocol: sources, split rules, metric definitions, all result tables, per-class detail, ensembles and limitations. |
+| [docs/benchmark.md](docs/benchmark.md) | Full benchmark protocol: sources, split rules, metric definitions, all result tables, per-class F1/AP50, ensembles and limitations. |
 | [docs/data_provenance.md](docs/data_provenance.md) | Per-source attribution: where images and boxes come from, licences, and exactly what the team changed. No image or box in the current benchmark is ours. |
 | [docs/organizer_notes.md](docs/organizer_notes.md) | Organiser wording rules on data ownership and the local-detection vs external-service question. |
 | [docs/holdout.md](docs/holdout.md) | Frozen test definitions, class balancing, dHash audit and proof that train/val/dev do not leak into the holdout. |
@@ -479,38 +486,39 @@ boxes, banana 1,200, orange 1,201 and pear 1,208.
 | [docs/finetune.md](docs/finetune.md) | Four-class RF-DETR-M fine-tune: data subset, training command and evaluation. |
 | [docs/thresholds.md](docs/thresholds.md) | Per-class PR curves: no gain on zero-shot models, +0.012 macro F1 on the fine-tune. |
 | [docs/pear_analysis.md](docs/pear_analysis.md) | Why pear AP is near zero even though the labels are correct: boxes are found but classified as apple, plus pear false positives on other images. |
-| [results/README.md](results/README.md) | Column-by-column description of `leaderboard.csv`, `leaderboard_hard.csv` and `leaderboard_empty.csv`. |
-| [datasets/README.md](datasets/README.md) | Download, build, split and duplicate-removal rules. |
-| [leaderboard/README.md](leaderboard/README.md) | Model adapters, metric code, threshold tuning, ensemble fitting and how to add a model. |
-| [app/README.md](app/README.md) | Shipped PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, configuration and limits. |
+| [results/README.md](results/README.md) | Column-by-column description of the overall, hard, empty and occluded leaderboards. |
+| [datasets/README.md](datasets/README.md) | Download, build, split, duplicate-removal and hard-example rules. |
+| [leaderboard/README.md](leaderboard/README.md) | Model adapters, metric code, threshold tuning, ensembles, the box verifier and how to add a model. |
+| [app/README.md](app/README.md) | PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, configuration and limits. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
+| [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune data inspection, training curves and holdout comparison. |
 | [notebooks/04_pear_classifier.ipynb](notebooks/04_pear_classifier.ipynb) | Executed pear-rescue baseline: frozen-embedding and statistical crop classifiers, plus the detector+postprocess comparison. |
-| [train/README.md](train/README.md) | Fine-tuning plan, YOLO export and the exact training command. |
+| [train/README.md](train/README.md) | RF-DETR fine-tuning, hard-pool building and the exact training command. |
 
 ## Repository
 
 ```
-app/            PyQt product app, CLI, SQLite history, Ollama card
-datasets/       public data download, merge, split, QA
-leaderboard/    model adapters, metrics, threshold tuning, ensembles
-notebooks/      one notebook per stage
-train/          YOLO fine-tuning script and run log
-docs/           benchmark, provenance, organiser notes, task materials
-data/           generated data, ignored except annotations and manifest
-results/        generated metrics, ignored except the final leaderboard
-tests/          metric and NMS checks
+app/            PyQt app, CLI, SQLite history, Ollama card
+datasets/       download, merge, split, hard mining, fine-tune builders
+leaderboard/    adapters, metrics, threshold tuning, ensembles, verifier
+notebooks/      one executed notebook per stage
+train/          RF-DETR fine-tuning and result-rebuild scripts
+docs/           benchmark, fine-tune, provenance, organiser notes
+data/           generated data, ignored except annotations and manifests
+results/        committed leaderboards/JSON; raw predictions ignored
+tests/          metric, split and app checks
 ```
 
 ## Status
 
 - [x] public data downloaded and checked
-- [x] 21,856-image four-class benchmark with overall, hard and empty slices
+- [x] 21,856-image four-class benchmark with overall, hard, empty and occluded views
 - [x] class-balanced holdout (~1,200 boxes per class), dHash-audited against train/val/dev
 - [x] commercial-licence filter: AGPL/GPL YOLO models excluded from shipping tables
 - [x] evaluation harness with mAP, P/R/F1, IoU@TP/IoU@GT, ROC-AUC and count MAE
 - [x] zero-shot sweep (YOLO11, RF-DETR, D-FINE, YOLO-World, Grounding DINO)
-- [x] separate hard-label and empty-scene leaderboards
+- [x] separate hard, empty and occluded leaderboards
 - [x] per-class routing and union+NMS ensembles over commercial members
 - [x] pear-rescue post-process (crop classifier on frozen embeddings + stats baseline)
 - [x] five-class box verifier (apple/banana/orange/pear/other) on crop embeddings
@@ -528,7 +536,10 @@ tests/          metric and NMS checks
 original boxes come from the public datasets in the table above. The team built the
 protocol, the remapping, the split and the evaluation, not the photos or the
 original annotation. Exact provenance is in
-[docs/data_provenance.md](docs/data_provenance.md).
+[docs/data_provenance.md](docs/data_provenance.md). The extra sources used only for
+fine-tuning (abrars2, andrewmvd, pfruitlet640, james831) never enter the benchmark
+and are listed with their licences in
+[docs/hard_examples.md](docs/hard_examples.md).
 
 The team has not captured its own photos. The 200-photo set is built from public
 images under `data/submission`, and each row of its manifest names the source and

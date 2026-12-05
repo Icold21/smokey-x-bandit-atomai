@@ -7,25 +7,27 @@ Four generated leaderboards:
 - `leaderboard_empty.csv`: the 453 empty scenes;
 - `leaderboard_occluded.csv`: the 121-image occluded sub-view (report only).
 
-`leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`,
-`leaderboard/ensemble_tune.py` and `leaderboard/pear_classifier.py postprocess`.
-The two slice tables are written by `leaderboard/slices.py`, and
-`leaderboard/tables.py` renders the Markdown blocks used in the docs. Do not edit
-the CSVs by hand.
+`leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`
+and `leaderboard/pear_classifier.py postprocess`; `leaderboard/box_verifier.py`
+writes per-model JSON rows that are kept separate from the shipping table. The
+hard/empty tables are written by `leaderboard/slices.py`, the occluded table by
+`leaderboard/occluded_eval.py`, and `leaderboard/tables.py` renders the Markdown
+blocks used in the docs. Do not edit the CSVs by hand.
 
 All box metrics use the frozen `test` holdout and a confidence threshold tuned on
 `val_tune` (val without the banana-heavy LVIS validation slice). The working IoU is
-0.50, as required by the task. `dev` is used only to fit ensemble weights. The
-holdout is class-balanced to ~1,200 instances per class and is audited against
-train/val/dev for file, group and dHash overlap (`datasets/holdout_audit.py`).
+0.50, as required by the task. `dev` is reserved for ensemble weight fitting; the
+shipping model does not use it. The holdout is class-balanced to ~1,200 instances
+per class and is audited against train/val/dev for file, group and dHash overlap
+(`datasets/holdout_audit.py`).
 
 ## Overall columns
 
 - `model`, `kind`, `open_vocab`, `commercial`, `conf`: model key, adapter family,
   whether it can output pear, whether its licence allows a closed commercial
   product, and the val-tuned confidence threshold. Rows with `commercial=False`
-  (YOLO11m, YOLO-World) are kept only as development artifacts and are filtered
-  out of every shipping table by `leaderboard/tables.py`;
+  (YOLO11m, YOLO-World) are filtered out of every shipping table by
+  `leaderboard/tables.py` and are not part of the committed results;
 - `mAP50_3`, `mAP50_95_3`, `mAP75_3`, `mAP90_3`: COCO AP on apple/banana/orange at
   different IoU thresholds;
 - `precision_3`, `recall_3`, `macro_f1_3`, `mean_iou_3`, `mean_iou_gt_3`, `mae_3`,

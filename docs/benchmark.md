@@ -79,8 +79,10 @@ benchmark and can remove whole classes. The build therefore keeps the frozen tes
 image and drops the duplicate in train/val/dev.
 
 The check is a 256-bit dHash at distance 8. It is deliberately low: product photos
-on white backgrounds can look similar without being copies. The current build keeps
-1,264/1,276 candidate test images and removes 245 train/val copies.
+on white backgrounds can look similar without being copies. The current audit
+(`annotations/holdout_audit.json`) reports zero file-name and group overlap, and a
+minimum dHash distance of 10 across 44.8M comparisons between test and
+train/val/dev.
 
 ## 4. Splits
 
@@ -89,7 +91,7 @@ train 13365 images 64206 boxes  apple 12727  banana 26815  orange 15161  pear  9
 val    4434 images 22875 boxes  apple  5201  banana 11123  orange  5622  pear  929
 dev    1769 images  8280 boxes  apple  1471  banana  4284  orange  2241  pear  284
 test   2288 images  4819 boxes  apple  1210  banana  1200  orange  1201  pear 1208
-       +453 negative test images
+       (453 of these test images have no target fruit)
 ```
 
 Total: **21,856 images**. The holdout was class-balanced by moving whole groups
@@ -97,9 +99,9 @@ from train to test until every class has at least 1,200 instances
 (`datasets/fill_holdout.py`), so the test counts are 1,210 / 1,200 / 1,201 / 1,208.
 No image or box was dropped; only the split assignment changed. `val` and `dev`
 are group-aware slices of the non-pear640 train pool; pear640 keeps its own group
-split. `dev` is used only for ensemble
-weights. The threshold is tuned on `val_tune` (2,357 images, 6,146 boxes), which is
-`val` without LVIS validation; LVIS validation is too banana-heavy to represent
+split. `dev` is reserved for ensemble weight fitting; the shipped fine-tune does
+not use it. The threshold is tuned on `val_tune` (2,357 images, 6,146 boxes), which
+is `val` without LVIS validation; LVIS validation is too banana-heavy to represent
 the balanced test set.
 
 Test composition by source:
@@ -116,11 +118,10 @@ Test composition by source:
 | gtekx9-negative | 120 | 0 | 0 | 0 | 0 |
 | **total** | **2288** | **1210** | **1200** | **1201** | **1208** |
 
-Every class now has ~1,200 test boxes, up from 276 banana / 597 orange in the
-previous 1,264-image holdout. The balancing images came from train (whole groups,
-dHash-safe), so the holdout is still disjoint from training.
+Every class has ~1,200 test boxes. The balancing images came from train (whole
+groups, dHash-safe), so the holdout stays disjoint from training.
 
-## 5. Hard and empty views
+## 5. Hard, empty and occluded views
 
 `hard.json` is a heuristic slice of 298 test images. An image is hard when at least
 two of these hold:
@@ -135,7 +136,10 @@ Most are gtekx9, lakshaytyagi01, afsananadia and LVIS frames with other fruits, 
 they are hard negatives, not blank walls. This measures the false-positive rate that
 matters for the 20 empty photos in the organisers' set.
 
-Neither view influences threshold tuning.
+`occluded.json` contains 121 test images where a target box overlaps another box
+or a branch/leaf; it is report-only and never used for tuning.
+
+None of these views influences threshold tuning.
 
 ## 6. Metrics
 
@@ -188,9 +192,9 @@ localisation quality with recall.
    banana-heavy and otherwise pulls the global threshold to 0.02, which destroys
    empty-scene precision.
 3. Freeze the threshold and apply it to `test` once.
-4. Evaluate overall, hard and empty views at that threshold.
-5. Fit ensemble weights on `dev` only, then tune the ensemble threshold on
-   `val_tune`.
+4. Evaluate overall plus the hard, empty and occluded views at that threshold.
+5. Select ensemble members per class on `val_tune`; `dev` is reserved for weight
+   fitting and is not used by the shipped model.
 6. Never tune on `test`.
 
 Each adapter keeps its native preprocessing. Forcing a shared resize would measure
@@ -213,7 +217,8 @@ zero pear head.
 YOLO11m and YOLO-World-L are benchmark-only: their AGPL/GPL-family licence does
 not allow redistribution inside a closed product. They are excluded from
 `leaderboard.csv` and from every shipping table; ensembles are built only from the
-Apache 2.0 models above.
+evaluated Apache 2.0 members. The OWLv2 adapter exists but was not run within the
+overnight budget, so it has no leaderboard row.
 
 RT-DETR-L was tried through Ultralytics 8.3.67 and produced wrong classes and
 normalised boxes even on the standard bus image, so it is excluded until the

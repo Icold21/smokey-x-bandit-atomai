@@ -2,9 +2,10 @@
 
 `download.py` fetches the public sources. `build.py` converts them to one COCO-style
 benchmark. `build_submission.py` carves the 200-photo submission set from the
-internal `train` pool only. `export_yolo.py` writes a YOLO-format copy for
-fine-tuning (`dev` is excluded). `qa.py` makes the contact sheets used in the
-notebook.
+internal `train` pool only. `export_yolo.py` writes a legacy YOLO-format copy;
+the current fine-tune uses `hard_mining.py`, `synthesize_hard.py`,
+`extra_train.py`, `build_finetune.py` and `build_finetune_subset.py`. `qa.py`
+makes the contact sheets used in the notebook.
 
 Output:
 
@@ -18,9 +19,20 @@ data/fruitbench/
   annotations/test.json
   annotations/hard.json
   annotations/empty.json
+  annotations/occluded.json
+  annotations/hard_train.json
+  annotations/synthetic_train.json
   annotations/holdout_audit.json
   annotations/stats.json
   manifest.csv
+```
+
+The fine-tune trees are separate:
+
+```
+data/finetune/       full pool: benchmark train + extra sources + hard/synthetic copies
+data/finetune_sub/   4.2k time-boxed subset used for the shipped RF-DETR-M run
+data/submission/     200-photo required set (see below)
 ```
 
 Category ids are fixed: 0 apple, 1 banana, 2 orange, 3 pear. Do not reorder them
@@ -58,10 +70,23 @@ the same rule: target-only images keep boxes, other-fruit-only images become
 negatives, and mixed target/other images are dropped to avoid unlabeled target
 fruit.
 
+Fine-tuning adds permissively licensed sources that never enter the benchmark:
+
+| Folder | Added to | Licence |
+| --- | --- | --- |
+| `abrars2` | apple/banana/orange boxes; guava/lime/pomegranate as negatives | Apache 2.0 |
+| `andrewmvd` | banana boxes; other fruits as negatives | CC0 |
+| `pfruitlet640` | small, partly hidden pear fruitlets | CC BY 4.0 |
+| `james831` | other-fruit hard negatives only | CC BY 4.0 |
+
+They are documented in [docs/hard_examples.md](../docs/hard_examples.md) and are
+checked against the holdout by `build_finetune.py` (0 dHash hits at distance 8).
+
 ## Splits
 
 - `train`, `val` and `dev` come from the training sources. `dev` is carved from the
-  same pool and is used only to fit ensemble weights.
+  same pool and is reserved for ensemble weight fitting; the shipped fine-tune does
+  not use it.
 - `test` is frozen. It combines the official mbkinaci test split, target-only
   gtekx9 validation/test images, the afsananadia test folder, the itsmeaman03
   validation folder, the lakshaytyagi01 test folder, the lvis_fruits test folder,

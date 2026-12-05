@@ -8,8 +8,8 @@ threshold, not ensemble weights.
 
 ```
 test 2288 images 4819 boxes  apple 1210  banana 1200  orange 1201  pear 1208
-     +453 empty scenes (no target fruit)
-     hard slice: 298 images
+     (453 of these are empty scenes with no target fruit)
+     hard slice: 298 images; occluded slice: 121 images
 ```
 
 Every class has ~1,200 boxes, so a per-class score is not dominated by whichever

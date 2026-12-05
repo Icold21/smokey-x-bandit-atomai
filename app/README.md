@@ -13,8 +13,9 @@ python -m app
 python app/main.py
 ```
 
-The first detection loads the RF-DETR weights and the pear classifier, so it can
-take a few seconds. Later images are fast (~70–90 ms on the 6 GB GPU).
+The first detection loads the RF-DETR weights (and the pear classifier with the
+default model), so it can take a few seconds. Later images are fast: about 61 ms
+for the fine-tune and 70–90 ms for the default pipeline on the 6 GB GPU.
 
 Optional local LLM card:
 
@@ -35,13 +36,14 @@ ollama serve                 # usually started by the desktop app
 
 ### Model
 
-The shipping detector is **RF-DETR-S + pearfix-emb** (Apache 2.0):
+The zero-setup default is **RF-DETR-S + pearfix-emb** (Apache 2.0):
 
 - confidence threshold from `results/rfdetr-s.json`;
 - pear threshold from `results/rfdetr-s+pearfix-emb.json`;
 - apple/pear boxes re-labelled by the frozen-embedding crop classifier.
 
-The strongest option is the four-class fine-tune:
+The strongest option, and the model the benchmark treats as the shipping target,
+is the four-class fine-tune:
 
 ```bash
 # checkpoint lives under runs/rfdetr/fruit-rfdetr-m-v2/

@@ -1,9 +1,9 @@
 # Four-class fine-tune
 
-The benchmark's best commercial pipeline is currently RF-DETR-S + `pearfix`
+Before the fine-tune, the best commercial pipeline was RF-DETR-S + `pearfix`
 (two stages: COCO detector, then a crop classifier that rescues pear). The
 alternative is to teach the detector the fourth class directly. RF-DETR is
-Apache 2.0, so the result is shippable.
+Apache 2.0, so the result is shippable, and it now wins on every four-class view.
 
 ## Why RF-DETR-M
 
@@ -40,8 +40,8 @@ number comes from the frozen balanced holdout through the normal
 
 ```bash
 pip install -r requirements-train.txt
-# Windows: Rich crashes on a cp1251 console without these.
-$env:PYTHONUTF8=1; $env:PYTHONIOENCODING="utf-8"
+# Windows PowerShell: Rich validation tables need UTF-8 output.
+# $env:PYTHONUTF8=1; $env:PYTHONIOENCODING="utf-8"
 
 python datasets/build_finetune_subset.py --images 4200 --val 500
 python train/finetune_rfdetr.py \
@@ -77,7 +77,7 @@ Frozen balanced holdout, threshold tuned on `val_tune`:
 
 | Model | mAP50_3 | mAP50_4 | macro F1_4 | pear AP50 | pear F1 | empty FP/img | latency |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| rfdetr-s + pearfix | 0.550 | 0.501 | 0.541 | 0.354 | 0.529 | 0.717 | 71 ms |
+| rfdetr-s + pearfix | 0.550 | 0.501 | 0.541 | 0.354 | 0.529 | 0.717 | 71 ms + crop step |
 | **rfdetr-m-ft** | **0.586** | **0.675** | **0.645** | **0.941** | **0.877** | **0.274** | 61 ms |
 
 Per class: apple AP50 0.719, banana 0.614, orange 0.424, pear 0.941. Orange is
@@ -94,21 +94,24 @@ the occluded view from 0.491 to 0.524 mAP50_4 (pear AP 0.337 → 0.584).
 
 Applying the old `pearfix` crop classifier on top of the fine-tune makes it
 worse (0.647 mAP50_4, pear AP 0.908): the detector already has a pear head, so
-the two-stage rescue is no longer needed. The fine-tune is now the shipping
-model; `pearfix` remains the best zero-training fallback.
+the two-stage rescue is no longer needed. The fine-tune is the shipping target;
+`pearfix` remains the best zero-training fallback and the app's default.
 
 ## Evaluate
 
 `leaderboard/models.py` registers `rfdetr-m-ft`, which resolves the newest
-`checkpoint_best_total.pth` under `runs/rfdetr/fruit-rfdetr-m-v2` and maps
-class ids 0–3 to apple/banana/orange/pear. The standard runner then tunes the
-confidence on `val_tune`, evaluates on the balanced holdout and writes a
-leaderboard row:
+`checkpoint_best_total.pth` (or `checkpoint_best_ema.pth`) under
+`runs/rfdetr/fruit-rfdetr-m-v2` and maps class ids 0–3 to
+apple/banana/orange/pear. The standard runner then tunes the confidence on
+`val_tune`, evaluates on the balanced holdout and writes a leaderboard row:
 
 ```bash
 python leaderboard/run.py --models rfdetr-m-ft
-python leaderboard/pear_classifier.py postprocess --model rfdetr-m-ft --kind emb
 python leaderboard/slices.py
 python leaderboard/occluded_eval.py
 python leaderboard/tables.py
+python -m pytest tests -q
 ```
+
+Do not apply `pearfix` to `rfdetr-m-ft`: it lowers mAP50_4 from 0.675 to 0.647
+(see the Result section).
