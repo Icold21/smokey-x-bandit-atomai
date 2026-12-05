@@ -1,13 +1,21 @@
 # Next steps
 
-## Optional extra fine-tune epoch
+## Training budget
 
-The shipped balanced run is deliberately time-boxed to **2 epochs** so the
-checkpoint is ready well before the 19:30 deadline. The original budget was
-4 epochs, and the earlier 4-epoch run took 3 h 40 min on the GTX 1660 Ti.
+The shipped balanced run is deliberately time-boxed to **2 epochs** on
+`data/finetune_bal8k` so the checkpoint, evaluation and packaging finish well
+before the **21:00** deadline. The original budget was 4 epochs; the earlier
+4-epoch run took 3 h 40 min on the GTX 1660 Ti, so one epoch is about 55 min.
 
-If the product, documentation and evaluation are complete before the defence and
-the local GPU is free, run one extra epoch as a controlled middle ground:
+A third epoch from scratch (`--epochs 3`) would take roughly 2 h 45 min. It is
+only worth starting if there are at least three hours left **and** the current
+2-epoch result has already been evaluated and backed up. Do not queue it after
+the evaluation window: there would be no time to compare and roll back.
+
+If a resume path is added to `train/finetune_rfdetr.py`, a single extra epoch
+from the 2-epoch checkpoint would take about 55 min and is the better option.
+
+## If an extra epoch is run
 
 ```bash
 python train/finetune_rfdetr.py \
@@ -18,9 +26,7 @@ python train/finetune_rfdetr.py \
 ```
 
 This is a 3-epoch run from the same balanced data, not a new dataset and not a
-change to the holdout. The extra epoch adds roughly 55 minutes. Do not start it
-unless there is enough time to evaluate the result and roll back to
-`fruit-rfdetr-m-bal2` if it is worse.
+change to the holdout.
 
 Checklist before starting:
 
@@ -31,6 +37,15 @@ Checklist before starting:
 - [ ] enough disk for one more run directory;
 - [ ] after training: evaluate on the main holdout, hard/empty/mixed views and the
       200-photo set before changing the app default.
+
+## Packaging and release
+
+- Build `dist/FruitLens` with `scripts/build_installer.ps1`.
+- Build `dist/FruitLens-Setup.exe` with `-MakeSetup` (Inno Setup 6).
+- Attach the portable folder or the setup executable to a GitHub Release; do not
+  commit multi-GB binaries to git.
+- Include the winning checkpoint in the portable build if it is small enough and
+  the licence allows redistribution.
 
 ## Other post-deadline items
 

@@ -178,11 +178,22 @@ pyyaml 6.0.2, peaceofcake 0.2.0. Fine-tuning adds `requirements-train.txt`
 
 ### Install and start
 
+Windows, one command (creates `.venv`, picks CUDA or CPU PyTorch, installs the
+runtime requirements, checks Ollama and adds a desktop shortcut):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_windows.ps1
+.\FruitLens.bat
+```
+
+Manual install on any OS:
+
 ```bash
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # Linux/macOS:       source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-app.txt    # runtime only
+# developers/benchmarks: pip install -r requirements.txt
 
 python -m app                 # desktop app
 python -m app.cli image photo.jpg
@@ -190,6 +201,11 @@ python -m app.cli folder ./photos --out ./out
 python -m app.cli recipe photo.jpg --query "быстрый завтрак" --top 5
 python -m app.cli import-recipes book.pdf
 ```
+
+The full end-user guide, including the PyInstaller/Inno Setup build, is in
+[INSTALL.md](INSTALL.md) and [packaging/README.md](packaging/README.md). The
+repository ships build scripts, not compiled binaries; attach the generated
+`FruitLens-Setup.exe` to a release if needed.
 
 The optional KBJU card and recipe RAG need a local Ollama only:
 
@@ -929,6 +945,9 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 | [data/recipes/recipes.json](data/recipes/recipes.json) | Curated team-authored fruit recipe book used by the local RAG. |
 | [data/recipes/recipes_public_domain.json](data/recipes/recipes_public_domain.json) | 576 historical public-domain fruit recipes with source title, year and URL. |
 | [docs/next_steps.md](docs/next_steps.md) | Optional extra epoch and other post-deadline improvements. |
+| [INSTALL.md](INSTALL.md) | End-user install guide, Ollama setup and troubleshooting. |
+| [scripts/install_windows.ps1](scripts/install_windows.ps1) | One-command Windows setup: venv, PyTorch, requirements, shortcut. |
+| [packaging/](packaging) · [installer/](installer) | PyInstaller build and Inno Setup script for `FruitLens-Setup.exe`. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
 | [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune notes: data inspection, training command and holdout comparison (not executed; the run log and metrics are committed). |

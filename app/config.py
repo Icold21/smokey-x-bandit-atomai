@@ -1,9 +1,19 @@
 """Product configuration for the local fruit pipeline."""
 import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "app"
+# PyInstaller puts bundled files under sys._MEIPASS (one-folder: _internal).
+# Writable state must not live next to the executable in Program Files.
+BUNDLE = Path(getattr(sys, "_MEIPASS", ROOT))
+FROZEN = bool(getattr(sys, "frozen", False))
+if FROZEN:
+    DATA = Path(os.environ.get(
+        "FRUIT_DATA",
+        Path(os.environ.get("LOCALAPPDATA", Path.home())) / "FruitLens"))
+else:
+    DATA = ROOT / "data" / "app"
 DB_PATH = Path(os.environ.get("FRUIT_DB", DATA / "history.sqlite"))
 CACHE_PATH = DATA / "cards.json"
 
@@ -20,11 +30,14 @@ OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")
 
 # Local recipe RAG. Embeddings are optional: TF-IDF and fruit-keyword coverage
 # still work if sentence-transformers or its model cannot be loaded.
-RECIPE_PATH = Path(os.environ.get("FRUIT_RECIPES", ROOT / "data" / "recipes" / "recipes.json"))
+RECIPE_PATH = Path(os.environ.get(
+    "FRUIT_RECIPES", BUNDLE / "data" / "recipes" / "recipes.json"))
 RECIPE_PUBLIC_PATH = Path(os.environ.get(
     "FRUIT_RECIPES_PUBLIC", RECIPE_PATH.parent / "recipes_public_domain.json"))
+RECIPE_USER_DEFAULT = (DATA / "user_recipes.json" if FROZEN
+                       else RECIPE_PATH.parent / "user_recipes.json")
 RECIPE_USER_PATH = Path(os.environ.get(
-    "FRUIT_RECIPES_USER", RECIPE_PATH.parent / "user_recipes.json"))
+    "FRUIT_RECIPES_USER", RECIPE_USER_DEFAULT))
 RECIPE_CACHE = DATA / "recipe_embeddings.npz"
 RECIPE_EMBED_MODEL = os.environ.get(
     "FRUIT_RECIPE_EMBED_MODEL",

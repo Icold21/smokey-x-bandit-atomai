@@ -164,7 +164,10 @@ def card_html(payload, counts):
         table = ("<table border='1' cellspacing='0' cellpadding='4'>"
                  "<tr><th>Фрукт</th><th>ккал</th><th>белки</th><th>жиры</th>"
                  "<th>углеводы</th><th>клетчатка</th></tr>" + "".join(rows) + "</table>")
-    return (f"<p><b>Найдено:</b> {html.escape(counts_text(counts))}</p>{table}"
+    return (f"<p><b>Найдено:</b> {html.escape(counts_text(counts))}</p>"
+            "<p style='color:#64748b'>Значения на 100 г съедобной части; "
+            f"источник — локальная модель {config.OLLAMA_MODEL}.</p>"
+            f"{table}"
             f"<p><b>Идея подачи:</b> {html.escape(str(payload.get('serving_idea', '')))}</p>"
             f"<p><i>{html.escape(str(payload.get('note', 'Значения приблизительные.')))}</i></p>")
 

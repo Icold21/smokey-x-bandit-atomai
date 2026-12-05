@@ -32,6 +32,11 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+.venv-build/
+
+# build artefacts
+build/
+dist/
 
 # task files and scratch
 docs/task/
@@ -39,7 +44,6 @@ docs/task/
 *.pptx
 page*.png
 slides.txt
-scripts/
 
 # os
 .DS_Store

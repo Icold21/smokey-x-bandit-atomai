@@ -1,0 +1,19 @@
+# Runtime dependencies for the desktop app and CLI.
+# The benchmark/training extras (kaggle, jupyterlab, rfdetr, lightning) live in
+# requirements.txt and requirements-train.txt; end users do not need them.
+PyQt6>=6.6
+
+torch>=2.2
+torchvision>=0.17
+transformers>=4.45
+ultralytics>=8.3.60
+peaceofcake
+pycocotools>=2.0.7
+scikit-learn
+joblib
+numpy
+pandas
+pillow
+pyyaml
+requests
+pypdf>=4.0
