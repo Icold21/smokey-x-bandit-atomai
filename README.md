@@ -1,4 +1,8 @@
-# Fruit Lens — local fruit detector and recipe assistant
+# Fruit Lens — photograph fruit, count it, get recipes
+
+[Windows installer](https://github.com/Icold21/smokey-x-bandit-atomai/releases/tag/v1.1)
+· [Hugging Face weights](https://huggingface.co/Icold/fruit-lens-rfdetr-m)
+· 609 local recipes · no cloud detector
 
 Fruit Lens is a local desktop recipe app: photograph fruit, see what is in the
 scene, and get recipes that use it. The user opens a photo, sees boxes and
