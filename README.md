@@ -65,9 +65,9 @@ FRUIT_MODEL=rfdetr-m-ft python -m app
 
 - **Single photo:** JPEG/PNG, boxes with class and confidence, per-class counters.
 - **Recipe search:** type a request, choose 1–20 results, get cards with a reason,
-  ingredient lists, steps and the book source; import a PDF cookbook. Detected
-  fruit is ticked in the ingredients. The tab also shows the path to the recipe
-  JSON so it can be edited by hand.
+  ingredient lists, steps and the book source; import a PDF cookbook. Fruit
+  detected on the photo and passed to the prompt is ticked in the ingredients.
+  The tab also shows the path to the recipe JSON so it can be edited by hand.
 - **KBJU:** optional local card per 100 g, with source and serving basis.
 - **History:** saved scenes survive restarts; export one scene or the whole history.
 - **Batch:** folder or CSV → object CSV + per-image summary CSV; no LLM calls.
@@ -947,8 +947,8 @@ detection table, and the optional KBJU panel.
 
 The recipe tab uses the same single-image counts. Ollama generates search queries,
 the hybrid index retrieves candidates from the local recipe book, and the LLM
-returns the best matches with a reason; detected fruit is ticked in each
-ingredient list:
+returns the best matches with a reason; fruit detected and passed to the prompt
+is ticked in each ingredient list:
 
 ![Recipe tab](docs/recipe_screenshot.png)
 

@@ -177,8 +177,8 @@ def card_html(payload, counts):
 def ingredient_html(text, have):
     text = str(text)
     if fruit_hits(text) & have:
-        return ("<li><span style='color:#16a34a;font-weight:700'>✓</span> "
-                "{}</li>".format(html.escape(text)))
+        return ("<li>{}&nbsp;&nbsp;<span style='color:#16a34a;"
+                "font-weight:700'>✓</span></li>".format(html.escape(text)))
     return "<li>{}</li>".format(html.escape(text))
 
 
@@ -237,7 +237,8 @@ def recipes_html(payload, counts):
             "<p><b>Почему подходит:</b> {}</p>"
             "<p style='margin-bottom:2px'><b>Ингредиенты</b> "
             "<span style='color:#16a34a;font-weight:700'>✓</span> "
-            "<span style='color:#64748b'>— фрукт найден на фото</span></p>"
+            "<span style='color:#64748b'>— фрукт найден на фото и передан "
+            "в промпт</span></p>"
             "<ul>{}</ul>"
             "<p style='margin-bottom:2px'><b>Приготовление</b></p><ol>{}</ol>{}"
             "</td></tr></table><p></p>".format(
