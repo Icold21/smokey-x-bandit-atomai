@@ -111,7 +111,7 @@ not part of batch mode.
    - a regex/stem prefilter keeps recipes that mention the detected fruit;
    - hybrid TF-IDF + multilingual embedding retrieval returns the top candidates;
    - Ollama sees only those candidates and picks the best recipes, explaining why
-     each one fits and which ingredients are missing.
+     each one fits; detected fruit is ticked in the ingredient list locally.
 
 The Recipes tab shows the path to the main JSON book in a read-only line.
 The file is meant to be edited by hand; restart the app after changes. The

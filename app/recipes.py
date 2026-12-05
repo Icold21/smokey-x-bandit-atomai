@@ -328,11 +328,12 @@ class RecipeClient:
             f"Кандидаты: {json.dumps(compact, ensure_ascii=False)}\n"
             f"Выбери до {top_n} лучших рецептов. Верни строго JSON: "
             '{"recipes": [{"id": "...", "why": "почему подходит", '
-            '"missing": ["чего не хватает"], "title_ru": "название по-русски", '
+            '"title_ru": "название по-русски", '
             '"ingredients_ru": ["..."], "steps_ru": ["..."]}]}. '
             "Для английских исторических рецептов обязательно заполни title_ru, "
             "ingredients_ru и steps_ru переводом; единицы и числа сохрани. "
-            "Порядок — от лучшего к худшему."
+            "Не добавляй список отсутствующих ингредиентов: интерфейс сам "
+            "отметит найденные фрукты. Порядок — от лучшего к худшему."
         )
         try:
             payload = self._generate(prompt, num_predict=1600)
@@ -349,15 +350,12 @@ class RecipeClient:
                     for key in ("title_ru", "ingredients_ru", "steps_ru"):
                         if row.get(key):
                             extra[key] = row[key]
-                    out.append(dict(hit, why=str(row.get("why", "")),
-                                    missing=[str(x) for x in row.get("missing", [])],
-                                    **extra))
+                    out.append(dict(hit, why=str(row.get("why", "")), **extra))
                 if out:
                     return out[:top_n]
         except Exception:
             pass
-        return [dict(hit, why="Совпадение по фруктам и запросу.",
-                     missing=missing_fruits(hit["recipe"], counts))
+        return [dict(hit, why="Совпадение по фруктам и запросу.")
                 for hit in candidates[:top_n]]
 
 
@@ -397,7 +395,6 @@ def find_recipes(store, index, client, counts, user_query="", top_k=5):
             if hit.get(src):
                 recipe[dst] = hit[src]
         recipe["why"] = hit.get("why", "")
-        recipe["missing"] = hit.get("missing", [])
         recipe["score"] = hit.get("score", 0.0)
         results.append(recipe)
     return {"queries": queries, "model": getattr(client, "model", ""),

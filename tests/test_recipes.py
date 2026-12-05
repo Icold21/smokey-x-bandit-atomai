@@ -6,6 +6,7 @@ from app.recipes import (
     fruit_hits, missing_fruits,
 )
 from app.pdf_recipes import import_pdf, parse_pdf
+from app.ui import ingredient_html
 
 
 def test_recipe_corpus_is_valid():
@@ -45,6 +46,11 @@ def test_missing_fruits():
     assert missing_fruits(recipe, {"apple": 1, "banana": 0}) == ["груша"]
 
 
+def test_ingredient_checkmarks():
+    assert "✓" in ingredient_html("яблоко", {"apple"})
+    assert "✓" not in ingredient_html("мёд", {"apple"})
+
+
 class FakeClient:
     model = "fake-qwen"
 
@@ -65,6 +71,7 @@ def test_find_recipes_with_fake_llm():
     assert payload["model"] == "fake-qwen"
     assert payload["results"]
     assert payload["results"][0]["why"] == "тестовое объяснение"
+    assert "missing" not in payload["results"][0]
 
 
 def test_pdf_import(tmp_path):

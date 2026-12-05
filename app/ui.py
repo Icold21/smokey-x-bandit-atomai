@@ -19,7 +19,9 @@ from app.pipeline import (
     FruitPipeline, collect_images, read_csv_paths, summarize_counts,
     thumbnail_bytes, write_batch_csv,
 )
-from app.recipes import RecipeClient, RecipeIndex, RecipeStore, find_recipes
+from app.recipes import (
+    RecipeClient, RecipeIndex, RecipeStore, find_recipes, fruit_hits,
+)
 
 
 class DetectWorker(QThread):
@@ -172,6 +174,14 @@ def card_html(payload, counts):
             f"<p><i>{html.escape(str(payload.get('note', 'Значения приблизительные.')))}</i></p>")
 
 
+def ingredient_html(text, have):
+    text = str(text)
+    if fruit_hits(text) & have:
+        return ("<li><span style='color:#16a34a;font-weight:700'>✓</span> "
+                "{}</li>".format(html.escape(text)))
+    return "<li>{}</li>".format(html.escape(text))
+
+
 def recipes_html(payload, counts):
     if not isinstance(payload, dict):
         return "<p>Модель вернула неожиданный ответ.</p>"
@@ -188,13 +198,9 @@ def recipes_html(payload, counts):
         "<p style='color:#64748b;margin:0 0 12px 0'><b>Поисковые запросы:</b> "
         "{}</p>".format(html.escape("; ".join(str(q) for q in queries))),
     ]
+    have = {f for f, n in counts.items() if n}
     for i, recipe in enumerate(results, start=1):
-        missing = recipe.get("missing") or []
-        missing_html = ""
-        if missing:
-            missing_html = ("<p style='color:#b45309'><b>Не хватает:</b> {}</p>"
-                            .format(html.escape(", ".join(str(x) for x in missing))))
-        ingredients = "".join("<li>{}</li>".format(html.escape(str(x)))
+        ingredients = "".join(ingredient_html(x, have)
                               for x in recipe.get("ingredients", []))
         steps = "".join("<li>{}</li>".format(html.escape(str(s)))
                         for s in recipe.get("steps", []))
@@ -228,15 +234,18 @@ def recipes_html(payload, counts):
             "<h3 style='margin-top:0;margin-bottom:6px'>{}. {}</h3>"
             "<p style='color:#475569;margin-top:0'><b>Фрукты:</b> {} &nbsp;·&nbsp; "
             "<b>Время:</b> {} &nbsp;·&nbsp; <b>Порции:</b> {}</p>"
-            "<p><b>Почему подходит:</b> {}</p>{}"
-            "<p style='margin-bottom:2px'><b>Ингредиенты</b></p><ul>{}</ul>"
+            "<p><b>Почему подходит:</b> {}</p>"
+            "<p style='margin-bottom:2px'><b>Ингредиенты</b> "
+            "<span style='color:#16a34a;font-weight:700'>✓</span> "
+            "<span style='color:#64748b'>— фрукт найден на фото</span></p>"
+            "<ul>{}</ul>"
             "<p style='margin-bottom:2px'><b>Приготовление</b></p><ol>{}</ol>{}"
             "</td></tr></table><p></p>".format(
                 i, html.escape(str(recipe.get("title", ""))),
                 fruits,
                 html.escape(time_text),
                 html.escape(str(recipe.get("servings") or "—")),
-                html.escape(str(recipe.get("why", ""))), missing_html,
+                html.escape(str(recipe.get("why", ""))),
                 ingredients, steps, source_html))
     return "".join(parts)
 

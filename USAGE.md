@@ -38,8 +38,8 @@ and press **Найти рецепт**.
 What happens behind the button: Ollama turns the request and counts into a few
 search queries; the app filters the local books by fruit, ranks the candidates
 with TF-IDF and multilingual embeddings, then asks Ollama to pick the best ones
-and explain why. Each card shows ingredients, steps, missing ingredients and
-the book it came from. If Ollama or the embedding model is unavailable, the app
+and explain why. Each card shows ingredients, steps and the book it came from;
+detected fruit gets a green tick in the ingredient list. If Ollama or the embedding model is unavailable, the app
 still returns deterministic keyword/embedding matches.
 
 ## 4. Add your own PDF cookbook

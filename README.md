@@ -16,6 +16,8 @@ can import their own PDF cookbooks.
 No image, box or query is sent to a closed detector or recipe API. Everything runs
 on the local machine; only public model weights are downloaded on first use.
 
+[![30-second Fruit Lens demo](docs/demo_poster.png)](docs/demo.mp4)
+
 **Product at a glance**
 
 | Surface | What the user gets |
@@ -63,8 +65,9 @@ FRUIT_MODEL=rfdetr-m-ft python -m app
 
 - **Single photo:** JPEG/PNG, boxes with class and confidence, per-class counters.
 - **Recipe search:** type a request, choose 1–20 results, get cards with a reason,
-  missing ingredients, steps and the book source; import a PDF cookbook. The tab
-  also shows the path to the recipe JSON so it can be edited by hand.
+  ingredient lists, steps and the book source; import a PDF cookbook. Detected
+  fruit is ticked in the ingredients. The tab also shows the path to the recipe
+  JSON so it can be edited by hand.
 - **KBJU:** optional local card per 100 g, with source and serving basis.
 - **History:** saved scenes survive restarts; export one scene or the whole history.
 - **Batch:** folder or CSV → object CSV + per-image summary CSV; no LLM calls.
@@ -87,8 +90,8 @@ counts + user request
       → Ollama: 3–5 search queries
       → regex/stem fruit prefilter
       → TF-IDF + multilingual embeddings: top-k
-      → Ollama: pick recipes, explain why, list missing ingredients
-      → UI: recipe cards, ingredients, steps, source
+      → Ollama: pick recipes and explain why
+      → UI: recipe cards, ticked ingredients, steps, source
 ```
 
 The library is local JSON: 33 curated Russian recipes, 576 public-domain
@@ -944,7 +947,8 @@ detection table, and the optional KBJU panel.
 
 The recipe tab uses the same single-image counts. Ollama generates search queries,
 the hybrid index retrieves candidates from the local recipe book, and the LLM
-returns the best matches with a reason and missing ingredients:
+returns the best matches with a reason; detected fruit is ticked in each
+ingredient list:
 
 ![Recipe tab](docs/recipe_screenshot.png)
 
@@ -990,8 +994,8 @@ FRUIT_MODEL=rfdetr-m-ft python -m app.cli recipe photo.jpg \
 - Latency (61 ms/image) is measured on a GTX 1660 Ti and is not comparable across
   machines.
 - Recipe RAG depends on retrieval: a good recipe outside the top-k is never shown
-  to the LLM. The model's "why" and "missing" fields are advisory and should be
-  checked by the user.
+  to the LLM. The model's "why" field is advisory and should be checked by the
+  user.
 - The embedding checkpoint is downloaded on first recipe search. If that download
   is unavailable, the TF-IDF fallback is weaker on paraphrases.
 
