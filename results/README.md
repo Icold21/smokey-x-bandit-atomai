@@ -1,8 +1,12 @@
 # Results
 
+The primary benchmark is the frozen balanced holdout in `leaderboard.csv`; every
+model decision is based on it. The other tables are views of the same holdout, and
+the 200-photo set is a secondary required check.
+
 Four generated leaderboards:
 
-- `leaderboard.csv`: overall frozen test, one row per model/ensemble;
+- `leaderboard.csv`: overall frozen test, one row per model/ensemble (primary);
 - `leaderboard_hard.csv`: the 298 hard-labeled test images;
 - `leaderboard_empty.csv`: the 453 empty scenes;
 - `leaderboard_occluded.csv`: the 121-image occluded sub-view (report only).

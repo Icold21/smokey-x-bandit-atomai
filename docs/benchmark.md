@@ -4,6 +4,12 @@ This note is the technical record behind the model choice for the PyQt app. It i
 not a product feature. The benchmark is frozen so that model comparisons stay honest
 while the app is being built.
 
+The primary benchmark is the frozen internal balanced holdout: 2,288 test images,
+4,819 boxes, 453 empty scenes and roughly 1,200 boxes per class. The required
+200-photo submission set and the organisers' 100-photo set are secondary checks;
+their sample sizes are too small to select a model, and they never replace the
+holdout numbers.
+
 ## 1. Target
 
 Four classes: apple, banana, orange, pear. Category ids are fixed at 0, 1, 2, 3 in

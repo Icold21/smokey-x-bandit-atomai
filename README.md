@@ -11,6 +11,17 @@ The PyQt6 desktop app adds single-image and batch modes, SQLite history and an
 optional KBJU card from a local `qwen3.5:4b` through Ollama. No image or box is
 sent to an external detector API.
 
+**Main benchmark — frozen internal holdout** (2,288 images / 4,819 boxes,
+class-balanced test; threshold 0.41 tuned on `val_tune`):
+
+| mAP50_3 | mAP50_4 | mAP50:95_4 | Macro F1_4 | MAE | Pear AP50 | Empty FP/img | Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.586 | 0.675 | 0.503 | 0.645 | 0.343 | 0.941 | 0.274 | 61 ms |
+
+This holdout is the primary benchmark in the repository and the basis for every
+model decision. The required 200-photo set and the organisers' 100-photo set are
+reported separately as secondary checks.
+
 The app's zero-setup default is RF-DETR-S + `pearfix`, which needs no training
 run. To use the fine-tune, keep the checkpoint under
 `runs/rfdetr/fruit-rfdetr-m-v2` and start with:
@@ -459,7 +470,10 @@ design) and its log are described in [docs/finetune.md](docs/finetune.md).
 
 ## Quality check
 
-### Internal balanced holdout
+### Main benchmark: internal balanced holdout
+
+This 2,288-image holdout is the main benchmark. The 200-photo and organiser sets
+below are required secondary checks; they do not select the model.
 
 Overall frozen test, threshold tuned on `val_tune`. Here `_3` means the three
 COCO classes (apple, banana, orange) and `_4` means all four classes, pear
@@ -565,61 +579,6 @@ and the best pear AP under occlusion.
 | rfdetr-s+pearfix-emb | 0.430 | 0.520 | 0.474 | 0.069 | 0.337 |
 | rfdetr-m | 0.440 | 0.538 | 0.403 | 0.061 | 0.000 |
 
-### Results on the 200-photo set
-
-The required 200-photo set is in `data/submission` (150 train / 50 validation,
-40 empty frames overall, class minimums met). Per the organisers' chat
-clarification, the photos may be public with attribution, so this set is built
-from the public sources and is **not claimed as our own capture**; every row of
-`data/submission/manifest.csv` names the source and licence.
-
-The shipping model was **not trained on this set**, so its 50-frame validation part
-is a clean out-of-sample check at the frozen confidence 0.41:
-
-| Split | Images | Boxes | mAP50 | mAP50:95 | Macro P | Macro R | Macro F1 | MAE |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| val | 50 | 296 | 0.280 | 0.171 | 0.764 | 0.318 | 0.422 | 0.89 |
-
-Per class (`MAE` is the mean absolute count error per image for that class):
-
-| Class | Boxes | P | R | F1 | MAE |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| apple | 125 | 0.731 | 0.608 | 0.664 | 0.74 |
-| banana | 31 | 0.833 | 0.323 | 0.465 | 0.46 |
-| orange | 93 | 0.857 | 0.194 | 0.316 | 1.48 |
-| pear | 47 | 0.636 | 0.149 | 0.241 | 0.88 |
-
-**Why 0.280 is low.** This is a small, deliberately hard out-of-sample check, not
-the headline number. The 50 frames contain only 296 boxes, including 31 banana and
-47 pear, and the confidence 0.41 was frozen on the class-balanced `val_tune`.
-The model keeps high precision (macro P 0.76) but misses small or crowded orange
-and pear boxes (recall 0.19 and 0.15), so the count error is 0.89 objects per class
-per image. On the 2,288-image balanced holdout the same weights score
-**0.675 mAP50_4, 0.645 macro F1 and MAE 0.343**.
-
-```bash
-python leaderboard/eval_submission.py --model rfdetr-m-ft --split val
-```
-
-The result is `results/submission_val_rfdetr-m-ft.json`. The separate 8-epoch run
-on the 150-frame train part is `results/train_submission-rfdetr-m.json` plus its
-log; its own 50-frame validation peaks at 0.146 mAP50. That model is not shipped —
-it exists to satisfy the "at least one training run on the set" requirement and to
-document the pipeline on a deliberately small sample.
-
-### Organizer set
-
-The 100-photo organiser set opens two hours before the defence, so it has no
-numbers yet. The frozen submission is tag `v1.0`: weights, preprocessing and the
-confidence threshold **0.41** are fixed before the set is opened. Nothing is tuned
-on it.
-
-When the set and its format are provided, the run is a prediction-only pass at
-threshold 0.41 (the same `get_boxes` path as `leaderboard/run.py`, with a small
-adapter for the organiser file format), followed by the metric script on their
-reference annotation. No training, threshold search or manual correction is done.
-The organisers announce the exact file format in advance.
-
 ### What the numbers say
 
 The four-class fine-tune is the clear winner: **0.675 mAP50_4**, **0.645 macro
@@ -662,6 +621,54 @@ detector per class, but with one shared confidence threshold it loses pear
 entirely. A weighted ensemble was prototyped in `ensemble_tune.py` but is not in
 the shipping table: the coordinate-ascent search was too slow to finish reliably
 overnight, and the fine-tune already dominates every four-class view.
+
+### Secondary check: required 200-photo set
+
+The task also requires a separate 200-photo set with a 150/50 split. It is in
+`data/submission` (40 empty frames overall, class minimums met) and is built from
+public sources with attribution; it is not claimed as our own capture. Every row
+of `data/submission/manifest.csv` names the source and licence. The shipping model
+was not trained on this set.
+
+| Split | Images | Boxes | mAP50 | mAP50:95 | Macro P | Macro R | Macro F1 | MAE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| val | 50 | 296 | 0.280 | 0.171 | 0.764 | 0.318 | 0.422 | 0.89 |
+
+Per class (`MAE` is the mean absolute count error per image for that class):
+
+| Class | Boxes | P | R | F1 | MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| apple | 125 | 0.731 | 0.608 | 0.664 | 0.74 |
+| banana | 31 | 0.833 | 0.323 | 0.465 | 0.46 |
+| orange | 93 | 0.857 | 0.194 | 0.316 | 1.48 |
+| pear | 47 | 0.636 | 0.149 | 0.241 | 0.88 |
+
+The 50-frame validation part is too small for model comparison — 296 boxes,
+including only 31 banana and 47 pear — so it is reported only because the task
+requires a separate own-data check. Model selection uses the holdout above.
+
+```bash
+python leaderboard/eval_submission.py --model rfdetr-m-ft --split val
+```
+
+The result is `results/submission_val_rfdetr-m-ft.json`. The separate 8-epoch run
+on the 150-frame train part is `results/train_submission-rfdetr-m.json` plus its
+log; its own 50-frame validation peaks at 0.146 mAP50. That model is not shipped —
+it exists to satisfy the "at least one training run on the set" requirement and to
+document the pipeline on a deliberately small sample.
+
+### Organizer set
+
+The 100-photo organiser set opens two hours before the defence, so it has no
+numbers yet. The frozen submission is tag `v1.0`: weights, preprocessing and the
+confidence threshold **0.41** are fixed before the set is opened. Nothing is tuned
+on it.
+
+When the set and its format are provided, the run is a prediction-only pass at
+threshold 0.41 (the same `get_boxes` path as `leaderboard/run.py`, with a small
+adapter for the organiser file format), followed by the metric script on their
+reference annotation. No training, threshold search or manual correction is done.
+The organisers announce the exact file format in advance.
 
 ## Reproduce
 
