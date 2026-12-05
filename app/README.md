@@ -7,7 +7,7 @@ external service.
 
 ## Install and run
 
-End users: see [INSTALL.md](../INSTALL.md) or run
+End users: see [INSTALL.md](../INSTALL.md), [USAGE.md](../USAGE.md) or run
 `scripts\install_windows.ps1`. The commands below are the manual path.
 
 ```bash
@@ -110,6 +110,10 @@ not part of batch mode.
    - hybrid TF-IDF + multilingual embedding retrieval returns the top candidates;
    - Ollama sees only those candidates and picks the best recipes, explaining why
      each one fits and which ingredients are missing.
+
+The Recipes tab shows the path to the main JSON book in a read-only line.
+The file is meant to be edited by hand; restart the app after changes. The
+public-domain book and PDF imports live in the same folder.
 
 The library is local JSON:
 

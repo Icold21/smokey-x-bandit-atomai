@@ -1,8 +1,8 @@
 # Fruit Lens — photograph fruit, count it, get recipes
 
-[Windows installer](https://github.com/Icold21/smokey-x-bandit-atomai/releases/tag/v1.1)
-· [Hugging Face weights](https://huggingface.co/Icold/fruit-lens-rfdetr-m)
-· 609 local recipes · no cloud detector
+**How to use:** [USAGE.md](USAGE.md) · [30-second demo](docs/demo.mp4) · [Windows installer](https://github.com/Icold21/smokey-x-bandit-atomai/releases/tag/v1.1) · [Hugging Face weights](https://huggingface.co/Icold/fruit-lens-rfdetr-m)
+
+609 local recipes · no cloud detector
 
 Fruit Lens is a local desktop recipe app: photograph fruit, see what is in the
 scene, and get recipes that use it. The user opens a photo, sees boxes and
@@ -62,7 +62,8 @@ FRUIT_MODEL=rfdetr-m-ft python -m app
 
 - **Single photo:** JPEG/PNG, boxes with class and confidence, per-class counters.
 - **Recipe search:** type a request, choose 1–20 results, get cards with a reason,
-  missing ingredients, steps and the book source; import a PDF cookbook.
+  missing ingredients, steps and the book source; import a PDF cookbook. The tab
+  also shows the path to the recipe JSON so it can be edited by hand.
 - **KBJU:** optional local card per 100 g, with source and serving basis.
 - **History:** saved scenes survive restarts; export one scene or the whole history.
 - **Batch:** folder or CSV → object CSV + per-image summary CSV; no LLM calls.
@@ -94,6 +95,28 @@ historical recipes with provenance, and user PDF imports. The LLM sees only the
 retrieved candidates. If Ollama or the embedding checkpoint is unavailable, the
 app falls back to deterministic retrieval. See [app/README.md](app/README.md).
 
+### Application logic
+
+The window is a coordinator, not a second pipeline. Opening a photo starts a
+QThread worker; the worker returns a `SceneResult` (path, boxes, counts, model,
+threshold), and the window only draws that result and keeps it in memory. Saving
+a scene writes one row to SQLite: image path and thumbnail, model, threshold,
+counts and boxes. The KBJU button asks a worker to call Ollama with the counts
+(never the image) and caches the JSON answer in the `cards` table by fruit
+counts, so the same card opens instantly next time.
+
+Recipe search is a separate worker. The window passes the current counts and the
+query; `RecipeStore` merges the curated `recipes.json`, the public-domain book
+and `user_recipes.json`; a regex/stem prefilter drops recipes that do not match
+the fruit, then TF-IDF and the multilingual embedding index rank the rest. Only
+the top candidates go to Ollama, which writes the search queries, picks up to 20
+recipes, explains the choice and translates English historical cards. Missing
+ingredients are computed locally from the recipe text. If Ollama or the
+embedding model is down, the same retrieval returns deterministic results, so
+the recipe tab never blocks on an LLM. The JSON books stay on disk and the path
+is shown in the tab, because editing a book by hand is a legitimate workflow for
+a small local app.
+
 ### Batch mode
 
 Folder or CSV input, recursive image discovery, two CSVs: one row per object and
@@ -113,6 +136,16 @@ export, not recipe search. See [app/README.md](app/README.md).
 ## Pipeline
 
 ### Inference: what runs in the product
+
+A single photo takes a short route. PIL opens the file and hands it to the
+four-class RF-DETR-M fine-tune, which resizes the image to 576 px and predicts
+boxes with class scores. The app clips each box to the image, drops boxes
+smaller than a couple of pixels, runs class-wise NMS and applies the tuned
+confidence threshold. The class counters are just a tally of the surviving
+boxes. If the fine-tune checkpoint is missing, the fallback is RF-DETR-S
+(apple, banana, orange) plus a small frozen-embedding crop classifier that
+re-labels apple/pear boxes. Batch mode runs the same per-image path and writes
+two CSVs; it never calls an LLM.
 
 ```text
 photo / folder / CSV
@@ -993,30 +1026,6 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 | [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune notes: data inspection, training command and holdout comparison (not executed; the run log and metrics are committed). |
 | [notebooks/04_pear_classifier.ipynb](notebooks/04_pear_classifier.ipynb) | Executed pear-rescue baseline: frozen-embedding and statistical crop classifiers, plus the detector+postprocess comparison. |
 | [train/README.md](train/README.md) | RF-DETR fine-tuning, hard-pool building and the exact training command. |
-
-## Status
-
-- [x] public data downloaded and checked
-- [x] 21,856-image four-class benchmark with overall, normal, hard, empty, mixed and occluded views
-- [x] class-balanced holdout (~1,200 boxes per class), dHash-audited against train/val/dev
-- [x] commercial-licence filter: AGPL/GPL YOLO models excluded from shipping tables
-- [x] evaluation harness with mAP, P/R/F1, IoU@TP/IoU@GT, ROC-AUC and count MAE
-- [x] zero-shot sweep (YOLO11, RF-DETR, D-FINE, YOLO-World, Grounding DINO)
-- [x] separate hard, empty and occluded leaderboards
-- [x] per-class routing and union+NMS ensembles over commercial members
-- [x] pear-rescue post-process (crop classifier on frozen embeddings + stats baseline)
-- [x] five-class box verifier (apple/banana/orange/pear/other) on crop embeddings
-- [x] hard/occluded slice + hard-image mining + synthetic occlusions for fine-tuning
-- [x] expanded fine-tune pool (extra public sources, hard duplicates, banana cap)
-- [x] four-class RF-DETR-M fine-tune: 0.675 mAP50_4 / 0.645 macro F1_4, pear AP 0.941
-- [x] 200-photo submission set with a 150/50 split, 40 empty frames and class minimums
-- [x] one fine-tuning run on the 200-photo submission set (8 epochs, saved weights/config/log)
-- [x] PyQt app with single-image, batch folder/CSV, SQLite history and local Ollama card
-- [x] local recipe RAG: LLM query generation, keyword + embedding retrieval, LLM rerank
-- [x] 33 curated + 576 public-domain recipes; user PDF cookbook import
-- [x] CLI (`python -m app.cli`) for single-image, batch, recipe and PDF-import runs
-- [ ] optional third fine-tune epoch if the product is ready before the defence
-      ([docs/next_steps.md](docs/next_steps.md))
 
 ## Participants and sources
 

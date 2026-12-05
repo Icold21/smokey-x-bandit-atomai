@@ -398,6 +398,19 @@ class MainWindow(QMainWindow):
         ask.addWidget(self.btn_find_recipe)
         lay.addLayout(ask)
 
+        path_row = QHBoxLayout()
+        path_row.addWidget(QLabel("Файл рецептов:"))
+        self.recipe_path = QLineEdit(str(config.RECIPE_PATH))
+        self.recipe_path.setReadOnly(True)
+        self.recipe_path.setCursorPosition(0)
+        self.recipe_path.setStyleSheet(
+            "color:#475569; background:#f8fafc; border-color:#e2e8f0;")
+        self.recipe_path.setToolTip(
+            "Основная книга рецептов. Публичная коллекция и ваши PDF-импорты "
+            "подхватываются из этой же папки.")
+        path_row.addWidget(self.recipe_path, 1)
+        lay.addLayout(path_row)
+
         self.recipe_status = QLabel(
             "Локальный RAG: запросы генерирует Ollama, поиск идёт по локальной "
             "книге рецептов.")
