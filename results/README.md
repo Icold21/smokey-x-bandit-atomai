@@ -7,6 +7,10 @@ Four generated leaderboards:
 - `leaderboard_empty.csv`: the 453 empty scenes;
 - `leaderboard_occluded.csv`: the 121-image occluded sub-view (report only).
 
+`submission_val_<model>.json` is a separate quality check on the 50-frame
+validation part of the required 200-photo set (written by
+`leaderboard/eval_submission.py`, not part of the balanced holdout).
+
 `leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`
 and `leaderboard/pear_classifier.py postprocess`; `leaderboard/box_verifier.py`
 writes per-model JSON rows that are kept separate from the shipping table. The

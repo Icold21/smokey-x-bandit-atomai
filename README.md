@@ -20,28 +20,175 @@ FRUIT_MODEL=rfdetr-m-ft python -m app
 # Windows PowerShell: $env:FRUIT_MODEL="rfdetr-m-ft"; python -m app
 ```
 
-## Quick start
+## Idea and user
+
+**Problem.** Fruit is still counted by hand in markets, kitchens, warehouses and
+photo archives. A detector that only draws boxes is not enough: the user needs the
+per-class count, a saved result, and a way to reopen or export it later.
+
+**User.** A person who photographs fruit scenes and needs a quick, private count:
+a seller checking a delivery, a cook estimating stock, or a researcher labelling a
+photo set. The app is a local desktop tool, not a cloud service; no photo leaves the
+machine.
+
+**Implemented features** (mapped to the acceptance criteria):
+
+- JPEG/PNG upload through the UI, with boxes, class names, confidence and counts;
+- batch folder or CSV input, with per-object and per-image CSV output;
+- a scene saved to SQLite with date, image path/thumbnail, model, threshold and
+  detections;
+- history that survives restarts, with CSV/JSON export of one scene or everything;
+- optional KBJU card from a local `qwen3.5:4b` (source and per-100 g basis shown);
+- the same pipeline from the CLI (`python -m app.cli`) for scripted runs.
+
+## Contents
+
+[Pipeline](#pipeline) · [Install and run](#install-and-run) ·
+[Project structure](#project-structure) · [Data](#data-and-benchmark) ·
+[Model and training](#model-and-training) · [Quality check](#quality-check) ·
+[Reproduce](#reproduce) · [Tests](#tests-and-checks) ·
+[Demo and limits](#demo-and-limitations) ·
+[Participants and sources](#participants-and-sources) · [Submission](#submission)
+
+## Pipeline
+
+### Inference: what runs in the product
+
+```text
+photo / folder / CSV
+        │
+        ▼
+RF-DETR-M fine-tune (rfdetr-m-ft, four classes, local GPU or CPU)
+        │  boxes + class + confidence
+        ▼
+confidence 0.41 + class-wise NMS
+        │
+        ├─ UI: boxes, class names, confidence, per-class counts
+        ├─ SQLite: date, image path/thumbnail, model, threshold, detections
+        ├─ CSV/JSON: one scene or the whole history
+        └─ optional: local qwen3.5:4b → KBJU card (counts only, never the image)
+
+fallback when the fine-tune checkpoint is absent:
+RF-DETR-S (COCO) → pearfix crop classifier (apple/pear re-labelling)
+```
+
+The detector always runs locally. The app's batch mode never calls the LLM; the
+KBJU card is an optional single-scene step. A scene is saved before the card is
+built, so a missing Ollama does not lose detections.
+
+### Training and evaluation: how the shipped model was produced
+
+```text
+public datasets
+  → label remapping to apple/banana/orange/pear
+  → duplicate removal (dHash ≤ 8) and group-aware split
+  → frozen balanced holdout (2,288 images, 4,819 boxes, 453 empty, 121 occluded)
+  → zero-shot benchmark (RF-DETR, D-FINE, Grounding DINO)
+  → hard/occluded mining + synthetic occlusions
+  → 4.2k time-boxed fine-tune subset
+  → RF-DETR-M four-class fine-tune (4 epochs)
+  → threshold tuned on val_tune (0.41), frozen once
+  → holdout metrics, hard/empty/occluded tables, box verifier
+```
+
+Every step has a committed artifact:
+
+| Stage | Command | Artifact |
+| --- | --- | --- |
+| Build benchmark | `python datasets/build.py --dedup-dist 8` | `data/fruitbench/annotations/*.json` |
+| Build holdout | `python datasets/fill_holdout.py --quota 1200` | balanced `test.json` |
+| Audit holdout | `python datasets/holdout_audit.py` | `holdout_audit.json` |
+| Zero-shot sweep | `python leaderboard/run.py --models rfdetr-s,rfdetr-m,dfine-s,dfine-m,grounding-dino-t` | `results/leaderboard.csv` |
+| Hard mining | `python datasets/hard_mining.py` | `hard_train.json`, `occluded.json` |
+| Fine-tune data | `python datasets/build_finetune_subset.py` | `data/finetune_sub` |
+| Fine-tune | `python train/finetune_rfdetr.py ...` | `results/train_fruit-rfdetr-m-v2.json` |
+| Evaluate | `python leaderboard/run.py --models rfdetr-m-ft` | `results/rfdetr-m-ft.json` |
+| Tables | `powershell -File train/rebuild_results.ps1` | `results/tables.md` |
+
+The full commands, including the submission-set run and the box verifier, are in
+[Reproduce](#reproduce) and [docs/finetune.md](docs/finetune.md).
+
+## Install and run
+
+### Environment
+
+- **Tested on:** Windows 11, Python 3.11.3, NVIDIA GTX 1660 Ti (6 GB), CUDA 12.4.
+- Linux and macOS are supported by PyTorch/PyQt; CPU inference works but is slower.
+- A GPU is optional. Detection is always local; there is no external detector API.
+
+### Dependencies
+
+Core (`requirements.txt`): PyQt6 6.6.1, torch 2.6.0, torchvision 0.21.0,
+transformers 4.57.6, ultralytics 8.3.67, pycocotools 2.0.10, numpy 2.4.6,
+pandas 2.3.2, pillow 12.3.0, scikit-learn 1.9.1, tqdm 4.70.1, kaggle 2.2.5,
+pyyaml 6.0.2, peaceofcake 0.2.0. Fine-tuning adds `requirements-train.txt`
+(rfdetr 1.13.0, pytorch-lightning 2.6.6, torchmetrics 1.8.2).
+
+### Install and start
 
 ```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS:       source .venv/bin/activate
 pip install -r requirements.txt
+
 python -m app                 # desktop app
 python -m app.cli image photo.jpg
 python -m app.cli folder ./photos --out ./out
 ```
 
+The optional KBJU card needs a local Ollama only:
+
+```bash
+ollama pull qwen3.5:4b
+ollama serve
+```
+
+### Weights
+
+- Default app path: RF-DETR-S COCO weights are downloaded automatically by
+  `peaceofcake` on first use; no manual step.
+- Shipping fine-tune: `runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth`
+  (133 MB, gitignored). Rebuild it with the command in
+  [Model and training](#model-and-training); the run log is
+  `results/train_fruit-rfdetr-m-v2.json`.
+- The project runs **without retraining** on the default path. The fine-tune is an
+  optional accuracy upgrade.
+
 The first detection loads the detector weights; with the default model it also
 loads the pear classifier. Model assets and the full app guide are in
 [app/README.md](app/README.md).
 
-## What the app does
+## Project structure
 
-- single photo: load, detect, show boxes with class and confidence, count each class;
-- batch: pass a folder or a CSV with image paths, get a CSV with detections back;
-- save a scene (image, timestamp, model, threshold, detections) to SQLite;
-- history survives restarts and can be exported to CSV or JSON;
-- optional KBJU card per fruit, with the source and per-100 g basis stated in the UI.
+```text
+app/            PyQt app, CLI, SQLite history, Ollama card
+                app/config.py  model/threshold/env configuration
+                app/db.py      SQLite scenes and cached KBJU cards
+datasets/       download, merge, split, hard mining, fine-tune builders
+leaderboard/    adapters, metrics, threshold tuning, ensembles, verifier
+                run.py         model sweep + threshold tuning
+                eval_submission.py  submission-set evaluation
+notebooks/      one notebook per stage (01, 02, 03, 04)
+train/          RF-DETR fine-tuning and result-rebuild scripts
+docs/           benchmark, fine-tune, provenance, organiser notes
+data/           raw and generated data (mostly gitignored)
+                fruitbench/annotations/  committed COCO splits and views
+                submission/              committed manifest and labels
+results/        committed leaderboards/JSON; raw predictions gitignored
+tests/          metric, holdout, submission and app checks
+```
 
-## The internal benchmark
+Configuration is environment-based (`app/config.py`): `FRUIT_MODEL` (default
+`rfdetr-s`), `FRUIT_PEARFIX` (auto-off for `-ft`), `FRUIT_DB`
+(`data/app/history.sqlite`), `OLLAMA_URL`, `OLLAMA_MODEL`. Batch output goes to
+`fruit_results/detections.csv` and `detections_summary.csv`.
+
+Dependencies: `requirements.txt` for the app and benchmark,
+`requirements-train.txt` for fine-tuning. The exact tested versions are listed in
+[Install and run](#install-and-run).
+
+## Data and benchmark
 
 The product needs one detector that is accurate on four classes, honest on scenes
 without fruit, and good enough on difficult boxes. Public leaderboards do not answer
@@ -123,7 +270,7 @@ use it. `test` is frozen:
 pear640 is split by capture group, not by frame, so neighbouring orchard frames
 never land on both sides.
 
-### 200-photo submission set
+### Required 200-photo set
 
 The task requires a **200-photo set** with the following minimums:
 
@@ -251,6 +398,8 @@ Each adapter keeps its native preprocessing. Ultralytics letterboxes, Grounding 
 uses its text prompt, RF-DETR/D-FINE use their own transforms. Forcing a shared
 resize would measure the harness instead of the model.
 
+## Model and training
+
 ### Candidates
 
 | Model | Why it is here | Licence | Status |
@@ -269,7 +418,44 @@ RT-DETR-L was tried through Ultralytics 8.3.67 and produced wrong classes and
 normalised boxes even on the standard bus image, so it is excluded until that
 integration is fixed.
 
-### Current results
+### Fine-tune
+
+**Approach.** Fine-tune RF-DETR-M (Apache 2.0) from the COCO checkpoint
+`rfdetr-m-coco`. The classification head is re-initialised for four classes; the
+rest of the 33.3M-parameter network adapts to fruit. No closed external service is
+used at inference.
+
+**Fine-tune run** (`results/train_fruit-rfdetr-m-v2.json`):
+
+| Parameter | Value |
+| --- | --- |
+| Initial weights | `rfdetr-m-coco` (COCO RF-DETR-M) |
+| Final weights | `runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth` |
+| Data | `data/finetune_sub` (4,200 train / 500 monitoring-val) |
+| Epochs | 4 |
+| Batch / accumulation | 2 × 2 (effective 4) |
+| Learning rate | 1e-4 |
+| Training resolution | 672 px (multi-scale), 576 px inference |
+| Precision / seed | AMP 16-bit / 0 |
+| GPU / wall time | GTX 1660 Ti 6 GB / ~3 h 40 min |
+
+```bash
+pip install -r requirements-train.txt
+python datasets/build_finetune_subset.py --images 4200 --val 500
+python train/finetune_rfdetr.py \
+    --model rfdetr-m-coco --data data/finetune_sub/data.yaml \
+    --epochs 4 --batch-size 2 --grad-accum 2 --img-size 512 \
+    --workers 2 --name fruit-rfdetr-m-v2
+python leaderboard/run.py --models rfdetr-m-ft
+```
+
+The confidence threshold is tuned on `val_tune` and frozen at **0.41** for all
+reported holdout numbers. The 200-photo submission-set run (8 epochs, weaker by
+design) and its log are described in [docs/finetune.md](docs/finetune.md).
+
+## Quality check
+
+### Internal balanced holdout
 
 Overall frozen test, threshold tuned on `val_tune`. Here `_3` means the three
 COCO classes (apple, banana, orange) and `_4` means all four classes, pear
@@ -375,6 +561,44 @@ and the best pear AP under occlusion.
 | rfdetr-s+pearfix-emb | 0.430 | 0.520 | 0.474 | 0.069 | 0.337 |
 | rfdetr-m | 0.440 | 0.538 | 0.403 | 0.061 | 0.000 |
 
+### Results on the 200-photo set
+
+The required 200-photo set is in `data/submission` (150 train / 50 validation,
+40 empty frames overall, class minimums met). Per the organisers' chat
+clarification, the photos may be public with attribution, so this set is built
+from the public sources and is **not claimed as our own capture**; every row of
+`data/submission/manifest.csv` names the source and licence.
+
+The shipping model was **not trained on this set**, so its 50-frame validation part
+is a clean out-of-sample check at the frozen confidence 0.41:
+
+| Split | Images | Boxes | mAP50 | mAP50:95 | Macro F1 | apple F1 | banana F1 | orange F1 | pear F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| val | 50 | 296 | 0.280 | 0.171 | 0.422 | 0.664 | 0.465 | 0.316 | 0.241 |
+
+```bash
+python leaderboard/eval_submission.py --model rfdetr-m-ft --split val
+```
+
+The result is `results/submission_val_rfdetr-m-ft.json`. The separate 8-epoch run
+on the 150-frame train part is `results/train_submission-rfdetr-m.json` plus its
+log; its own 50-frame validation peaks at 0.146 mAP50. That model is not shipped —
+it exists to satisfy the "at least one training run on the set" requirement and to
+document the pipeline on a deliberately small sample.
+
+### Organizer set
+
+The 100-photo organiser set opens two hours before the defence, so it has no
+numbers yet. The frozen submission is tag `v1.0`: weights, preprocessing and the
+confidence threshold **0.41** are fixed before the set is opened. Nothing is tuned
+on it.
+
+When the set and its format are provided, the run is a prediction-only pass at
+threshold 0.41 (the same `get_boxes` path as `leaderboard/run.py`, with a small
+adapter for the organiser file format), followed by the metric script on their
+reference annotation. No training, threshold search or manual correction is done.
+The organisers announce the exact file format in advance.
+
 ### What the numbers say
 
 The four-class fine-tune is the clear winner: **0.675 mAP50_4**, **0.645 macro
@@ -418,7 +642,7 @@ entirely. A weighted ensemble was prototyped in `ensemble_tune.py` but is not in
 the shipping table: the coordinate-ascent search was too slow to finish reliably
 overnight, and the fine-tune already dominates every four-class view.
 
-### Reproduce
+## Reproduce
 
 ```bash
 pip install -r requirements.txt
@@ -444,6 +668,12 @@ python train/finetune_rfdetr.py --data data/finetune_sub/data.yaml \
     --epochs 4 --batch-size 2 --grad-accum 2 --img-size 512 \
     --name fruit-rfdetr-m-v2
 python leaderboard/run.py --models rfdetr-m-ft
+# optional experiments (reported, not in the shipping table)
+python leaderboard/box_verifier.py build
+python leaderboard/box_verifier.py embed
+python leaderboard/box_verifier.py train
+python leaderboard/box_verifier.py evaluate --model rfdetr-m
+python leaderboard/eval_submission.py --model rfdetr-m-ft --split val
 # derived tables, slices, occluded view, tests
 powershell -ExecutionPolicy Bypass -File train/rebuild_results.ps1
 jupyter lab notebooks/01_dataset.ipynb
@@ -474,6 +704,77 @@ in `docs/benchmark.md`: apple has 1,210 boxes, banana 1,200, orange 1,201 and pe
 | grounding-dino-t | 0.504 | 0.590 | 0.388 | 0.005 | 0.610 | 0.593 | 0.304 | 0 |
 | dfine-s | 0.454 | 0.581 | 0.456 | 0 | 0.453 | 0.594 | 0.441 | 0 |
 
+## Tests and checks
+
+Run the full suite:
+
+```bash
+python -m pytest tests -q
+# 23 passed in ~4 s
+```
+
+| Test file | What it checks |
+| --- | --- |
+| `tests/test_metrics.py` | IoU, NMS, per-class P/R/F1, AP and MAE on hand-built cases |
+| `tests/test_holdout.py` | test is disjoint from train/val/dev; hard/empty/val_tune are sub-views; dHash audit has no distance ≤ 8 |
+| `tests/test_submission.py` | 200 photos, 150/50 split, 40 empty frames, per-class minimums |
+| `tests/test_app.py` | pipeline NMS/counts, SQLite history round-trip, batch CSV, KBJU JSON parsing, offscreen UI shell |
+
+Additional checks that are not unit tests:
+
+- `datasets/holdout_audit.py` writes `annotations/holdout_audit.json`: 0 filename
+  and group overlap, minimum dHash distance 10 across 44.8M comparisons;
+- `leaderboard/eval_submission.py` re-runs the shipping model on the 200-photo
+  validation part and writes `results/submission_val_rfdetr-m-ft.json`;
+- the CLI smoke run in [Demo and limitations](#demo-and-limitations) exercises the
+  real checkpoint end to end.
+
+## Demo and limitations
+
+The desktop window (Russian UI): image preview with boxes, per-class counters,
+detection table, and the optional KBJU panel.
+
+![Application window](docs/app_screenshot.png)
+
+Detection examples at the frozen threshold 0.41, produced by `rfdetr-m-ft` on four
+held-out test scenes:
+
+![Four detection examples](docs/demo_detection.jpg)
+
+A real CLI run (two bananas in one photo):
+
+```bash
+FRUIT_MODEL=rfdetr-m-ft python -m app.cli image photo.jpg
+```
+
+```text
+apple: 0  banana: 2  orange: 0  pear: 0
+banana 0.979 [1.94, 22.36, 626.23, 395.32]
+banana 0.870 [6.91, 390.72, 623.7, 617.22]
+```
+
+**Known limitations**
+
+- Orange is the weakest class (F1 0.416, AP50 0.424); small and tightly packed
+  oranges are the main failure mode and the main source of empty-scene false
+  positives.
+- Pear AP50 0.94 is driven by orchard/table scenes from gtekx9 and pear640. The
+  handful of LVIS pear boxes are still near zero, so "pear in any context" is not
+  solved.
+- The model is trained on public data, not on the organisers' hidden set. A scene
+  with unusual lighting, packaging or a different fruit variety can fail.
+- One global threshold is used for everything. Per-class thresholds add +0.012
+  macro F1 on the fine-tune but would break comparability; they are a product
+  option, not a reported result.
+- The 200-photo set is public data with attribution (allowed by the organisers'
+  clarification), not team-captured photos; it is not presented as our own.
+- Latency (61 ms/image) is measured on a GTX 1660 Ti and is not comparable across
+  machines.
+
+Concrete failure cases, hard training images and occluded scenes are analysed in
+[docs/hard_examples.md](docs/hard_examples.md); the pear/apple confusion is broken
+down in [docs/pear_analysis.md](docs/pear_analysis.md).
+
 ## Documentation
 
 | Document | What is inside |
@@ -492,23 +793,9 @@ in `docs/benchmark.md`: apple has 1,210 boxes, banana 1,200, orange 1,201 and pe
 | [app/README.md](app/README.md) | PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, configuration and limits. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
-| [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune data inspection, training curves and holdout comparison. |
+| [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune notes: data inspection, training command and holdout comparison (not executed; the run log and metrics are committed). |
 | [notebooks/04_pear_classifier.ipynb](notebooks/04_pear_classifier.ipynb) | Executed pear-rescue baseline: frozen-embedding and statistical crop classifiers, plus the detector+postprocess comparison. |
 | [train/README.md](train/README.md) | RF-DETR fine-tuning, hard-pool building and the exact training command. |
-
-## Repository
-
-```
-app/            PyQt app, CLI, SQLite history, Ollama card
-datasets/       download, merge, split, hard mining, fine-tune builders
-leaderboard/    adapters, metrics, threshold tuning, ensembles, verifier
-notebooks/      one executed notebook per stage
-train/          RF-DETR fine-tuning and result-rebuild scripts
-docs/           benchmark, fine-tune, provenance, organiser notes
-data/           generated data, ignored except annotations and manifests
-results/        committed leaderboards/JSON; raw predictions ignored
-tests/          metric, split and app checks
-```
 
 ## Status
 
@@ -530,9 +817,18 @@ tests/          metric, split and app checks
 - [x] PyQt app with single-image, batch folder/CSV, SQLite history and local Ollama card
 - [x] CLI (`python -m app.cli`) for scripted single-image and batch runs
 
-## Data, annotation and licences
+## Participants and sources
 
-**No image or box in the current benchmark is ours.** All current images and
+**Participation:** single participant (GitHub `Icold21`). Contribution: the
+problem framing, benchmark protocol, data selection/remapping, split and dHash
+audit, the zero-shot and fine-tune runs, the PyQt app, tests and documentation.
+
+**External components:** RF-DETR / D-FINE / Grounding DINO / OWLv2 weights and code
+(Apache 2.0), PyTorch, torchvision, transformers, peaceofcake, PyQt6, pycocotools,
+scikit-learn, Ollama (`qwen3.5:4b` for the optional card). No external closed
+detector is used at inference.
+
+**Data:** no image or box in the current benchmark is ours. All current images and
 original boxes come from the public datasets in the table above. The team built the
 protocol, the remapping, the split and the evaluation, not the photos or the
 original annotation. Exact provenance is in
@@ -552,3 +848,21 @@ Each source licence is recorded in `docs/benchmark.md`, in
 wording rules and the local-detection question are in
 [docs/organizer_notes.md](docs/organizer_notes.md). The product runs detection
 locally; it does not call an external closed detector.
+
+## Submission
+
+- **Frozen version:** git tag **`v1.0`** (the tag points at the commit that
+  contains this README). The working tree contains the same code, results and
+  configuration used for the reported runs.
+- **Weights:** the shipping fine-tune is
+  `runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth`, excluded from git
+  because of its size. It is rebuilt exactly by the command in
+  [Model and training](#model-and-training) and logged in
+  `results/train_fruit-rfdetr-m-v2.json`. The app's default path (RF-DETR-S) needs
+  no manual weights: they are fetched automatically. The project therefore starts
+  without retraining.
+- **Results:** `results/leaderboard*.csv`, `results/tables.md`, the per-model JSON
+  files and `results/submission_val_rfdetr-m-ft.json`.
+- **Presentation and run artifacts:** the slide deck and the organiser-run
+  predictions are submitted through the organisers' disk form; this repository is
+  the code, data split, weights recipe and evidence behind them.
