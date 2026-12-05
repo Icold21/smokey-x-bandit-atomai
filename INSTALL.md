@@ -106,6 +106,11 @@ The script downloads:
 | `last_ema.pth` | `runs/rfdetr/fruit-rfdetr-m-v2/last_ema.pth` | ~127 MB |
 | `pearfix_emb.joblib` | `app/assets/pearfix_emb.joblib` | 15 KB |
 
+The repository also has the class-balanced 2-epoch run under `bal2/`
+(`bal2/checkpoint_best_total.pth`, etc.). Download it with
+`python scripts/download_weights.py --variant bal2`; `--variant all` fetches
+both runs. The default download remains the shipping `v2` checkpoint.
+
 Direct links:
 
 - [checkpoint_best_total.pth](https://huggingface.co/Icold/fruit-lens-rfdetr-m/resolve/main/checkpoint_best_total.pth)

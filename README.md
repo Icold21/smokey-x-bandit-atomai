@@ -226,7 +226,8 @@ The four-class fine-tune is published on Hugging Face:
 **https://huggingface.co/Icold/fruit-lens-rfdetr-m**
 
 ```bash
-python scripts/download_weights.py
+python scripts/download_weights.py                 # shipping v2 checkpoint
+python scripts/download_weights.py --variant all   # v2 + balanced bal2
 # Windows without activating the venv: .\scripts\download_weights.ps1
 ```
 
