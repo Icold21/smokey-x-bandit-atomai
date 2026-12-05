@@ -1,0 +1,19 @@
+{
+ "name": "submission-rfdetr-m",
+ "model": "rfdetr-m-coco",
+ "data": "data/submission/data.yaml",
+ "epochs": 8,
+ "batch_size": 2,
+ "grad_accum_steps": 2,
+ "lr": 0.0001,
+ "img_size": 512,
+ "seed": 0,
+ "started": "2026-12-05T01:19:32.939429+00:00",
+ "finished": "2026-12-05T01:37:07.694426+00:00",
+ "output_dir": "runs\\rfdetr\\submission-rfdetr-m",
+ "checkpoints": [
+  "runs\\rfdetr\\submission-rfdetr-m\\checkpoint_best_ema.pth",
+  "runs\\rfdetr\\submission-rfdetr-m\\checkpoint_best_total.pth",
+  "runs\\rfdetr\\submission-rfdetr-m\\last_ema.pth"
+ ]
+}

@@ -151,7 +151,11 @@ val    50 images  10 empty  296 boxes  apple 125 banana 31  orange 93  pear 47
 
 All eight public sources are represented, the split is group-disjoint, and every
 image is hardlinked. Source and licence per photo are in
-`data/submission/manifest.csv`; the run log is `results/train_submission-yolo11m.json`.
+`data/submission/manifest.csv`. A full 8-epoch RF-DETR-M run on this set is kept
+as `results/train_submission-rfdetr-m.json` plus its log; its 50-image validation
+peaks at 0.146 mAP50, which is expected with 150 training frames. It demonstrates
+the required pipeline; the shipping model uses the larger expanded pool instead
+(see [docs/finetune.md](docs/finetune.md)).
 
 Public fruit datasets overlap. The same stock photo can appear in another source's
 train split. Dropping the test copy would silently shrink the benchmark, so the test
@@ -514,7 +518,7 @@ tests/          metric and NMS checks
 - [x] expanded fine-tune pool (extra public sources, hard duplicates, banana cap)
 - [x] four-class RF-DETR-M fine-tune: 0.675 mAP50_4 / 0.645 macro F1_4, pear AP 0.941
 - [x] 200-photo submission set with a 150/50 split, 40 empty frames and class minimums
-- [ ] one fine-tuning run on the 200-photo submission set (the expanded pool was used instead)
+- [x] one fine-tuning run on the 200-photo submission set (8 epochs, saved weights/config/log)
 - [x] PyQt app with single-image, batch folder/CSV, SQLite history and local Ollama card
 - [x] CLI (`python -m app.cli`) for scripted single-image and batch runs
 
