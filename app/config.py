@@ -21,7 +21,9 @@ CACHE_PATH = DATA / "cards.json"
 # fine-tune is the strongest option once its checkpoint exists:
 #   FRUIT_MODEL=rfdetr-m-ft python -m app
 # It already has a pear head, so pearfix is off by default for it.
-MODEL_KEY = os.environ.get("FRUIT_MODEL", "rfdetr-s")
+_FINE_TUNE = ROOT / "runs" / "rfdetr" / "fruit-rfdetr-m-v2" / "checkpoint_best_total.pth"
+MODEL_KEY = os.environ.get("FRUIT_MODEL") or (
+    "rfdetr-m-ft" if _FINE_TUNE.exists() else "rfdetr-s")
 # Four-class fine-tunes already have a pear head; pearfix would overwrite it.
 _FOUR_CLASS = {"rfdetr-m-ft", "rfdetr-m-bal2"}
 _default_pearfix = "0" if (MODEL_KEY.endswith("-ft") or MODEL_KEY in _FOUR_CLASS) else "1"

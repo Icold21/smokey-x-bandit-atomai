@@ -56,7 +56,9 @@ falls back to TF-IDF + fruit-keyword retrieval.
 
 ### Model
 
-The zero-setup default is **RF-DETR-S + pearfix-emb** (Apache 2.0):
+If the fine-tune checkpoint is present (the installer ships it), the app selects
+**rfdetr-m-ft** automatically. Without it, the zero-setup fallback is
+**RF-DETR-S + pearfix-emb** (Apache 2.0):
 
 - confidence threshold from `results/rfdetr-s.json`;
 - pear threshold from `results/rfdetr-s+pearfix-emb.json`;

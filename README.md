@@ -29,9 +29,10 @@ on the local machine; only public model weights are downloaded on first use.
 
 The shipping detector is **rfdetr-m-ft**, a four-class RF-DETR-M fine-tune
 (Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear AP50 0.941 and 0.274
-empty-scene false positives per image on the frozen holdout. The zero-setup
-default is RF-DETR-S + `pearfix`, which needs no training run; the fine-tune is
-an optional accuracy upgrade, downloadable from
+empty-scene false positives per image on the frozen holdout. The installer ships
+that checkpoint and uses it automatically. On a clean checkout without the
+checkpoint the app falls back to RF-DETR-S + `pearfix`, so there is still a
+zero-setup path; the fine-tune is downloadable from
 [Hugging Face](https://huggingface.co/Icold/fruit-lens-rfdetr-m). Details:
 [Quality check](#quality-check) and [docs/finetune.md](docs/finetune.md).
 
