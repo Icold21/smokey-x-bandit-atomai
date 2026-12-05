@@ -6,10 +6,10 @@ from pathlib import Path
 from PyQt6.QtCore import QSettings, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QSpinBox,
-    QSplitter, QTabWidget, QTableWidget, QTableWidgetItem, QTextBrowser,
-    QVBoxLayout, QWidget,
+    QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame,
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
+    QPushButton, QSpinBox, QSplitter, QTabWidget, QTableWidget,
+    QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget,
 )
 
 from app import config
@@ -86,6 +86,22 @@ class ModelsWorker(QThread):
             self.failed.emit(f"{type(exc).__name__}: {exc}")
 
 
+class PdfImportWorker(QThread):
+    done = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+
+    def run(self):
+        try:
+            from app.pdf_recipes import import_pdf
+            self.done.emit(import_pdf(self.path))
+        except Exception as exc:
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
 class RecipeWorker(QThread):
     done = pyqtSignal(object)
     failed = pyqtSignal(str)
@@ -104,9 +120,31 @@ class RecipeWorker(QThread):
             self.failed.emit(f"{type(exc).__name__}: {exc}")
 
 
+CLASS_COLOR = {
+    "apple": "#dc2626",
+    "banana": "#ca8a04",
+    "orange": "#ea580c",
+    "pear": "#16a34a",
+}
+SOURCE_RU = {
+    "team-authored": "наша подборка",
+    "public-domain": "общественное достояние",
+    "user-pdf": "ваша PDF-книга",
+}
+
+
 def counts_text(counts):
     parts = [f"{config.CLASS_RU[c]}: {counts.get(c, 0)}" for c in config.CLASSES]
     return "   ".join(parts)
+
+
+def counts_html(counts):
+    parts = [
+        "<span style='color:{};font-size:17px'>●</span> {} <b>{}</b>".format(
+            CLASS_COLOR[c], config.CLASS_RU[c], counts.get(c, 0))
+        for c in config.CLASSES
+    ]
+    return "&nbsp;&nbsp;&nbsp;&nbsp;".join(parts)
 
 
 def card_html(payload, counts):
@@ -138,13 +176,14 @@ def recipes_html(payload, counts):
     queries = payload.get("queries") or []
     if not results:
         return ("<p><b>Найдено:</b> {}</p><p>{}</p>".format(
-            html.escape(counts_text(counts)),
+            counts_html(counts),
             html.escape(str(payload.get("message", "Подходящих рецептов не нашлось.")))))
 
     parts = [
-        "<p><b>Найдено:</b> {}</p>".format(html.escape(counts_text(counts))),
-        "<p><b>Поисковые запросы:</b> {}</p>".format(
-            html.escape("; ".join(str(q) for q in queries))),
+        "<p style='margin:0 0 4px 0'><b>Найдено:</b> {}</p>".format(
+            counts_html(counts)),
+        "<p style='color:#64748b;margin:0 0 12px 0'><b>Поисковые запросы:</b> "
+        "{}</p>".format(html.escape("; ".join(str(q) for q in queries))),
     ]
     for i, recipe in enumerate(results, start=1):
         missing = recipe.get("missing") or []
@@ -152,29 +191,57 @@ def recipes_html(payload, counts):
         if missing:
             missing_html = ("<p style='color:#b45309'><b>Не хватает:</b> {}</p>"
                             .format(html.escape(", ".join(str(x) for x in missing))))
+        ingredients = "".join("<li>{}</li>".format(html.escape(str(x)))
+                              for x in recipe.get("ingredients", []))
         steps = "".join("<li>{}</li>".format(html.escape(str(s)))
                         for s in recipe.get("steps", []))
+        time_text = (f"{recipe['time_min']} мин"
+                     if recipe.get("time_min") else "—")
+        fruits = ", ".join(
+            "<span style='color:{}'>{}</span>".format(
+                CLASS_COLOR.get(str(x), "#334155"),
+                html.escape(config.CLASS_RU.get(str(x), str(x))))
+            for x in recipe.get("fruits", []))
+        source_key = str(recipe.get("source", ""))
+        source = recipe.get("source_title") or SOURCE_RU.get(source_key) or source_key
+        source_html = ""
+        if source:
+            meta = [str(source)]
+            if recipe.get("source_year"):
+                meta.append(str(recipe["source_year"]))
+            license_key = str(recipe.get("license", ""))
+            if license_key == "public-domain":
+                meta.append("public domain")
+            elif license_key == "user-provided":
+                meta.append("личная копия")
+            elif license_key and license_key != "team-authored":
+                meta.append(license_key)
+            source_html = ("<p style='color:#64748b;margin-bottom:0'>"
+                           "<b>Источник:</b> {}</p>".format(
+                               html.escape(" · ".join(meta))))
         parts.append(
-            "<hr><h3>{}. {}</h3>"
-            "<p><b>Фрукты:</b> {} &nbsp; <b>Время:</b> {} мин &nbsp; "
-            "<b>Порции:</b> {}</p>"
+            "<table width='100%' cellspacing='0' cellpadding='12' "
+            "bgcolor='#f8fafc'><tr><td>"
+            "<h3 style='margin-top:0;margin-bottom:6px'>{}. {}</h3>"
+            "<p style='color:#475569;margin-top:0'><b>Фрукты:</b> {} &nbsp;·&nbsp; "
+            "<b>Время:</b> {} &nbsp;·&nbsp; <b>Порции:</b> {}</p>"
             "<p><b>Почему подходит:</b> {}</p>{}"
-            "<p><b>Ингредиенты:</b> {}</p><ol>{}</ol>".format(
+            "<p style='margin-bottom:2px'><b>Ингредиенты</b></p><ul>{}</ul>"
+            "<p style='margin-bottom:2px'><b>Приготовление</b></p><ol>{}</ol>{}"
+            "</td></tr></table><p></p>".format(
                 i, html.escape(str(recipe.get("title", ""))),
-                html.escape(", ".join(config.CLASS_RU.get(str(x), str(x))
-                                      for x in recipe.get("fruits", []))),
-                html.escape(str(recipe.get("time_min", "—"))),
-                html.escape(str(recipe.get("servings", "—"))),
+                fruits,
+                html.escape(time_text),
+                html.escape(str(recipe.get("servings") or "—")),
                 html.escape(str(recipe.get("why", ""))), missing_html,
-                html.escape(", ".join(str(x) for x in recipe.get("ingredients", []))),
-                steps))
+                ingredients, steps, source_html))
     return "".join(parts)
 
 
 class MainWindow(QMainWindow):
     def __init__(self, db_path=None):
         super().__init__()
-        self.setWindowTitle("Fruit detector — локальный детектор фруктов")
+        self.setWindowTitle("Fruit Lens — детектор фруктов и рецептов")
         self.resize(1180, 760)
         self.db = HistoryDB(db_path or config.DB_PATH)
         self.settings = QSettings("SmokeyXBandit", "FruitDetector")
@@ -189,12 +256,29 @@ class MainWindow(QMainWindow):
 
     # ---------- layout ----------
     def _build(self):
+        central = QWidget()
+        central.setObjectName("Central")
+        lay = QVBoxLayout(central)
+        lay.setContentsMargins(14, 12, 14, 12)
+        lay.setSpacing(10)
+
+        header = QHBoxLayout()
+        title = QLabel("Fruit Lens")
+        title.setObjectName("AppTitle")
+        subtitle = QLabel("Фото фруктов → рецепты · КБЖУ · история")
+        subtitle.setObjectName("AppSubtitle")
+        header.addWidget(title)
+        header.addWidget(subtitle)
+        header.addStretch(1)
+        lay.addLayout(header)
+
         tabs = QTabWidget()
         tabs.addTab(self._detect_tab(), "Детекция")
         tabs.addTab(self._recipe_tab(), "Рецепты")
         tabs.addTab(self._history_tab(), "История")
         self.tabs = tabs
-        self.setCentralWidget(tabs)
+        lay.addWidget(tabs, 1)
+        self.setCentralWidget(central)
         self.statusBar().showMessage("Готов. Модель загрузится при первом запуске.")
 
     def _detect_tab(self):
@@ -222,7 +306,7 @@ class MainWindow(QMainWindow):
         self.image_label.setStyleSheet("background:#14161a; color:#8b93a1;")
         root.addWidget(self.image_label, 1)
 
-        self.counts_label = QLabel(counts_text({}))
+        self.counts_label = QLabel(counts_html({}))
         self.counts_label.setStyleSheet("font-size:15px; font-weight:600; padding:4px;")
         root.addWidget(self.counts_label)
 
@@ -230,6 +314,10 @@ class MainWindow(QMainWindow):
         self.table.setHorizontalHeaderLabels(
             ["Класс", "Уверенность", "x1", "y1", "x2", "y2"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setAlternatingRowColors(True)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setMaximumHeight(190)
         root.addWidget(self.table)
 
@@ -286,6 +374,8 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.recipe_model, 2)
         self.btn_models = QPushButton("Обновить модели")
         bar.addWidget(self.btn_models)
+        self.btn_pdf = QPushButton("Загрузить PDF-книгу")
+        bar.addWidget(self.btn_pdf)
         lay.addLayout(bar)
 
         ask = QHBoxLayout()
@@ -331,9 +421,47 @@ class MainWindow(QMainWindow):
             self.recipe_status.setText(f"Книга рецептов не загрузилась: {exc}")
 
         self.btn_models.clicked.connect(self._refresh_recipe_models)
+        self.btn_pdf.clicked.connect(self._import_recipe_pdf)
         self.btn_find_recipe.clicked.connect(self._find_recipes)
         self.recipe_url.editingFinished.connect(self._refresh_recipe_models)
         return page
+
+    def _import_recipe_pdf(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "PDF-книга рецептов", str(config.ROOT), "PDF (*.pdf)")
+        if not path:
+            return
+        self.recipe_status.setText("Разбираю PDF и добавляю фруктовые рецепты…")
+        self.btn_pdf.setEnabled(False)
+        worker = PdfImportWorker(path)
+
+        def done(result):
+            recipes, merged = result
+            self._recipe_store = RecipeStore()
+            self._recipe_index = RecipeIndex(self._recipe_store)
+            self.btn_pdf.setEnabled(True)
+            if not recipes:
+                self.recipe_status.setText(
+                    "В PDF не найдено фруктовых рецептов. Нужны страницы с "
+                    "ингредиентами и шагами, где упомянуты яблоко, банан, "
+                    "апельсин или груша.")
+                return
+            titles = ", ".join(r["title"] for r in recipes[:4])
+            self.recipe_status.setText(
+                f"Из PDF добавлено {len(recipes)} рецептов; всего в книге "
+                f"{len(self._recipe_store)}. {titles}")
+            self.recipe_view.setHtml(
+                "<h3>PDF импортирован</h3><p>Добавлено рецептов: <b>{}</b>. "
+                "Всего в локальной книге: <b>{}</b>.</p><ul>{}</ul>".format(
+                    len(recipes), len(self._recipe_store),
+                    "".join("<li>{}</li>".format(html.escape(r["title"]))
+                            for r in recipes[:12])))
+
+        def failed(message):
+            self.btn_pdf.setEnabled(True)
+            self._error(message)
+
+        self._run(worker, done, failed)
 
     def _refresh_recipe_models(self):
         url = self.recipe_url.text().strip() or config.OLLAMA_URL
@@ -371,7 +499,7 @@ class MainWindow(QMainWindow):
         self._recipe_counts = dict(counts)
         total = sum(counts.values())
         if total:
-            self.recipe_info.setText("Текущая сцена: " + counts_text(counts) +
+            self.recipe_info.setText("Текущая сцена: " + counts_html(counts) +
                                      ". Можно подбирать рецепт.")
         else:
             self.recipe_info.setText(
@@ -439,6 +567,8 @@ class MainWindow(QMainWindow):
         self.history_table.setSelectionBehavior(
             QTableWidget.SelectionBehavior.SelectRows)
         self.history_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.history_table.verticalHeader().setVisible(False)
+        self.history_table.setAlternatingRowColors(True)
         lay.addWidget(self.history_table, 2)
 
         bottom = QHBoxLayout()
@@ -553,7 +683,7 @@ class MainWindow(QMainWindow):
             return
         self._pixmap = self._show_pixmap(self.image_label, result.path, result.detections)
         self._fill_table(self.table, result.detections)
-        self.counts_label.setText(counts_text(result.counts))
+        self.counts_label.setText(counts_html(result.counts))
         self._update_recipe_counts(result.counts)
         state = "пусто" if result.empty else f"{sum(result.counts.values())} объектов"
         self.statusBar().showMessage(
@@ -715,18 +845,47 @@ class MainWindow(QMainWindow):
         self.refresh_history()
 
 
+APP_STYLE = """
+        QWidget { font-family: 'Segoe UI', Arial; font-size: 13px; color: #1f2937; }
+        QWidget#Central { background: #f3f6fb; }
+        QLabel#AppTitle { font-size: 23px; font-weight: 700; color: #0f172a; }
+        QLabel#AppSubtitle { color: #64748b; font-size: 12px; padding-left: 8px;
+                             padding-top: 8px; }
+        QTabWidget::pane { border: 1px solid #dbe2ea; border-radius: 10px;
+                           background: #ffffff; top: -1px; }
+        QTabBar::tab { background: transparent; color: #64748b; padding: 8px 18px;
+                       margin-right: 2px; border-radius: 8px; }
+        QTabBar::tab:selected { background: #e0ecff; color: #1d4ed8; font-weight: 600; }
+        QTabBar::tab:hover:!selected { background: #eef2f7; }
+        QPushButton { padding: 7px 13px; border-radius: 8px; background: #2563eb;
+                      color: white; border: none; font-weight: 600; }
+        QPushButton:hover { background: #1d4ed8; }
+        QPushButton:pressed { background: #1e40af; }
+        QPushButton:disabled { background: #cbd5e1; color: #64748b; }
+        QLineEdit, QComboBox, QSpinBox { background: white; border: 1px solid #cbd5e1;
+                      border-radius: 7px; padding: 6px 9px; min-height: 20px; }
+        QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #2563eb; }
+        QTableWidget { background: white; border: 1px solid #dbe2ea;
+                       border-radius: 8px; gridline-color: #eef2f7;
+                       alternate-background-color: #f8fafc; }
+        QHeaderView::section { background: #f1f5f9; color: #334155; padding: 7px;
+                       border: none; border-bottom: 1px solid #dbe2ea;
+                       font-weight: 600; }
+        QTextBrowser { background: white; border: 1px solid #dbe2ea;
+                       border-radius: 8px; padding: 8px; }
+        QSplitter::handle { background: #e2e8f0; width: 6px; }
+        QStatusBar { background: #0f172a; color: #e2e8f0; }
+"""
+
+
+def apply_style(app):
+    app.setStyle("Fusion")
+    app.setStyleSheet(APP_STYLE)
+
+
 def main():
     app = QApplication(sys.argv)
-    app.setStyle("Fusion")
-    app.setStyleSheet("""
-        QWidget { font-family: 'Segoe UI', Arial; font-size: 13px; }
-        QPushButton { padding: 6px 12px; border-radius: 6px; background: #2b6cb0;
-                      color: white; border: none; }
-        QPushButton:hover { background: #2c5282; }
-        QPushButton:disabled { background: #718096; }
-        QTableWidget { gridline-color: #cbd5e0; }
-        QHeaderView::section { background: #edf2f7; padding: 4px; border: none; }
-    """)
+    apply_style(app)
     win = MainWindow()
     win.show()
     sys.exit(app.exec())

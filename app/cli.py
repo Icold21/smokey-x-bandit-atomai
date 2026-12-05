@@ -37,7 +37,24 @@ def main(argv=None):
     recipe.add_argument("--url", default=None)
     recipe.add_argument("--json", action="store_true")
 
+    imp = sub.add_parser("import-recipes")
+    imp.add_argument("path", help="PDF cookbook to parse")
+    imp.add_argument("--json", action="store_true")
+
     args = p.parse_args(argv)
+
+    if args.cmd == "import-recipes":
+        from app.pdf_recipes import import_pdf
+        recipes, merged = import_pdf(args.path)
+        if args.json:
+            print(json.dumps({"added": len(recipes), "total": len(merged),
+                              "recipes": recipes}, ensure_ascii=False, indent=1))
+        else:
+            print(f"added {len(recipes)} recipes; total {len(merged)}")
+            for r in recipes[:20]:
+                print("  -", r["title"])
+        return 0
+
     pipeline = FruitPipeline()
 
     if args.cmd == "recipe":

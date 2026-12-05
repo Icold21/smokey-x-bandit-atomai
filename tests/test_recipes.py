@@ -1,8 +1,11 @@
 """Tests for the local recipe RAG layer."""
+import pytest
+
 from app.recipes import (
     FRUIT_STEMS, RecipeClient, RecipeIndex, RecipeStore, find_recipes,
     fruit_hits, missing_fruits,
 )
+from app.pdf_recipes import import_pdf, parse_pdf
 
 
 def test_recipe_corpus_is_valid():
@@ -14,7 +17,7 @@ def test_recipe_corpus_is_valid():
         assert recipe["title"] and recipe["ingredients"] and recipe["steps"]
         assert recipe["fruits"]
         assert set(recipe["fruits"]) <= set(FRUIT_STEMS)
-        assert recipe["source"] == "team-authored"
+        assert recipe["source"] in {"team-authored", "public-domain", "user-pdf"}
 
 
 def test_keyword_prefilter_keeps_fruit_matches():
@@ -62,6 +65,38 @@ def test_find_recipes_with_fake_llm():
     assert payload["model"] == "fake-qwen"
     assert payload["results"]
     assert payload["results"][0]["why"] == "тестовое объяснение"
+
+
+def test_pdf_import(tmp_path):
+    pytest.importorskip("reportlab")
+    from reportlab.pdfgen import canvas
+
+    pdf = tmp_path / "book.pdf"
+    c = canvas.Canvas(str(pdf))
+    c.drawString(72, 760, "Apple Pancakes")
+    for i, line in enumerate(["Ingredients", "- 2 apples", "- 100 g flour",
+                              "Directions", "1. Mix the batter",
+                              "2. Fry the pancakes"]):
+        c.drawString(72, 730 - i * 16, line)
+    c.showPage()
+    c.drawString(72, 760, "Pear Salad")
+    for i, line in enumerate(["Ingredients", "- 2 pears", "- 50 g cheese",
+                              "Directions", "1. Slice the pears",
+                              "2. Add cheese"]):
+        c.drawString(72, 730 - i * 16, line)
+    c.showPage()
+    c.save()
+
+    recipes = parse_pdf(pdf)
+    assert len(recipes) == 2
+    assert recipes[0]["fruits"] == ["apple"]
+    assert recipes[1]["fruits"] == ["pear"]
+    assert recipes[0]["source"] == "user-pdf"
+
+    added, merged = import_pdf(pdf, tmp_path / "user_recipes.json")
+    assert len(added) == 2 and len(merged) == 2
+    again, merged2 = import_pdf(pdf, tmp_path / "user_recipes.json")
+    assert len(again) == 2 and len(merged2) == 2  # deduplicated by id
 
 
 def test_no_fruit_message():

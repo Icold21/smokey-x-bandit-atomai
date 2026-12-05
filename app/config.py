@@ -21,6 +21,10 @@ OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")
 # Local recipe RAG. Embeddings are optional: TF-IDF and fruit-keyword coverage
 # still work if sentence-transformers or its model cannot be loaded.
 RECIPE_PATH = Path(os.environ.get("FRUIT_RECIPES", ROOT / "data" / "recipes" / "recipes.json"))
+RECIPE_PUBLIC_PATH = Path(os.environ.get(
+    "FRUIT_RECIPES_PUBLIC", RECIPE_PATH.parent / "recipes_public_domain.json"))
+RECIPE_USER_PATH = Path(os.environ.get(
+    "FRUIT_RECIPES_USER", RECIPE_PATH.parent / "user_recipes.json"))
 RECIPE_CACHE = DATA / "recipe_embeddings.npz"
 RECIPE_EMBED_MODEL = os.environ.get(
     "FRUIT_RECIPE_EMBED_MODEL",

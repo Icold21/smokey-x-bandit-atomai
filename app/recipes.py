@@ -22,10 +22,10 @@ from app.llm import parse_json
 
 FRUIT_RU = {"apple": "яблоко", "banana": "банан", "orange": "апельсин", "pear": "груша"}
 FRUIT_STEMS = {
-    "apple": ("яблок",),
-    "banana": ("банан",),
-    "orange": ("апельсин", "цитрус", "мандарин"),
-    "pear": ("груш",),
+    "apple": ("яблок", "apple"),
+    "banana": ("банан", "banana"),
+    "orange": ("апельсин", "цитрус", "мандарин", "orange"),
+    "pear": ("груш", "pear"),
 }
 TOKEN_RE = re.compile(r"[а-яёa-z0-9]+", re.I)
 
@@ -63,6 +63,12 @@ class RecipeStore:
     def __init__(self, path=None):
         self.path = Path(path or config.RECIPE_PATH)
         self.recipes = json.loads(self.path.read_text(encoding="utf-8"))
+        known = {r["id"] for r in self.recipes}
+        for extra_path in (config.RECIPE_PUBLIC_PATH, config.RECIPE_USER_PATH):
+            if extra_path.exists():
+                extra = json.loads(extra_path.read_text(encoding="utf-8"))
+                self.recipes += [r for r in extra if r.get("id") not in known]
+                known |= {r["id"] for r in extra}
         self.by_id = {r["id"]: r for r in self.recipes}
 
     def __len__(self):
@@ -322,11 +328,14 @@ class RecipeClient:
             f"Кандидаты: {json.dumps(compact, ensure_ascii=False)}\n"
             f"Выбери до {top_n} лучших рецептов. Верни строго JSON: "
             '{"recipes": [{"id": "...", "why": "почему подходит", '
-            '"missing": ["чего не хватает"]}]}. '
+            '"missing": ["чего не хватает"], "title_ru": "название по-русски", '
+            '"ingredients_ru": ["..."], "steps_ru": ["..."]}]}. '
+            "Для английских исторических рецептов обязательно заполни title_ru, "
+            "ingredients_ru и steps_ru переводом; единицы и числа сохрани. "
             "Порядок — от лучшего к худшему."
         )
         try:
-            payload = self._generate(prompt, num_predict=700)
+            payload = self._generate(prompt, num_predict=1600)
             rows = payload.get("recipes") if isinstance(payload, dict) else None
             if isinstance(rows, list) and rows:
                 by_id = {h["recipe"]["id"]: h for h in candidates}
@@ -336,8 +345,13 @@ class RecipeClient:
                     if rid not in by_id:
                         continue
                     hit = by_id[rid]
+                    extra = {}
+                    for key in ("title_ru", "ingredients_ru", "steps_ru"):
+                        if row.get(key):
+                            extra[key] = row[key]
                     out.append(dict(hit, why=str(row.get("why", "")),
-                                    missing=[str(x) for x in row.get("missing", [])]))
+                                    missing=[str(x) for x in row.get("missing", [])],
+                                    **extra))
                 if out:
                     return out[:top_n]
         except Exception:
@@ -377,6 +391,11 @@ def find_recipes(store, index, client, counts, user_query="", top_k=5):
     results = []
     for hit in picked:
         recipe = dict(hit["recipe"])
+        for src, dst in (("title_ru", "title"),
+                         ("ingredients_ru", "ingredients"),
+                         ("steps_ru", "steps")):
+            if hit.get(src):
+                recipe[dst] = hit[src]
         recipe["why"] = hit.get("why", "")
         recipe["missing"] = hit.get("missing", [])
         recipe["score"] = hit.get("score", 0.0)

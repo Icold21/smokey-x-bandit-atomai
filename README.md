@@ -1,67 +1,101 @@
-# Fruit detector
+# Fruit Lens — local fruit detector and recipe assistant
 
-Hackathon product for finding apples, bananas, oranges and pears in photos. The user
-opens one image or a folder/CSV of images, sees boxes and per-class counts right
-away, saves a scene to a local database, and can reopen or export the history later.
+Fruit Lens is a local desktop recipe app: photograph fruit, see what is in the
+scene, and get recipes that use it. The user opens a photo, sees boxes and
+per-class counts, saves the scene to SQLite, and then asks for a recipe.
+Recipe search is a local RAG: the detected counts and the user's
+request go to a local Ollama model, which writes search queries; the app retrieves
+candidates from a local library and the model picks the best cards. The library
+ships with a curated Russian set, a public-domain historical corpus, and the user
+can import their own PDF cookbooks.
 
-The strongest model, and the shipping target, is **rfdetr-m-ft**, a four-class
-fine-tune of RF-DETR-M (Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear
-AP50 0.941 and 0.27 empty-scene false positives per image on the frozen holdout.
-The PyQt6 desktop app adds single-image and batch modes, SQLite history and an
-optional KBJU card from a local `qwen3.5:4b` through Ollama. No image or box is
-sent to an external detector API.
+No image, box or query is sent to a closed detector or recipe API. Everything runs
+on the local machine; only public model weights are downloaded on first use.
 
-**Main benchmark — frozen internal holdout** (2,288 images / 4,819 boxes,
-class-balanced test; threshold 0.41 tuned on `val_tune`):
+**Product at a glance**
 
-| mAP50_3 | mAP50_4 | mAP50:95_4 | Macro F1_4 | MAE | Pear AP50 | Empty FP/img | Latency |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.586 | 0.675 | 0.503 | 0.645 | 0.343 | 0.941 | 0.274 | 61 ms |
+| Surface | What the user gets |
+| --- | --- |
+| Single photo | boxes, class names, confidence, per-class counts |
+| Recipes | free-form request, top 1–20, local RAG, own PDF import |
+| KBJU | optional per-100 g card from local `qwen3.5:4b` |
+| History | SQLite, survives restarts, CSV/JSON export |
+| Batch | folder/CSV input, object and summary CSV, no LLM |
+| CLI | `image`, `folder`, `csv`, `recipe`, `import-recipes` |
 
-This holdout is the primary benchmark in the repository and the basis for every
-model decision. The required 200-photo set and the organisers' 100-photo set are
-reported separately as secondary checks.
+The shipping detector is **rfdetr-m-ft**, a four-class RF-DETR-M fine-tune
+(Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear AP50 0.941 and 0.274
+empty-scene false positives per image on the frozen holdout. The zero-setup
+default is RF-DETR-S + `pearfix`, which needs no training run; the fine-tune is
+an optional accuracy upgrade. Details: [Quality check](#quality-check) and
+[docs/finetune.md](docs/finetune.md).
 
-The app's zero-setup default is RF-DETR-S + `pearfix`, which needs no training
-run. To use the fine-tune, keep the checkpoint under
-`runs/rfdetr/fruit-rfdetr-m-v2` and start with:
+```bash
+pip install -r requirements.txt
+python -m app                 # desktop app
+python -m app.cli recipe photo.jpg --query "быстрый завтрак" --top 5
+python -m app.cli import-recipes book.pdf
+```
+
+For the fine-tune checkpoint:
 
 ```bash
 FRUIT_MODEL=rfdetr-m-ft python -m app
 # Windows PowerShell: $env:FRUIT_MODEL="rfdetr-m-ft"; python -m app
 ```
 
-## Idea and user
+## Product overview
 
-**Problem.** Fruit is still counted by hand in markets, kitchens, warehouses and
-photo archives. A detector that only draws boxes is not enough: the user needs the
-per-class count, a saved result, and a way to reopen or export it later.
+### What the user does
 
-**User.** A person who photographs fruit scenes and needs a quick, private count:
-a seller checking a delivery, a cook estimating stock, or a researcher labelling a
-photo set. The app is a local desktop tool, not a cloud service; no photo leaves the
-machine.
+- **Single photo:** JPEG/PNG, boxes with class and confidence, per-class counters.
+- **Recipe search:** type a request, choose 1–20 results, get cards with a reason,
+  missing ingredients, steps and the book source; import a PDF cookbook.
+- **KBJU:** optional local card per 100 g, with source and serving basis.
+- **History:** saved scenes survive restarts; export one scene or the whole history.
+- **Batch:** folder or CSV → object CSV + per-image summary CSV; no LLM calls.
 
-**Implemented features** (mapped to the acceptance criteria):
+### Models and the pear problem
 
-- JPEG/PNG upload through the UI, with boxes, class names, confidence and counts;
-- batch folder or CSV input, with per-object and per-image CSV output;
-- a scene saved to SQLite with date, image path/thumbnail, model, threshold and
-  detections;
-- history that survives restarts, with CSV/JSON export of one scene or everything;
-- optional KBJU card from a local `qwen3.5:4b` (source and per-100 g basis shown);
-- optional local recipe RAG: the LLM generates search queries, hybrid retrieval
-  finds candidates in a curated fruit recipe book, and the LLM picks the best
-  recipes for the user's request;
-- the same pipeline from the CLI (`python -m app.cli`) for scripted runs.
+COCO detectors know apple, banana and orange but not pear, so the first benchmark
+was dominated by a zero-pear gap. The project (1) evaluated permissive RF-DETR,
+D-FINE and Grounding DINO, (2) fine-tuned RF-DETR-M for four classes, (3) kept a
+`pearfix` crop classifier as a fallback for the zero-shot path, and (4) added
+empty-scene and hard-slice checks so the app does not win by hallucinating fruit.
+The full evidence is in [Quality check](#quality-check),
+[docs/benchmark.md](docs/benchmark.md) and
+[docs/pear_analysis.md](docs/pear_analysis.md).
+
+### Fruit search pipeline (recipes)
+
+```text
+counts + user request
+      → Ollama: 3–5 search queries
+      → regex/stem fruit prefilter
+      → TF-IDF + multilingual embeddings: top-k
+      → Ollama: pick recipes, explain why, list missing ingredients
+      → UI: recipe cards, ingredients, steps, source
+```
+
+The library is local JSON: 33 curated Russian recipes, 576 public-domain
+historical recipes with provenance, and user PDF imports. The LLM sees only the
+retrieved candidates. If Ollama or the embedding checkpoint is unavailable, the
+app falls back to deterministic retrieval. See [app/README.md](app/README.md).
+
+### Batch mode
+
+Folder or CSV input, recursive image discovery, two CSVs: one row per object and
+one summary row per image. Batch mode never calls the LLM; it is for counting and
+export, not recipe search. See [app/README.md](app/README.md).
 
 ## Contents
 
-[Pipeline](#pipeline) · [Install and run](#install-and-run) ·
-[Project structure](#project-structure) · [Data](#data-and-benchmark) ·
-[Model and training](#model-and-training) · [Quality check](#quality-check) ·
-[Reproduce](#reproduce) · [Tests](#tests-and-checks) ·
-[Demo and limits](#demo-and-limitations) ·
+[Product overview](#product-overview) · [Pipeline](#pipeline) ·
+[Install and run](#install-and-run) · [Project structure](#project-structure) ·
+[Data](#data-and-benchmark) · [Model and training](#model-and-training) ·
+[Quality check](#quality-check) · [Reproduce](#reproduce) ·
+[Tests](#tests-and-checks) · [Demo and limits](#demo-and-limitations) ·
+[Next steps](docs/next_steps.md) ·
 [Participants and sources](#participants-and-sources) · [Submission](#submission)
 
 ## Pipeline
@@ -90,8 +124,9 @@ RF-DETR-S (COCO) → pearfix crop classifier (apple/pear re-labelling)
 The detector always runs locally. The app's batch mode never calls the LLM; the
 KBJU card and recipe search are optional single-scene steps. A scene is saved
 before either LLM step, so a missing Ollama does not lose detections. The recipe
-book is local (`data/recipes/recipes.json`); the LLM only sees the retrieved
-candidates, never the whole book.
+library is local JSON (`data/recipes/`): curated Russian cards, public-domain
+historical books, and user PDF imports; the LLM only sees the retrieved
+candidates, never the whole library.
 
 ### Training and evaluation: how the shipped model was produced
 
@@ -153,6 +188,7 @@ python -m app                 # desktop app
 python -m app.cli image photo.jpg
 python -m app.cli folder ./photos --out ./out
 python -m app.cli recipe photo.jpg --query "быстрый завтрак" --top 5
+python -m app.cli import-recipes book.pdf
 ```
 
 The optional KBJU card and recipe RAG need a local Ollama only:
@@ -187,7 +223,8 @@ loads the pear classifier. Model assets and the full app guide are in
 app/            PyQt app, CLI, SQLite history, Ollama card and recipe RAG
                 app/config.py  model/threshold/env/RAG configuration
                 app/db.py      SQLite scenes and cached KBJU cards
-                app/recipes.py recipe book, hybrid retrieval, LLM query/rerank
+                app/recipes.py recipe store, hybrid retrieval, LLM query/rerank
+                app/pdf_recipes.py PDF cookbook parser and user importer
 datasets/       download, merge, split, hard mining, fine-tune builders
 leaderboard/    adapters, metrics, threshold tuning, ensembles, verifier
                 run.py         model sweep + threshold tuning
@@ -197,7 +234,7 @@ train/          RF-DETR fine-tuning and result-rebuild scripts
 docs/           benchmark, fine-tune, provenance, organiser notes
 data/           raw and generated data (mostly gitignored)
                 fruitbench/annotations/  committed COCO splits and views
-                recipes/                 committed fruit recipe book
+                recipes/                 curated + public-domain recipe books
                 submission/              committed manifest and labels
 results/        committed leaderboards/JSON; raw predictions gitignored
 tests/          metric, holdout, submission and app checks
@@ -789,7 +826,7 @@ Run the full suite:
 
 ```bash
 python -m pytest tests -q
-# 29 passed in ~4 s
+# 30 passed in ~6 s
 ```
 
 | Test file | What it checks |
@@ -798,7 +835,7 @@ python -m pytest tests -q
 | `tests/test_holdout.py` | test is disjoint from train/val/dev; hard/empty/val_tune are sub-views; dHash audit has no distance ≤ 8 |
 | `tests/test_submission.py` | 200 photos, 150/50 split, 40 empty frames, per-class minimums |
 | `tests/test_app.py` | pipeline NMS/counts, SQLite history round-trip, batch CSV, KBJU JSON parsing, offscreen UI shell |
-| `tests/test_recipes.py` | recipe corpus, fruit prefilter, TF-IDF retrieval, missing-ingredient logic, fake-LLM RAG |
+| `tests/test_recipes.py` | recipe corpus, fruit prefilter, TF-IDF retrieval, missing-ingredient logic, fake-LLM RAG, PDF import |
 
 Additional checks that are not unit tests:
 
@@ -890,6 +927,8 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 | [leaderboard/README.md](leaderboard/README.md) | Model adapters, metric code, threshold tuning, ensembles, the box verifier and how to add a model. |
 | [app/README.md](app/README.md) | PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, recipe RAG, configuration and limits. |
 | [data/recipes/recipes.json](data/recipes/recipes.json) | Curated team-authored fruit recipe book used by the local RAG. |
+| [data/recipes/recipes_public_domain.json](data/recipes/recipes_public_domain.json) | 576 historical public-domain fruit recipes with source title, year and URL. |
+| [docs/next_steps.md](docs/next_steps.md) | Optional extra epoch and other post-deadline improvements. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
 | [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune notes: data inspection, training command and holdout comparison (not executed; the run log and metrics are committed). |
@@ -915,7 +954,10 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 - [x] one fine-tuning run on the 200-photo submission set (8 epochs, saved weights/config/log)
 - [x] PyQt app with single-image, batch folder/CSV, SQLite history and local Ollama card
 - [x] local recipe RAG: LLM query generation, keyword + embedding retrieval, LLM rerank
-- [x] CLI (`python -m app.cli`) for scripted single-image, batch and recipe runs
+- [x] 33 curated + 576 public-domain recipes; user PDF cookbook import
+- [x] CLI (`python -m app.cli`) for single-image, batch, recipe and PDF-import runs
+- [ ] optional third fine-tune epoch if the product is ready before the defence
+      ([docs/next_steps.md](docs/next_steps.md))
 
 ## Participants and sources
 
@@ -948,6 +990,14 @@ Each source licence is recorded in `docs/benchmark.md`, in
 wording rules and the local-detection question are in
 [docs/organizer_notes.md](docs/organizer_notes.md). The product runs detection
 locally; it does not call an external closed detector.
+
+**Recipe books:** the 33 curated cards in `data/recipes/recipes.json` are
+team-authored. The 576 historical cards in
+`data/recipes/recipes_public_domain.json` come from the
+[Open Recipe Archive](https://github.com/AdamBouhmad/open-recipe-archive)
+(public-domain cookbooks); each card keeps `source_title`, `source_year`,
+`source_url` and `license`. User PDF imports are written to the gitignored
+`data/recipes/user_recipes.json` and are not redistributed.
 
 ## Submission
 

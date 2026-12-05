@@ -1,4 +1,4 @@
-# Fruit detector app
+# Fruit Lens app
 
 Local PyQt6 desktop app: open one photo, see boxes and per-class counts, save the
 scene to SQLite, run batch folders/CSV, build an optional KBJU card, and run a
@@ -48,6 +48,8 @@ falls back to TF-IDF + fruit-keyword retrieval.
 | `app/ui.py` | PyQt6 window: detection, recipes and history tabs |
 | `app/config.py` | model choice, thresholds, colours, paths, RAG settings |
 | `data/recipes/recipes.json` | curated local fruit recipe book (33 cards) |
+| `data/recipes/recipes_public_domain.json` | 576 historical public-domain fruit recipes with provenance |
+| `app/pdf_recipes.py` | PDF cookbook parser; imports into the user JSON store |
 
 ### Model
 
@@ -100,10 +102,31 @@ not part of batch mode.
    - Ollama sees only those candidates and picks the best recipes, explaining why
      each one fits and which ingredients are missing.
 
-The recipe book is `data/recipes/recipes.json`; it is team-authored, so there is
-no external recipe API or scraping at runtime. The LLM never sees the whole book,
-only the retrieved top-k. If Ollama is down, retrieval still returns the best
-keyword/hybrid matches with a deterministic explanation.
+The library is local JSON:
+
+- `data/recipes/recipes.json` — 33 curated Russian cards;
+- `data/recipes/recipes_public_domain.json` — 576 historical public-domain
+  recipes from the Open Recipe Archive (apple/banana/orange/pear only), with
+  source title, year and URL;
+- `data/recipes/user_recipes.json` — your own PDF imports, gitignored.
+
+The LLM never sees the whole library, only the retrieved top-k. If Ollama is down,
+retrieval still returns the best keyword/hybrid matches with a deterministic
+explanation. For historical English recipes the model is asked to translate the
+selected card fields to Russian; if that fails, the original text is shown with
+its source.
+
+**Importing a PDF cookbook:** in the Recipes tab press **Загрузить PDF-книгу** and
+choose a PDF. The parser looks for one recipe per page (title, ingredients,
+directions), keeps pages that mention a target fruit, and adds them to the local
+JSON store. The same is available from the CLI:
+
+```bash
+python -m app.cli import-recipes book.pdf
+```
+
+The parser is deliberately simple; illustrated or two-column PDFs may need
+manual cleanup, and pages without a target fruit are skipped.
 
 ![Recipe tab](../docs/recipe_screenshot.png)
 
@@ -132,7 +155,9 @@ saved scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
 | `FRUIT_DB` | `data/app/history.sqlite` | history database path |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | local Ollama endpoint |
 | `OLLAMA_MODEL` | `qwen3.5:4b` | local model for the KBJU card and recipe RAG |
-| `FRUIT_RECIPES` | `data/recipes/recipes.json` | local recipe book |
+| `FRUIT_RECIPES` | `data/recipes/recipes.json` | curated recipe book |
+| `FRUIT_RECIPES_PUBLIC` | `data/recipes/recipes_public_domain.json` | public-domain historical corpus |
+| `FRUIT_RECIPES_USER` | `data/recipes/user_recipes.json` | PDF imports (gitignored) |
 | `FRUIT_RECIPE_EMBED_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | local embedding checkpoint |
 | `FRUIT_RECIPE_EMBEDDINGS` | `1` | set `0` to force the TF-IDF fallback |
 | `FRUIT_RECIPE_TOP_K` | `5` | default number of recipes |
@@ -152,9 +177,11 @@ saved scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
 ## Tests
 
 ```bash
-python -m pytest tests/test_app.py tests/test_recipes.py -q
+python -m pytest tests -q
+# 30 passed in ~6 s
 ```
 
 The UI shell is tested with `QT_QPA_PLATFORM=offscreen`; the detector is replaced
 by a fake in pipeline tests, so the suite does not need a GPU. Recipe tests use
-the TF-IDF path and a fake LLM, so they do not need Ollama or model downloads.
+the TF-IDF path, a fake LLM and a generated PDF, so they do not need Ollama or
+network model downloads.

@@ -11,6 +11,7 @@ data/finetune/
 data/finetune_sub/
 data/finetune_bal/
 data/finetune_bal8k/
+data/recipes/user_recipes.json
 data/calib/
 data/fruitbench/synthetic/
 results/overnight_bench.log
