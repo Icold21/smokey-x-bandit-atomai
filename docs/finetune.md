@@ -83,6 +83,12 @@ Frozen balanced holdout, threshold tuned on `val_tune`:
 Per class: apple AP50 0.719, banana 0.614, orange 0.424, pear 0.941. Orange is
 the remaining weak class; it is also the smallest-object class in the holdout.
 
+Pear AP is dominated by the two pear sources in the holdout: gtekx9 (751 boxes,
+AP50 0.977) and pear640 (452 boxes, 0.936). The 5 LVIS pear boxes are still near
+zero, so the number means "orchard/table pear scenes", not "pear in any
+context". The holdout audit still holds: 0 filename/group overlap and 0 dHash
+distances <= 8 against the fine-tune pool.
+
 The hard slice improves from 0.504 to 0.657 mAP50_4 (F1_4 0.285 → 0.353), and
 the occluded view from 0.491 to 0.524 mAP50_4 (pear AP 0.337 → 0.584).
 

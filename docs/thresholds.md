@@ -43,11 +43,22 @@ per-class F1 threshold is chosen on `val_tune` and then applied once to `test`.
 
 ## Conclusion
 
-Per-class thresholds change macro F1 by **-0.002** for both models: the global
-threshold is already close to each class optimum. The real lever is better
-**ranking** of boxes, not a different cut-off. The next experiment is a five-class
-box verifier (apple / banana / orange / pear / other) on crop embeddings, with an
-explicit `other` rejection, evaluated the same way.
+Per-class thresholds change macro F1 by **-0.002** for both zero-shot models: the
+global threshold is already close to each class optimum. The real lever is better
+**ranking** of boxes, not a different cut-off. The five-class box verifier
+(apple / banana / orange / pear / other) was built and evaluated the same way;
+it improves pear AP slightly but loses mAP overall, so it is not the shipping
+path.
+
+## Update: four-class fine-tune
+
+The ranking lever was the fine-tune. On `rfdetr-m-ft`, per-class thresholds
+(apple 0.47, banana 0.39, orange 0.33, pear 0.54) lift macro F1_4 from 0.645 to
+**0.657** and orange F1 from 0.416 to 0.445, with pear F1 0.877 → 0.895. This is
+the one setting where per-class cuts help, because the four-class head is much
+better calibrated per class than the two-stage pipeline. The leaderboard still
+reports one global threshold so models stay comparable; the app can opt into the
+per-class table.
 
 ## Reproduce
 

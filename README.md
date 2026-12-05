@@ -467,13 +467,13 @@ boxes, banana 1,200, orange 1,201 and pear 1,208.
 
 | Document | What is inside |
 | --- | --- |
-| [docs/benchmark.md](docs/benchmark.md) | Full benchmark protocol: sources, split rules, metric definitions, all result tables, per-class detail, ensemble weights and limitations. |
+| [docs/benchmark.md](docs/benchmark.md) | Full benchmark protocol: sources, split rules, metric definitions, all result tables, per-class detail, ensembles and limitations. |
 | [docs/data_provenance.md](docs/data_provenance.md) | Per-source attribution: where images and boxes come from, licences, and exactly what the team changed. No image or box in the current benchmark is ours. |
 | [docs/organizer_notes.md](docs/organizer_notes.md) | Organiser wording rules on data ownership and the local-detection vs external-service question. |
 | [docs/holdout.md](docs/holdout.md) | Frozen test definitions, class balancing, dHash audit and proof that train/val/dev do not leak into the holdout. |
 | [docs/hard_examples.md](docs/hard_examples.md) | Occluded test view, hard-image mining, synthetic occlusions and the expanded fine-tune pool. |
 | [docs/finetune.md](docs/finetune.md) | Four-class RF-DETR-M fine-tune: data subset, training command and evaluation. |
-| [docs/thresholds.md](docs/thresholds.md) | Per-class PR curves and why per-class thresholds do not improve macro F1. |
+| [docs/thresholds.md](docs/thresholds.md) | Per-class PR curves: no gain on zero-shot models, +0.012 macro F1 on the fine-tune. |
 | [docs/pear_analysis.md](docs/pear_analysis.md) | Why pear AP is near zero even though the labels are correct: boxes are found but classified as apple, plus pear false positives on other images. |
 | [results/README.md](results/README.md) | Column-by-column description of `leaderboard.csv`, `leaderboard_hard.csv` and `leaderboard_empty.csv`. |
 | [datasets/README.md](datasets/README.md) | Download, build, split and duplicate-removal rules. |
