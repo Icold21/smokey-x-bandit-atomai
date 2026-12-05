@@ -51,6 +51,7 @@ Source: "..\requirements-app.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\FruitLens.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\INSTALL.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\USAGE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\runs\rfdetr\fruit-rfdetr-m-v2\checkpoint_best_total.pth"; DestDir: "{app}\runs\rfdetr\fruit-rfdetr-m-v2"; Flags: ignoreversion
 
 [Icons]

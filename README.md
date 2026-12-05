@@ -125,7 +125,7 @@ export, not recipe search. See [app/README.md](app/README.md).
 
 ## Contents
 
-[Product overview](#product-overview) · [Pipeline](#pipeline) ·
+[Usage](USAGE.md) · [Product overview](#product-overview) · [Pipeline](#pipeline) ·
 [Install and run](#install-and-run) · [Project structure](#project-structure) ·
 [Data](#data-and-benchmark) · [Model and training](#model-and-training) ·
 [Quality check](#quality-check) · [Reproduce](#reproduce) ·

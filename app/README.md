@@ -113,7 +113,9 @@ not part of batch mode.
 
 The Recipes tab shows the path to the main JSON book in a read-only line.
 The file is meant to be edited by hand; restart the app after changes. The
-public-domain book and PDF imports live in the same folder.
+public-domain book sits next to it. PDF imports go to
+`%LOCALAPPDATA%\FruitLens\user_recipes.json` in the installed build (source:
+`data/recipes/user_recipes.json`).
 
 The library is local JSON:
 

@@ -60,10 +60,12 @@ need a cleaner PDF or manual edits.
 ## 5. Edit the recipe book by hand
 
 The **Рецепты** tab shows a read-only line with the path to the main JSON book,
-usually `data/recipes/recipes.json`. That file is plain JSON: edit it in any
-editor, keep the fields (`id`, `title`, `fruits`, `ingredients`, `steps`), and
-restart the app. The same folder also holds `recipes_public_domain.json` and
-your `user_recipes.json`; the app loads all three on start.
+usually `data/recipes/recipes.json` in the source tree. That file is plain JSON:
+edit it in any editor, keep the fields (`id`, `title`, `fruits`, `ingredients`,
+`steps`), and restart the app. The public-domain book sits next to it. Your PDF
+imports go to `user_recipes.json` in the same folder when running from source,
+or to `%LOCALAPPDATA%\FruitLens\user_recipes.json` in the installed build; the
+app loads all three on start.
 
 ## 6. History and export
 
