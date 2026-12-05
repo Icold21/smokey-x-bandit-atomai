@@ -9,7 +9,8 @@ Four generated leaderboards:
 
 `submission_val_<model>.json` is a separate quality check on the 50-frame
 validation part of the required 200-photo set (written by
-`leaderboard/eval_submission.py`, not part of the balanced holdout).
+`leaderboard/eval_submission.py`, not part of the balanced holdout). It stores
+mAP50, mAP50:95, macro precision/recall/F1, count MAE and the per-class breakdown.
 
 `leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`
 and `leaderboard/pear_classifier.py postprocess`; `leaderboard/box_verifier.py`

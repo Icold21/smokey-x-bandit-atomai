@@ -347,6 +347,10 @@ box quality is visible separately from detection quality.
 | `ROC-AUC` | image-level fruit vs empty/other-fruit ranking, threshold-free |
 | `empty FP/img`, `empty FP rate` | false positives on scenes without target fruit |
 
+Segmentation metrics (mask AP, mask IoU) are **not reported**: this is a box
+detection task, the annotations contain boxes and the models return boxes, so there
+are no masks to score. Every "IoU" in this repository is box IoU.
+
 Precision, recall and F1 are computed per class at the frozen confidence and
 IoU 0.50:
 
@@ -572,9 +576,26 @@ from the public sources and is **not claimed as our own capture**; every row of
 The shipping model was **not trained on this set**, so its 50-frame validation part
 is a clean out-of-sample check at the frozen confidence 0.41:
 
-| Split | Images | Boxes | mAP50 | mAP50:95 | Macro F1 | apple F1 | banana F1 | orange F1 | pear F1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| val | 50 | 296 | 0.280 | 0.171 | 0.422 | 0.664 | 0.465 | 0.316 | 0.241 |
+| Split | Images | Boxes | mAP50 | mAP50:95 | Macro P | Macro R | Macro F1 | MAE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| val | 50 | 296 | 0.280 | 0.171 | 0.764 | 0.318 | 0.422 | 0.89 |
+
+Per class (`MAE` is the mean absolute count error per image for that class):
+
+| Class | Boxes | P | R | F1 | MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| apple | 125 | 0.731 | 0.608 | 0.664 | 0.74 |
+| banana | 31 | 0.833 | 0.323 | 0.465 | 0.46 |
+| orange | 93 | 0.857 | 0.194 | 0.316 | 1.48 |
+| pear | 47 | 0.636 | 0.149 | 0.241 | 0.88 |
+
+**Why 0.280 is low.** This is a small, deliberately hard out-of-sample check, not
+the headline number. The 50 frames contain only 296 boxes, including 31 banana and
+47 pear, and the confidence 0.41 was frozen on the class-balanced `val_tune`.
+The model keeps high precision (macro P 0.76) but misses small or crowded orange
+and pear boxes (recall 0.19 and 0.15), so the count error is 0.89 objects per class
+per image. On the 2,288-image balanced holdout the same weights score
+**0.675 mAP50_4, 0.645 macro F1 and MAE 0.343**.
 
 ```bash
 python leaderboard/eval_submission.py --model rfdetr-m-ft --split val
@@ -602,7 +623,7 @@ The organisers announce the exact file format in advance.
 ### What the numbers say
 
 The four-class fine-tune is the clear winner: **0.675 mAP50_4**, **0.645 macro
-F1_4**, **0.941 pear AP50** and **0.274 empty FP/img**. It beats the best
+F1_4**, **MAE 0.343**, **0.941 pear AP50** and **0.274 empty FP/img**. It beats the best
 two-stage pipeline (RF-DETR-S + pearfix: 0.501 / 0.541) by a wide margin and is
 also the best model on the hard slice (0.657 mAP50_4, F1 0.353) and under
 occlusion (0.524 mAP50_4, pear AP 0.584). Pear was the blocker for every

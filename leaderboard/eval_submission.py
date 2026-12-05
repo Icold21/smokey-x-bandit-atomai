@@ -91,7 +91,8 @@ def main():
     out = dict(model=args.model, split=args.split, conf=conf,
                images=len(gt["images"]), boxes=len(gt["annotations"]),
                mAP50=full["mAP50"], mAP50_95=full["mAP50_95"],
-               macro_f1=full["macro_f1"],
+               precision=full["precision"], recall=full["recall"],
+               macro_f1=full["macro_f1"], mae=full["mae"],
                per_class=full["per_class"], per_class_ap=full["per_class_ap"],
                latency_ms=sum(times) / len(times) if times else None)
     json.dump(out, open(RESULTS / f"submission_{args.split}_{args.model}.json", "w"),

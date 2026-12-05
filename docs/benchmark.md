@@ -164,6 +164,9 @@ All box metrics come from pycocotools or from a matching pass at IoU 0.50.
   and directly measures empty/other-fruit ranking.
 - `empty_fp_per_image`: boxes above threshold on an empty scene, divided by the
   number of empty images.
+
+Segmentation metrics (mask AP, mask IoU) are not defined here: the task, the
+annotations and the models are box-based, with no masks to evaluate.
 - `empty_fp_rate`: fraction of empty images with at least one box above threshold.
 
 Precision and recall are per class, at the frozen confidence and IoU 0.50:
