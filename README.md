@@ -4,23 +4,26 @@
 
 609 local recipes · no cloud detector
 
-Fruit Lens is a local desktop recipe app: photograph fruit, see what is in the
-scene, and get recipes that use it. The user opens a photo, sees boxes and
-per-class counts, saves the scene to SQLite, and then asks for a recipe.
-Recipe search is a local RAG: the detected counts and the user's
-request go to a local Ollama model, which writes search queries; the app retrieves
-candidates from a local library and the model picks the best cards. The library
-ships with a curated Russian set, a public-domain historical corpus, and the user
-can import their own PDF cookbooks.
+Fruit Lens is a desktop app for people who cook with fruit. You open a photo,
+the app finds apples, bananas, oranges and pears, counts them, and then helps you
+pick a recipe from a local book. A scene can be saved to SQLite and reopened
+later; a folder or CSV can be processed in batch.
 
-No image, box or query is sent to a closed detector or recipe API. Everything runs
-on the local machine; only public model weights are downloaded on first use.
+The recipe part is a local RAG. The detected counts and your request go to a
+local Ollama model, which writes a few search queries. The app then narrows the
+local book with keywords and embeddings, and the model picks the recipes that
+fit. The book ships with a curated Russian set plus a public-domain historical
+corpus; you can also import your own PDF cookbooks.
+
+The detector and the recipe search run on the same machine. Nothing is sent to a
+closed detector or recipe API; the only downloads are public model weights on
+first use.
 
 ![Fruit Lens demo — 30 seconds](docs/demo.gif)
 
 <sub>[Open the video in the repository](docs/demo.mp4)</sub>
 
-**Product at a glance**
+**At a glance**
 
 | Surface | What the user gets |
 | --- | --- |
@@ -31,7 +34,7 @@ on the local machine; only public model weights are downloaded on first use.
 | Batch | folder/CSV input, object and summary CSV, no LLM |
 | CLI | `image`, `folder`, `csv`, `recipe`, `import-recipes` |
 
-The shipping detector is **rfdetr-m-ft**, a four-class RF-DETR-M fine-tune
+The model that ships is **rfdetr-m-ft**, a four-class RF-DETR-M fine-tune
 (Apache 2.0): **0.675 mAP50_4 / 0.645 macro F1_4**, pear AP50 0.941 and 0.274
 empty-scene false positives per image on the frozen holdout. The installer ships
 that checkpoint and uses it automatically. On a clean checkout without the
@@ -77,11 +80,11 @@ FRUIT_MODEL=rfdetr-m-ft python -m app
 ### Models and the pear problem
 
 COCO detectors know apple, banana and orange but not pear, so the first benchmark
-was dominated by a zero-pear gap. The project (1) evaluated permissive RF-DETR,
-D-FINE and Grounding DINO, (2) fine-tuned RF-DETR-M for four classes, (3) kept a
-`pearfix` crop classifier as a fallback for the zero-shot path, and (4) added
-empty-scene and hard-slice checks so the app does not win by hallucinating fruit.
-The full evidence is in [Quality check](#quality-check),
+was dominated by a zero-pear gap. That gap shaped the work: we benchmarked
+permissive RF-DETR, D-FINE and Grounding DINO, fine-tuned RF-DETR-M for four
+classes, kept a `pearfix` crop classifier as a fallback for the zero-shot path,
+and added empty-scene and hard-slice checks so the app cannot win by
+hallucinating fruit. The full evidence is in [Quality check](#quality-check),
 [docs/benchmark.md](docs/benchmark.md) and
 [docs/pear_analysis.md](docs/pear_analysis.md).
 
@@ -120,8 +123,8 @@ recipes, explains the choice and translates English historical cards. Missing
 ingredients are computed locally from the recipe text. If Ollama or the
 embedding model is down, the same retrieval returns deterministic results, so
 the recipe tab never blocks on an LLM. The JSON books stay on disk and the path
-is shown in the tab, because editing a book by hand is a legitimate workflow for
-a small local app.
+is shown in the tab, because a small local app should let you fix a recipe in a
+text editor.
 
 ### Batch mode
 
