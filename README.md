@@ -317,23 +317,32 @@ app/            PyQt app, CLI, SQLite history, Ollama card and recipe RAG
                 app/db.py      SQLite scenes and cached KBJU cards
                 app/recipes.py recipe store, hybrid retrieval, LLM query/rerank
                 app/pdf_recipes.py PDF cookbook parser and user importer
+
 datasets/       download, merge, split, hard mining, fine-tune builders
+
 leaderboard/    adapters, metrics, threshold tuning, ensembles, verifier
                 run.py         model sweep + threshold tuning
                 eval_submission.py  submission-set evaluation
+
 notebooks/      one notebook per stage (01, 02, 03, 04)
+
 train/          RF-DETR fine-tuning and result-rebuild scripts
+
 docs/           benchmark, fine-tune, provenance, organiser notes
+
 data/           raw and generated data (mostly gitignored)
                 fruitbench/annotations/  committed COCO splits and views
                 recipes/                 curated + public-domain recipe books
                 submission/              committed manifest and labels
+
 results/        committed leaderboards/JSON; raw predictions gitignored
+
 tests/          metric, holdout, submission and app checks
 ```
 
-Configuration is environment-based (`app/config.py`): `FRUIT_MODEL` (default
-`rfdetr-s`), `FRUIT_PEARFIX` (auto-off for `-ft`), `FRUIT_DB`
+Configuration is environment-based (`app/config.py`): `FRUIT_MODEL` (defaults
+to `rfdetr-m-ft` when its checkpoint exists, otherwise `rfdetr-s`),
+`FRUIT_PEARFIX` (auto-off for `-ft`), `FRUIT_DB`
 (`data/app/history.sqlite`), `OLLAMA_URL`, `OLLAMA_MODEL`,
 `FRUIT_RECIPE_TOP_K` and `FRUIT_RECIPE_EMBEDDINGS` (set `0` for the TF-IDF
 fallback). Batch output goes to `fruit_results/detections.csv` and
