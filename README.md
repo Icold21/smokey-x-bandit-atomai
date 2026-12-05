@@ -31,6 +31,13 @@ an optional accuracy upgrade, downloadable from
 [Hugging Face](https://huggingface.co/Icold/fruit-lens-rfdetr-m). Details:
 [Quality check](#quality-check) and [docs/finetune.md](docs/finetune.md).
 
+A class-balanced 2-epoch variant, **rfdetr-m-bal2**, is published in the same
+repository. It ties v2 on overall accuracy (0.673 mAP50_4 / 0.649 macro F1_4)
+and is much stronger on the hard slice (F1_4 0.690 vs 0.570), but more than
+doubles empty-scene false positives (0.671 vs 0.274 per image) and raises count
+MAE (0.356 vs 0.286). The app keeps v2 as the default; bal2 is an alternative
+for hard, crowded scenes (`FRUIT_MODEL=rfdetr-m-bal2`).
+
 ```bash
 pip install -r requirements.txt
 python -m app                 # desktop app
@@ -586,6 +593,7 @@ zero-setup default remains RF-DETR-S + pearfix.
 | ens_best_plus_pear | 0.410 | 0.586 | 0.431 | 0.643 | 0.520 | 0.568 | 0.883 | 0.460 | 0.945 | 0.343 |
 | rfdetr-m-ft | 0.410 | 0.586 | 0.431 | 0.643 | 0.520 | 0.568 | 0.883 | 0.460 | 0.945 | 0.343 |
 | ens_union | 0.560 | 0.585 | 0.436 | 0.519 | 0.620 | 0.562 | 0.895 | 0.555 | 0.866 | 0.453 |
+| rfdetr-m-bal2 | 0.450 | 0.582 | 0.442 | 0.515 | 0.637 | 0.568 | 0.883 | 0.564 | 0.961 | 0.444 |
 | rfdetr-m | 0.440 | 0.527 | 0.388 | 0.463 | 0.601 | 0.517 | 0.890 | 0.535 | 0.847 | 0.526 |
 | rfdetr-s | 0.430 | 0.520 | 0.380 | 0.456 | 0.602 | 0.513 | 0.887 | 0.534 | 0.838 | 0.531 |
 | dfine-m | 0.680 | 0.505 | 0.375 | 0.480 | 0.535 | 0.504 | 0.891 | 0.476 | 0.838 | 0.481 |
@@ -598,6 +606,7 @@ zero-setup default remains RF-DETR-S + pearfix.
 | ens_best_plus_pear | 0.675 | 0.503 | 0.645 | 0.881 | 0.550 | 0.951 | 0.562 | 0.274 | 0.941 |
 | rfdetr-m-ft | 0.675 | 0.503 | 0.645 | 0.881 | 0.550 | 0.951 | 0.562 | 0.274 | 0.941 |
 | ens_union | 0.674 | 0.506 | 0.644 | 0.891 | 0.614 | 0.944 | 0.579 | 0.603 | 0.941 |
+| rfdetr-m-bal2 | 0.673 | 0.509 | 0.649 | 0.880 | 0.624 | 0.956 | 0.652 | 0.671 | 0.943 |
 | rfdetr-m | 0.395 | 0.291 | 0.388 | 0.667 | 0.401 | 0.914 | 0.512 | 0.678 | 0.000 |
 | rfdetr-s | 0.390 | 0.285 | 0.384 | 0.665 | 0.401 | 0.914 | 0.507 | 0.717 | 0.000 |
 | dfine-m | 0.379 | 0.281 | 0.378 | 0.668 | 0.357 | 0.899 | 0.482 | 0.709 | 0.000 |
@@ -627,6 +636,7 @@ small/crowded/truncated objects. The full table is
 
 | Model | mAP50_3 | mAP50:95_3 | P_3 | R_3 | F1_3 | IoU@TP_3 | IoU@GT_3 | ROC-AUC_3 | MAE_3 | mAP50_4 | F1_4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rfdetr-m-bal2 | 0.652 | 0.447 | 0.708 | 0.560 | 0.622 | 0.863 | 0.485 | 0.980 | 0.946 | 0.727 | 0.690 |
 | ens_route | 0.596 | 0.410 | 0.678 | 0.459 | 0.540 | 0.875 | 0.401 | 0.937 | 1.053 | 0.683 | 0.625 |
 | ens_union | 0.579 | 0.392 | 0.669 | 0.447 | 0.519 | 0.882 | 0.395 | 0.768 | 1.299 | 0.670 | 0.610 |
 | ens_best_plus_pear | 0.562 | 0.370 | 0.737 | 0.365 | 0.465 | 0.857 | 0.315 | 0.945 | 1.094 | 0.657 | 0.570 |
@@ -650,6 +660,7 @@ is [results/leaderboard_empty.csv](results/leaderboard_empty.csv).
 | rfdetr-m-ft+pearfix-emb | 453 | 124 | 0.274 | 0.071 | 32 | 58 | 27 | 30 | 9 | 0.077 |
 | ens_route | 453 | 393 | 0.868 | 0.247 | 112 | 22 | 59 | 290 | 22 | 0.337 |
 | ens_union | 453 | 273 | 0.603 | 0.172 | 78 | 83 | 24 | 144 | 22 | 0.279 |
+| rfdetr-m-bal2 | 453 | 304 | 0.671 | 0.106 | 48 | 56 | 53 | 158 | 37 | 0.106 |
 | rfdetr-m | 453 | 307 | 0.678 | 0.194 | 88 | 104 | 24 | 179 | 0 | 0.246 |
 | rfdetr-m+pearfix-emb | 453 | 307 | 0.678 | 0.194 | 88 | 97 | 24 | 179 | 7 | 0.246 |
 | ens_best_plus_pear | 453 | 124 | 0.274 | 0.071 | 32 | 37 | 27 | 30 | 30 | 0.077 |

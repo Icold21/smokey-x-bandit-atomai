@@ -72,7 +72,9 @@ FRUIT_MODEL=rfdetr-m-ft python -m app        # PowerShell: $env:FRUIT_MODEL="rfd
 ```
 
 `FruitLens.bat`, `scripts/run_windows.ps1` and the packaged app auto-select the
-fine-tune when the downloaded checkpoint exists.
+fine-tune when the downloaded checkpoint exists. The class-balanced variant is
+selectable with `FRUIT_MODEL=rfdetr-m-bal2`; it is stronger on hard/crowded
+scenes but has more empty-scene false positives.
 
 It scores 0.675 mAP50_4 / 0.645 macro F1_4 and already has a pear head, so
 `pearfix` is disabled automatically for `-ft` models. Set `FRUIT_PEARFIX=0`

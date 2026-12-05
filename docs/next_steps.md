@@ -1,42 +1,42 @@
 # Next steps
 
-## Training budget
+## Training budget and the bal2 result
 
-The shipped balanced run is deliberately time-boxed to **2 epochs** on
-`data/finetune_bal8k` so the checkpoint, evaluation and packaging finish well
-before the **21:00** deadline. The original budget was 4 epochs; the earlier
-4-epoch run took 3 h 40 min on the GTX 1660 Ti, so one epoch is about 55 min.
+Two runs are complete:
 
-A third epoch from scratch (`--epochs 3`) would take roughly 2 h 45 min. It is
-only worth starting if there are at least three hours left **and** the current
-2-epoch result has already been evaluated and backed up. Do not queue it after
-the evaluation window: there would be no time to compare and roll back.
+- `fruit-rfdetr-m-v2` — 4 epochs on the expanded pool; the shipping default;
+- `fruit-rfdetr-m-bal2` — 2 epochs on the class-balanced subset.
 
-If a resume path is added to `train/finetune_rfdetr.py`, a single extra epoch
-from the 2-epoch checkpoint would take about 55 min and is the better option.
+On the frozen holdout `v2` remains the default:
 
-## If an extra epoch is run
+| Model | mAP50_4 | Macro F1_4 | MAE | Hard F1_4 | Empty FP/img |
+| --- | --- | --- | --- | --- | --- |
+| `rfdetr-m-ft` (v2) | **0.675** | 0.645 | **0.286** | 0.570 | **0.274** |
+| `rfdetr-m-bal2` | 0.673 | **0.649** | 0.356 | **0.690** | 0.671 |
 
-```bash
-python train/finetune_rfdetr.py \
-    --model rfdetr-m-coco \
-    --data data/finetune_bal8k/data.yaml \
-    --epochs 3 --batch-size 2 --grad-accum 2 --img-size 512 \
-    --workers 2 --seed 0 --name fruit-rfdetr-m-bal3
-```
+`bal2` is a hard-scene specialist: it ties overall accuracy and is much better
+on the hard slice and pear, but more than doubles empty-scene false positives
+and raises count MAE. It is published as `bal2/` on Hugging Face and selectable
+with `FRUIT_MODEL=rfdetr-m-bal2`; it is not the product default.
 
-This is a 3-epoch run from the same balanced data, not a new dataset and not a
-change to the holdout.
+A third epoch from scratch would take about 2 h 45 min and is not justified by
+this result. A better follow-up is per-slice routing or a separate empty-scene
+rejector, not another blind epoch. If a resume path is added to
+`train/finetune_rfdetr.py`, a single extra epoch from the 2-epoch checkpoint
+would take about 55 min.
 
-Checklist before starting:
+## If another run is attempted
+
+Do not start a 3-epoch run from scratch after the evaluation window. If a
+resume path is added, one extra epoch from the 2-epoch checkpoint is the
+sensible experiment. Before changing the app default:
 
 - [ ] balanced subset still has 25% per class and 1,200 empty scenes;
 - [ ] `datasets/check_holdout_overlap.py --subset data/finetune_bal8k` reports
       0 exact and 0 dHash matches;
 - [ ] current checkpoint and its result JSON are backed up;
-- [ ] enough disk for one more run directory;
-- [ ] after training: evaluate on the main holdout, hard/empty/mixed views and the
-      200-photo set before changing the app default.
+- [ ] evaluate on the main holdout, hard/empty/mixed views and the 200-photo set;
+- [ ] compare empty-scene false positives, not only mAP.
 
 ## Packaging and release
 
