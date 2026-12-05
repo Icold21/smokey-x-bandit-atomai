@@ -16,7 +16,7 @@ can import their own PDF cookbooks.
 No image, box or query is sent to a closed detector or recipe API. Everything runs
 on the local machine; only public model weights are downloaded on first use.
 
-[![30-second Fruit Lens demo](docs/demo_poster.png)](docs/demo.mp4)
+![Fruit Lens demo — 30 seconds](docs/demo.gif)
 
 **Product at a glance**
 
