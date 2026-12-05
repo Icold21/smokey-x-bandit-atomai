@@ -3,12 +3,13 @@ import html
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QSettings, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import (
-    QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
-    QMainWindow, QMessageBox, QPushButton, QSplitter, QTabWidget, QTableWidget,
-    QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget,
+    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
+    QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QSpinBox,
+    QSplitter, QTabWidget, QTableWidget, QTableWidgetItem, QTextBrowser,
+    QVBoxLayout, QWidget,
 )
 
 from app import config
@@ -18,6 +19,7 @@ from app.pipeline import (
     FruitPipeline, collect_images, read_csv_paths, summarize_counts,
     thumbnail_bytes, write_batch_csv,
 )
+from app.recipes import RecipeClient, RecipeIndex, RecipeStore, find_recipes
 
 
 class DetectWorker(QThread):
@@ -69,6 +71,39 @@ class CardWorker(QThread):
             self.failed.emit(f"{type(exc).__name__}: {exc}")
 
 
+class ModelsWorker(QThread):
+    done = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, url):
+        super().__init__()
+        self.url = url
+
+    def run(self):
+        try:
+            self.done.emit(RecipeClient(url=self.url).models())
+        except Exception as exc:
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
+class RecipeWorker(QThread):
+    done = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, store, index, client, counts, query, top_k):
+        super().__init__()
+        self.store, self.index = store, index
+        self.client, self.counts = client, counts
+        self.query, self.top_k = query, top_k
+
+    def run(self):
+        try:
+            self.done.emit(find_recipes(self.store, self.index, self.client,
+                                        self.counts, self.query, self.top_k))
+        except Exception as exc:
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
 def counts_text(counts):
     parts = [f"{config.CLASS_RU[c]}: {counts.get(c, 0)}" for c in config.CLASSES]
     return "   ".join(parts)
@@ -96,17 +131,59 @@ def card_html(payload, counts):
             f"<p><i>{html.escape(str(payload.get('note', 'Значения приблизительные.')))}</i></p>")
 
 
+def recipes_html(payload, counts):
+    if not isinstance(payload, dict):
+        return "<p>Модель вернула неожиданный ответ.</p>"
+    results = payload.get("results") or []
+    queries = payload.get("queries") or []
+    if not results:
+        return ("<p><b>Найдено:</b> {}</p><p>{}</p>".format(
+            html.escape(counts_text(counts)),
+            html.escape(str(payload.get("message", "Подходящих рецептов не нашлось.")))))
+
+    parts = [
+        "<p><b>Найдено:</b> {}</p>".format(html.escape(counts_text(counts))),
+        "<p><b>Поисковые запросы:</b> {}</p>".format(
+            html.escape("; ".join(str(q) for q in queries))),
+    ]
+    for i, recipe in enumerate(results, start=1):
+        missing = recipe.get("missing") or []
+        missing_html = ""
+        if missing:
+            missing_html = ("<p style='color:#b45309'><b>Не хватает:</b> {}</p>"
+                            .format(html.escape(", ".join(str(x) for x in missing))))
+        steps = "".join("<li>{}</li>".format(html.escape(str(s)))
+                        for s in recipe.get("steps", []))
+        parts.append(
+            "<hr><h3>{}. {}</h3>"
+            "<p><b>Фрукты:</b> {} &nbsp; <b>Время:</b> {} мин &nbsp; "
+            "<b>Порции:</b> {}</p>"
+            "<p><b>Почему подходит:</b> {}</p>{}"
+            "<p><b>Ингредиенты:</b> {}</p><ol>{}</ol>".format(
+                i, html.escape(str(recipe.get("title", ""))),
+                html.escape(", ".join(config.CLASS_RU.get(str(x), str(x))
+                                      for x in recipe.get("fruits", []))),
+                html.escape(str(recipe.get("time_min", "—"))),
+                html.escape(str(recipe.get("servings", "—"))),
+                html.escape(str(recipe.get("why", ""))), missing_html,
+                html.escape(", ".join(str(x) for x in recipe.get("ingredients", []))),
+                steps))
+    return "".join(parts)
+
+
 class MainWindow(QMainWindow):
     def __init__(self, db_path=None):
         super().__init__()
         self.setWindowTitle("Fruit detector — локальный детектор фруктов")
         self.resize(1180, 760)
         self.db = HistoryDB(db_path or config.DB_PATH)
+        self.settings = QSettings("SmokeyXBandit", "FruitDetector")
         self.pipeline = None
         self.result = None
         self._workers = []
         self._pixmap = None
         self._scene = None
+        self._recipe_counts = {}
         self.setAcceptDrops(True)
         self._build()
 
@@ -114,6 +191,7 @@ class MainWindow(QMainWindow):
     def _build(self):
         tabs = QTabWidget()
         tabs.addTab(self._detect_tab(), "Детекция")
+        tabs.addTab(self._recipe_tab(), "Рецепты")
         tabs.addTab(self._history_tab(), "История")
         self.tabs = tabs
         self.setCentralWidget(tabs)
@@ -128,11 +206,13 @@ class MainWindow(QMainWindow):
         self.btn_csv = QPushButton("CSV (batch)")
         self.btn_save = QPushButton("Сохранить сцену")
         self.btn_card = QPushButton("Карточка КБЖУ")
+        self.btn_recipe = QPushButton("Найти рецепт")
         for b in (self.btn_image, self.btn_folder, self.btn_csv):
             bar.addWidget(b)
         bar.addStretch(1)
         bar.addWidget(self.btn_save)
         bar.addWidget(self.btn_card)
+        bar.addWidget(self.btn_recipe)
         root.addLayout(bar)
 
         self.image_label = QLabel("Откройте изображение")
@@ -181,7 +261,159 @@ class MainWindow(QMainWindow):
         self.btn_csv.clicked.connect(self.open_csv)
         self.btn_save.clicked.connect(self.save_scene)
         self.btn_card.clicked.connect(self.make_card)
+        self.btn_recipe.clicked.connect(self.open_recipe_tab)
         return wrapper
+
+    def _recipe_tab(self):
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        self.recipe_info = QLabel(
+            "Сначала выполните детекцию на вкладке «Детекция» — рецепты "
+            "подбираются по найденным фруктам.")
+        self.recipe_info.setWordWrap(True)
+        lay.addWidget(self.recipe_info)
+
+        bar = QHBoxLayout()
+        bar.addWidget(QLabel("Ollama:"))
+        self.recipe_url = QLineEdit(
+            str(self.settings.value("ollama_url", config.OLLAMA_URL)))
+        self.recipe_url.setPlaceholderText("http://127.0.0.1:11434")
+        bar.addWidget(self.recipe_url, 2)
+        self.recipe_model = QComboBox()
+        self.recipe_model.setEditable(True)
+        saved_model = str(self.settings.value("ollama_model", config.OLLAMA_MODEL))
+        self.recipe_model.addItem(saved_model)
+        bar.addWidget(self.recipe_model, 2)
+        self.btn_models = QPushButton("Обновить модели")
+        bar.addWidget(self.btn_models)
+        lay.addLayout(bar)
+
+        ask = QHBoxLayout()
+        ask.addWidget(QLabel("Запрос:"))
+        self.recipe_query = QLineEdit()
+        self.recipe_query.setPlaceholderText(
+            "например: быстрый завтрак без сахара, что-то тёплое на двоих")
+        ask.addWidget(self.recipe_query, 4)
+        ask.addWidget(QLabel("Топ:"))
+        self.recipe_top = QSpinBox()
+        self.recipe_top.setRange(1, 20)
+        self.recipe_top.setValue(int(self.settings.value("recipe_top_k",
+                                                         config.RECIPE_TOP_K)))
+        ask.addWidget(self.recipe_top)
+        self.btn_find_recipe = QPushButton("Найти рецепт")
+        self.btn_find_recipe.setEnabled(False)
+        ask.addWidget(self.btn_find_recipe)
+        lay.addLayout(ask)
+
+        self.recipe_status = QLabel(
+            "Локальный RAG: запросы генерирует Ollama, поиск идёт по локальной "
+            "книге рецептов.")
+        self.recipe_status.setWordWrap(True)
+        self.recipe_status.setStyleSheet("color:#6b7280;")
+        lay.addWidget(self.recipe_status)
+
+        self.recipe_view = QTextBrowser()
+        self.recipe_view.setOpenExternalLinks(False)
+        self.recipe_view.setHtml(
+            "<h3>Рецепты</h3><p>Загрузите фото, затем задайте запрос и нажмите "
+            "«Найти рецепт». Вся обработка локальная.</p>")
+        lay.addWidget(self.recipe_view, 1)
+
+        self._recipe_store = None
+        self._recipe_index = None
+        try:
+            self._recipe_store = RecipeStore()
+            self._recipe_index = RecipeIndex(self._recipe_store)
+            self.recipe_status.setText(
+                f"Книга рецептов: {len(self._recipe_store)} шт. "
+                "Модель эмбеддингов загрузится при первом поиске.")
+        except Exception as exc:
+            self.recipe_status.setText(f"Книга рецептов не загрузилась: {exc}")
+
+        self.btn_models.clicked.connect(self._refresh_recipe_models)
+        self.btn_find_recipe.clicked.connect(self._find_recipes)
+        self.recipe_url.editingFinished.connect(self._refresh_recipe_models)
+        return page
+
+    def _refresh_recipe_models(self):
+        url = self.recipe_url.text().strip() or config.OLLAMA_URL
+        self.recipe_status.setText("Проверяю Ollama…")
+        worker = ModelsWorker(url)
+
+        def done(names):
+            current = self.recipe_model.currentText().strip()
+            self.recipe_model.clear()
+            if names:
+                self.recipe_model.addItems(list(names))
+                if current in names:
+                    self.recipe_model.setCurrentText(current)
+            else:
+                self.recipe_model.addItem(config.OLLAMA_MODEL)
+            self.recipe_status.setText(
+                f"Ollama доступна, моделей: {len(names) or 1}. "
+                "Книга рецептов готова.")
+
+        def failed(message):
+            self.recipe_status.setText(f"Ollama недоступна: {message}. "
+                                       "Поиск уйдёт в локальный fallback.")
+
+        self._run(worker, done, failed)
+
+    def open_recipe_tab(self):
+        if not self.result or self.result.error:
+            self._error("Сначала выполните детекцию.")
+            return
+        self._update_recipe_counts(self.result.counts)
+        self.tabs.setCurrentIndex(1)
+        self.recipe_query.setFocus()
+
+    def _update_recipe_counts(self, counts):
+        self._recipe_counts = dict(counts)
+        total = sum(counts.values())
+        if total:
+            self.recipe_info.setText("Текущая сцена: " + counts_text(counts) +
+                                     ". Можно подбирать рецепт.")
+        else:
+            self.recipe_info.setText(
+                "На текущей сцене фрукты не найдены — рецепт подобрать нельзя.")
+        self.btn_find_recipe.setEnabled(bool(total))
+
+    def _find_recipes(self):
+        if not self._recipe_store or not self._recipe_index:
+            self._error("Книга рецептов не загружена.")
+            return
+        if not self._recipe_counts or not sum(self._recipe_counts.values()):
+            self._error("Сначала выполните детекцию: на фото нет фруктов.")
+            return
+        url = self.recipe_url.text().strip() or config.OLLAMA_URL
+        model = self.recipe_model.currentText().strip() or config.OLLAMA_MODEL
+        top_k = self.recipe_top.value()
+        self.settings.setValue("ollama_url", url)
+        self.settings.setValue("ollama_model", model)
+        self.settings.setValue("recipe_top_k", top_k)
+        self.recipe_view.setHtml(
+            "<h3>Ищу рецепты…</h3><p>Ollama генерирует запросы, затем идёт "
+            "поиск по книге и выбор лучших вариантов.</p>")
+        self.btn_find_recipe.setEnabled(False)
+        self.recipe_status.setText("Генерирую запросы и считаю эмбеддинги…")
+        worker = RecipeWorker(self._recipe_store, self._recipe_index,
+                              RecipeClient(url=url, model=model),
+                              self._recipe_counts, self.recipe_query.text().strip(),
+                              top_k)
+
+        def done(payload):
+            self.recipe_view.setHtml(recipes_html(payload, self._recipe_counts))
+            self.recipe_status.setText(
+                f"Готово. Модель: {payload.get('model', model)}; "
+                f"запросов: {len(payload.get('queries', []))}.")
+            self.btn_find_recipe.setEnabled(True)
+
+        def failed(message):
+            self.recipe_status.setText(f"Ошибка поиска: {message}")
+            self.btn_find_recipe.setEnabled(True)
+            self._error(message)
+
+        self._run(worker, done, failed)
 
     def _history_tab(self):
         page = QWidget()
@@ -322,6 +554,7 @@ class MainWindow(QMainWindow):
         self._pixmap = self._show_pixmap(self.image_label, result.path, result.detections)
         self._fill_table(self.table, result.detections)
         self.counts_label.setText(counts_text(result.counts))
+        self._update_recipe_counts(result.counts)
         state = "пусто" if result.empty else f"{sum(result.counts.values())} объектов"
         self.statusBar().showMessage(
             f"{result.path.name}: {state}; conf={result.conf:.2f}; "

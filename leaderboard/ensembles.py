@@ -140,7 +140,7 @@ def main():
                     and r["mAP50_3"] == r["mAP50_3"]],
                    key=lambda m: available[m]["mAP50_3"], reverse=True)
     pear_pool = [m for m, r in available.items()
-                 if m in usable and r and 3 in cat[m]["classes"]
+                 if m in usable and r and "pear" in cat[m]["classes"]
                  and (r.get("pear_AP50") or 0) > 0]
     best_pear = max(pear_pool, key=lambda m: available[m]["pear_AP50"]) if pear_pool else None
     if not three:

@@ -2,7 +2,8 @@
 
 The pear slice looks like a data bug in the leaderboard: AP50 is below 0.01 for every
 zero-shot model, while the QA grids show clean boxes. This note checks the data and
-separates the two failure modes.
+separates the two failure modes. The four-class fine-tune later reaches pear AP50
+**0.941**, but that number is narrow-domain; the source breakdown below explains why.
 
 ## The labels are fine
 
@@ -69,6 +70,28 @@ not automatically a win:
 The Grounding DINO prompt raises pear AP by ~37x but costs about 0.055 three-class
 mAP. YOLO-World's prompt does not improve pear AP at all. A prompt-only fix is not
 enough; the class decision has to be improved without sacrificing the other classes.
+
+## Why the fine-tune reaches 0.94
+
+The fine-tune has a pear head and was trained on a deliberately pear-heavy pool.
+Its training boxes are 14,584 pear out of 24,761 (58.9%), against 4,409 orange,
+3,728 apple and 2,040 banana. The pear test boxes come from only two sources, both
+present in training:
+
+| Source | Pear boxes | Pear AP50 | Source note |
+| --- | ---: | ---: | --- |
+| gtekx9 | 751 | 0.977 | orchard/tabletop scenes |
+| pear640 | 452 | 0.936 | capture-group split, same style |
+| lvis_fruits | 5 | 0.002 | the only "pear in the wild" sample |
+
+gtekx9 is a clean, in-distribution source in general: its apple AP50 is 0.892 as
+well. So the 0.941 is not a pear-only trick, but it is also not evidence of pear
+detection in arbitrary contexts. The five LVIS pear boxes remain essentially
+unsolved, and there is no large, diverse pear test set to challenge the head.
+
+The low orange score has the opposite cause: orange is the smallest-object class
+(46% of boxes under 2% of the image), spread over five sources, and it receives
+4,409 training boxes instead of 14,584.
 
 ## What this means
 

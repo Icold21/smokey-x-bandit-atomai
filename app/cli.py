@@ -13,6 +13,7 @@ from pathlib import Path
 from app.pipeline import (
     FruitPipeline, collect_images, read_csv_paths, summarize_counts, write_batch_csv,
 )
+from app.recipes import RecipeClient, RecipeIndex, RecipeStore, find_recipes
 
 
 def main(argv=None):
@@ -28,8 +29,38 @@ def main(argv=None):
         b.add_argument("path")
         b.add_argument("--out", default="fruit_results")
 
+    recipe = sub.add_parser("recipe")
+    recipe.add_argument("path")
+    recipe.add_argument("--query", default="", help="user request for the recipe search")
+    recipe.add_argument("--top", type=int, default=5)
+    recipe.add_argument("--model", default=None)
+    recipe.add_argument("--url", default=None)
+    recipe.add_argument("--json", action="store_true")
+
     args = p.parse_args(argv)
     pipeline = FruitPipeline()
+
+    if args.cmd == "recipe":
+        r = pipeline.detect(args.path)
+        if r.error:
+            print(r.error, file=sys.stderr)
+            return 1
+        store = RecipeStore()
+        result = find_recipes(store, RecipeIndex(store),
+                              RecipeClient(url=args.url, model=args.model),
+                              r.counts, args.query, args.top)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=1))
+        else:
+            print(r.path)
+            print("  " + "  ".join(f"{k}: {v}" for k, v in r.counts.items()))
+            print("  queries:", "; ".join(result["queries"]))
+            for i, rec in enumerate(result["results"], 1):
+                print(f"  {i}. {rec['title']} ({rec['time_min']} min)")
+                print("     why:", rec.get("why", ""))
+                if rec.get("missing"):
+                    print("     missing:", ", ".join(rec["missing"]))
+        return 0
 
     if args.cmd == "image":
         r = pipeline.detect(args.path)

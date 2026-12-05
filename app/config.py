@@ -18,6 +18,17 @@ PEARFIX = os.environ.get("FRUIT_PEARFIX", _default_pearfix) not in {"0", "false"
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")
 
+# Local recipe RAG. Embeddings are optional: TF-IDF and fruit-keyword coverage
+# still work if sentence-transformers or its model cannot be loaded.
+RECIPE_PATH = Path(os.environ.get("FRUIT_RECIPES", ROOT / "data" / "recipes" / "recipes.json"))
+RECIPE_CACHE = DATA / "recipe_embeddings.npz"
+RECIPE_EMBED_MODEL = os.environ.get(
+    "FRUIT_RECIPE_EMBED_MODEL",
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+RECIPE_EMBEDDINGS = os.environ.get(
+    "FRUIT_RECIPE_EMBEDDINGS", "1") not in {"0", "false", "False"}
+RECIPE_TOP_K = int(os.environ.get("FRUIT_RECIPE_TOP_K", "5"))
+
 CLASSES = ["apple", "banana", "orange", "pear"]
 CLASS_RU = {"apple": "яблоко", "banana": "банан", "orange": "апельсин", "pear": "груша"}
 COLORS = {"apple": "#e63946", "banana": "#f4a261", "orange": "#f77f00", "pear": "#2a9d8f"}

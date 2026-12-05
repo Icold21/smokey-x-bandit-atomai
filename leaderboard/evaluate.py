@@ -81,12 +81,15 @@ def eval_coco(gt, preds, class_names):
 def eval_prf(gt, preds, class_names, conf=0.25, iou_thr=0.5):
     """Per-class precision/recall/F1 and count MAE at a fixed threshold."""
     cats = {c["id"]: c["name"] for c in gt["categories"] if c["name"] in class_names}
+    gt_ids = {im["id"] for im in gt["images"]}
     gt_by = defaultdict(list)
     for a in gt["annotations"]:
         if a["category_id"] in cats:
             gt_by[(a["image_id"], a["category_id"])].append(xywh_to_xyxy(a["bbox"]))
     pr_by = defaultdict(list)
     for p in preds:
+        if p["image_id"] not in gt_ids:
+            continue
         if p["category_id"] in cats and p["score"] >= conf:
             pr_by[(p["image_id"], p["category_id"])].append((p["score"], xywh_to_xyxy(p["bbox"])))
 

@@ -1,8 +1,9 @@
 # Fruit detector app
 
 Local PyQt6 desktop app: open one photo, see boxes and per-class counts, save the
-scene to SQLite, run batch folders/CSV, and build an optional KBJU card with a
-local Ollama model. Detection never calls an external service.
+scene to SQLite, run batch folders/CSV, build an optional KBJU card, and run a
+local recipe RAG over the detected fruit. Detection and recipes never call an
+external service.
 
 ## Install and run
 
@@ -17,12 +18,24 @@ The first detection loads the RF-DETR weights (and the pear classifier with the
 default model), so it can take a few seconds. Later images are fast: about 61 ms
 for the fine-tune and 70–90 ms for the default pipeline on the 6 GB GPU.
 
-Optional local LLM card:
+The same single-image recipe path is available from the CLI:
+
+```bash
+python -m app.cli recipe photo.jpg --query "быстрый завтрак" --top 5
+python -m app.cli recipe photo.jpg --query "что-то с грушей" --top 3 --json
+```
+
+Optional local LLM card and recipe search:
 
 ```bash
 ollama pull qwen3.5:4b       # already present on the hackathon machine
 ollama serve                 # usually started by the desktop app
 ```
+
+The recipe index uses a local multilingual sentence-embedding model. It is
+downloaded from HuggingFace on first search and cached on disk; after that the
+whole recipe path works offline. If the model cannot be loaded, the app silently
+falls back to TF-IDF + fruit-keyword retrieval.
 
 ## What is inside
 
@@ -30,9 +43,11 @@ ollama serve                 # usually started by the desktop app
 | --- | --- |
 | `app/pipeline.py` | detector adapter, NMS, pear re-labelling, batch CSV, thumbnails |
 | `app/db.py` | SQLite scenes and cached KBJU cards |
-| `app/llm.py` | Ollama client (`qwen3.5:4b`, JSON output) |
-| `app/ui.py` | PyQt6 window: detection tab and history tab |
-| `app/config.py` | model choice, thresholds, colours, paths |
+| `app/llm.py` | Ollama client for the KBJU card (`qwen3.5:4b`, JSON output) |
+| `app/recipes.py` | recipe store, hybrid retrieval, Ollama query generation/rerank |
+| `app/ui.py` | PyQt6 window: detection, recipes and history tabs |
+| `app/config.py` | model choice, thresholds, colours, paths, RAG settings |
+| `data/recipes/recipes.json` | curated local fruit recipe book (33 cards) |
 
 ### Model
 
@@ -67,6 +82,30 @@ If the result files are missing, the app falls back to `conf=0.40` and
 4. **Save scene** writes image path, timestamp, model, thresholds, counts,
    detections and a 640 px thumbnail to SQLite.
 5. **KBJU card** asks the local model for per-100 g values and one serving idea.
+6. **Найти рецепт** jumps to the recipe tab with the current counts.
+
+### Recipes (local RAG)
+
+The **Recipes** tab uses the counts from the current single-image detection. It is
+not part of batch mode.
+
+1. Choose the Ollama URL and model (`Обновить модели` fills the list from
+   `/api/tags`).
+2. Enter a free-form request, for example “быстрый завтрак без духовки”.
+3. Choose how many recipes to return (1–20).
+4. **Найти рецепт** runs the local RAG pipeline:
+   - Ollama generates 3–5 search queries from the detected fruit and the request;
+   - a regex/stem prefilter keeps recipes that mention the detected fruit;
+   - hybrid TF-IDF + multilingual embedding retrieval returns the top candidates;
+   - Ollama sees only those candidates and picks the best recipes, explaining why
+     each one fits and which ingredients are missing.
+
+The recipe book is `data/recipes/recipes.json`; it is team-authored, so there is
+no external recipe API or scraping at runtime. The LLM never sees the whole book,
+only the retrieved top-k. If Ollama is down, retrieval still returns the best
+keyword/hybrid matches with a deterministic explanation.
+
+![Recipe tab](../docs/recipe_screenshot.png)
 
 ### Batch
 
@@ -80,9 +119,9 @@ the LLM.
 
 ### History
 
-The second tab lists saved scenes, shows the image with boxes, exports the whole
-history to CSV/JSON, deletes a scene, and can build the KBJU card for a saved
-scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
+The **History** tab lists saved scenes, shows the image with boxes, exports the
+whole history to CSV/JSON, deletes a scene, and can build the KBJU card for a
+saved scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
 
 ## Configuration
 
@@ -92,12 +131,17 @@ scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
 | `FRUIT_PEARFIX` | `1` (`0` for `-ft` models) | re-label apple/pear with the crop classifier |
 | `FRUIT_DB` | `data/app/history.sqlite` | history database path |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | local Ollama endpoint |
-| `OLLAMA_MODEL` | `qwen3.5:4b` | local model for the KBJU card |
+| `OLLAMA_MODEL` | `qwen3.5:4b` | local model for the KBJU card and recipe RAG |
+| `FRUIT_RECIPES` | `data/recipes/recipes.json` | local recipe book |
+| `FRUIT_RECIPE_EMBED_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | local embedding checkpoint |
+| `FRUIT_RECIPE_EMBEDDINGS` | `1` | set `0` to force the TF-IDF fallback |
+| `FRUIT_RECIPE_TOP_K` | `5` | default number of recipes |
 
 ## Privacy and limits
 
-- Detection and the KBJU card run on the local machine. No image, box or text is
-  sent to a closed detector API.
+- Detection, the KBJU card and recipe RAG run on the local machine. No image, box
+  or text is sent to a closed detector API. Only public model weights are
+  downloaded on first use; inference is local.
 - The KBJU values are approximate and model-generated; the card says so. Do not
   treat them as medical or dietary advice.
 - The app shows what the detector sees. A scene is “empty” when no target box is
@@ -108,8 +152,9 @@ scene. Exported CSV uses `;` and UTF-8 BOM so Excel opens it correctly.
 ## Tests
 
 ```bash
-python -m pytest tests/test_app.py -q
+python -m pytest tests/test_app.py tests/test_recipes.py -q
 ```
 
 The UI shell is tested with `QT_QPA_PLATFORM=offscreen`; the detector is replaced
-by a fake in pipeline tests, so the suite does not need a GPU.
+by a fake in pipeline tests, so the suite does not need a GPU. Recipe tests use
+the TF-IDF path and a fake LLM, so they do not need Ollama or model downloads.

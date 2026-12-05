@@ -50,6 +50,9 @@ machine.
   detections;
 - history that survives restarts, with CSV/JSON export of one scene or everything;
 - optional KBJU card from a local `qwen3.5:4b` (source and per-100 g basis shown);
+- optional local recipe RAG: the LLM generates search queries, hybrid retrieval
+  finds candidates in a curated fruit recipe book, and the LLM picks the best
+  recipes for the user's request;
 - the same pipeline from the CLI (`python -m app.cli`) for scripted runs.
 
 ## Contents
@@ -77,15 +80,18 @@ confidence 0.41 + class-wise NMS
         ├─ UI: boxes, class names, confidence, per-class counts
         ├─ SQLite: date, image path/thumbnail, model, threshold, detections
         ├─ CSV/JSON: one scene or the whole history
-        └─ optional: local qwen3.5:4b → KBJU card (counts only, never the image)
+        ├─ optional: local qwen3.5:4b → KBJU card (counts only, never the image)
+        └─ optional: recipe RAG → LLM queries → hybrid top-k → LLM picks recipes
 
 fallback when the fine-tune checkpoint is absent:
 RF-DETR-S (COCO) → pearfix crop classifier (apple/pear re-labelling)
 ```
 
 The detector always runs locally. The app's batch mode never calls the LLM; the
-KBJU card is an optional single-scene step. A scene is saved before the card is
-built, so a missing Ollama does not lose detections.
+KBJU card and recipe search are optional single-scene steps. A scene is saved
+before either LLM step, so a missing Ollama does not lose detections. The recipe
+book is local (`data/recipes/recipes.json`); the LLM only sees the retrieved
+candidates, never the whole book.
 
 ### Training and evaluation: how the shipped model was produced
 
@@ -146,14 +152,19 @@ pip install -r requirements.txt
 python -m app                 # desktop app
 python -m app.cli image photo.jpg
 python -m app.cli folder ./photos --out ./out
+python -m app.cli recipe photo.jpg --query "быстрый завтрак" --top 5
 ```
 
-The optional KBJU card needs a local Ollama only:
+The optional KBJU card and recipe RAG need a local Ollama only:
 
 ```bash
 ollama pull qwen3.5:4b
 ollama serve
 ```
+
+The first recipe search downloads a multilingual embedding checkpoint from
+HuggingFace and caches it locally; after that the recipe path is offline. If the
+checkpoint is unavailable, retrieval falls back to TF-IDF and fruit keywords.
 
 ### Weights
 
@@ -173,9 +184,10 @@ loads the pear classifier. Model assets and the full app guide are in
 ## Project structure
 
 ```text
-app/            PyQt app, CLI, SQLite history, Ollama card
-                app/config.py  model/threshold/env configuration
+app/            PyQt app, CLI, SQLite history, Ollama card and recipe RAG
+                app/config.py  model/threshold/env/RAG configuration
                 app/db.py      SQLite scenes and cached KBJU cards
+                app/recipes.py recipe book, hybrid retrieval, LLM query/rerank
 datasets/       download, merge, split, hard mining, fine-tune builders
 leaderboard/    adapters, metrics, threshold tuning, ensembles, verifier
                 run.py         model sweep + threshold tuning
@@ -185,6 +197,7 @@ train/          RF-DETR fine-tuning and result-rebuild scripts
 docs/           benchmark, fine-tune, provenance, organiser notes
 data/           raw and generated data (mostly gitignored)
                 fruitbench/annotations/  committed COCO splits and views
+                recipes/                 committed fruit recipe book
                 submission/              committed manifest and labels
 results/        committed leaderboards/JSON; raw predictions gitignored
 tests/          metric, holdout, submission and app checks
@@ -192,8 +205,10 @@ tests/          metric, holdout, submission and app checks
 
 Configuration is environment-based (`app/config.py`): `FRUIT_MODEL` (default
 `rfdetr-s`), `FRUIT_PEARFIX` (auto-off for `-ft`), `FRUIT_DB`
-(`data/app/history.sqlite`), `OLLAMA_URL`, `OLLAMA_MODEL`. Batch output goes to
-`fruit_results/detections.csv` and `detections_summary.csv`.
+(`data/app/history.sqlite`), `OLLAMA_URL`, `OLLAMA_MODEL`,
+`FRUIT_RECIPE_TOP_K` and `FRUIT_RECIPE_EMBEDDINGS` (set `0` for the TF-IDF
+fallback). Batch output goes to `fruit_results/detections.csv` and
+`detections_summary.csv`.
 
 Dependencies: `requirements.txt` for the app and benchmark,
 `requirements-train.txt` for fine-tuning. The exact tested versions are listed in
@@ -475,6 +490,15 @@ design) and its log are described in [docs/finetune.md](docs/finetune.md).
 This 2,288-image holdout is the main benchmark. The 200-photo and organiser sets
 below are required secondary checks; they do not select the model.
 
+| View | Images | Boxes | Question |
+| --- | ---: | ---: | --- |
+| overall | 2,288 | 4,819 | main benchmark, all scenes |
+| normal | 1,429 | 2,106 | single-class, non-hard, non-empty, non-occluded |
+| hard | 298 | 2,379 | small, crowded, truncated, low contrast, occluded |
+| empty | 453 | 0 | false positives on scenes without target fruit |
+| mixed | 31 | 222 | two or more target classes in one image |
+| occluded | 121 | 583 | report-only obstructed view |
+
 Overall frozen test, threshold tuned on `val_tune`. Here `_3` means the three
 COCO classes (apple, banana, orange) and `_4` means all four classes, pear
 included. `rfdetr-m-ft` is the four-class fine-tune described in
@@ -483,10 +507,10 @@ zero-setup default remains RF-DETR-S + pearfix.
 
 | Model | conf | mAP50 | mAP50:95 | P | R | F1 | IoU@TP | IoU@GT | ROC-AUC | MAE |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ens_route | 0.570 | 0.603 | 0.452 | 0.559 | 0.601 | 0.561 | 0.890 | 0.534 | 0.912 | 0.445 |
+| ens_route | 0.560 | 0.603 | 0.452 | 0.549 | 0.607 | 0.559 | 0.889 | 0.540 | 0.912 | 0.455 |
+| ens_best_plus_pear | 0.410 | 0.586 | 0.431 | 0.643 | 0.520 | 0.568 | 0.883 | 0.460 | 0.945 | 0.343 |
 | rfdetr-m-ft | 0.410 | 0.586 | 0.431 | 0.643 | 0.520 | 0.568 | 0.883 | 0.460 | 0.945 | 0.343 |
 | ens_union | 0.560 | 0.585 | 0.436 | 0.519 | 0.620 | 0.562 | 0.895 | 0.555 | 0.866 | 0.453 |
-| ens_best_plus_pear | 0.440 | 0.527 | 0.388 | 0.463 | 0.601 | 0.517 | 0.890 | 0.535 | 0.847 | 0.526 |
 | rfdetr-m | 0.440 | 0.527 | 0.388 | 0.463 | 0.601 | 0.517 | 0.890 | 0.535 | 0.847 | 0.526 |
 | rfdetr-s | 0.430 | 0.520 | 0.380 | 0.456 | 0.602 | 0.513 | 0.887 | 0.534 | 0.838 | 0.531 |
 | dfine-m | 0.680 | 0.505 | 0.375 | 0.480 | 0.535 | 0.504 | 0.891 | 0.476 | 0.838 | 0.481 |
@@ -495,10 +519,10 @@ zero-setup default remains RF-DETR-S + pearfix.
 
 | Model | mAP50_4 | mAP50:95_4 | Macro F1_4 | IoU@TP_4 | IoU@GT_4 | ROC-AUC_4 | Hard mAP50 | Empty FP/img | Pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ens_route | 0.687 | 0.519 | 0.642 | 0.887 | 0.603 | 0.922 | 0.596 | 0.868 | 0.941 |
+| ens_best_plus_pear | 0.675 | 0.503 | 0.645 | 0.881 | 0.550 | 0.951 | 0.562 | 0.274 | 0.941 |
 | rfdetr-m-ft | 0.675 | 0.503 | 0.645 | 0.881 | 0.550 | 0.951 | 0.562 | 0.274 | 0.941 |
-| ens_route | 0.452 | 0.339 | 0.421 | 0.667 | 0.401 | 0.867 | 0.596 | 0.788 | 0.000 |
-| ens_union | 0.439 | 0.327 | 0.421 | 0.671 | 0.416 | 0.925 | 0.579 | 0.554 | 0.000 |
-| ens_best_plus_pear | 0.395 | 0.291 | 0.388 | 0.888 | 0.401 | 0.912 | 0.512 | 0.702 | 0.000 |
+| ens_union | 0.674 | 0.506 | 0.644 | 0.891 | 0.614 | 0.944 | 0.579 | 0.603 | 0.941 |
 | rfdetr-m | 0.395 | 0.291 | 0.388 | 0.667 | 0.401 | 0.914 | 0.512 | 0.678 | 0.000 |
 | rfdetr-s | 0.390 | 0.285 | 0.384 | 0.665 | 0.401 | 0.914 | 0.507 | 0.717 | 0.000 |
 | dfine-m | 0.379 | 0.281 | 0.378 | 0.668 | 0.357 | 0.899 | 0.482 | 0.709 | 0.000 |
@@ -528,21 +552,15 @@ small/crowded/truncated objects. The full table is
 
 | Model | mAP50_3 | mAP50:95_3 | P_3 | R_3 | F1_3 | IoU@TP_3 | IoU@GT_3 | ROC-AUC_3 | MAE_3 | mAP50_4 | F1_4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ens_route | 0.596 | 0.410 | 0.197 | 0.450 | 0.243 | 0.877 | 0.395 | 0.937 | 1.059 | 0.447 | 0.182 |
-| ens_union | 0.579 | 0.392 | 0.157 | 0.447 | 0.223 | 0.882 | 0.395 | 0.768 | 1.299 | 0.434 | 0.168 |
-| rfdetr-m-ft | 0.562 | 0.370 | 0.208 | 0.365 | 0.248 | 0.857 | 0.315 | 0.945 | 1.094 | 0.657 | 0.353 |
-| rfdetr-m+pearfix-emb | 0.550 | 0.379 | 0.164 | 0.448 | 0.230 | 0.886 | 0.397 | 0.863 | 1.129 | 0.500 | 0.280 |
-| rfdetr-s+pearfix-emb | 0.547 | 0.372 | 0.162 | 0.456 | 0.229 | 0.881 | 0.403 | 0.886 | 1.133 | 0.504 | 0.285 |
-| rfdetr-m-ft+pearfix-emb | 0.537 | 0.352 | 0.194 | 0.357 | 0.235 | 0.857 | 0.309 | 0.878 | 1.128 | 0.631 | 0.346 |
-| dfine-s+pearfix-emb | 0.525 | 0.371 | 0.154 | 0.422 | 0.216 | 0.887 | 0.375 | 0.896 | 1.109 | 0.484 | 0.275 |
-| dfine-m+pearfix-emb | 0.521 | 0.359 | 0.162 | 0.376 | 0.210 | 0.880 | 0.330 | 0.893 | 1.183 | 0.468 | 0.258 |
-| rfdetr-m | 0.512 | 0.351 | 0.140 | 0.448 | 0.207 | 0.886 | 0.397 | 0.724 | 1.477 | 0.384 | 0.155 |
-| ens_best_plus_pear | 0.512 | 0.351 | 0.140 | 0.448 | 0.207 | 0.886 | 0.397 | 0.724 | 1.477 | 0.384 | 0.155 |
-| rfdetr-s | 0.507 | 0.343 | 0.138 | 0.458 | 0.205 | 0.881 | 0.404 | 0.708 | 1.512 | 0.380 | 0.154 |
-| grounding-dino-t+pearfix-emb | 0.491 | 0.366 | 0.147 | 0.456 | 0.216 | 0.896 | 0.408 | 0.793 | 1.224 | 0.447 | 0.261 |
-| dfine-m | 0.482 | 0.329 | 0.135 | 0.376 | 0.190 | 0.880 | 0.331 | 0.741 | 1.509 | 0.361 | 0.142 |
-| dfine-s | 0.477 | 0.335 | 0.132 | 0.423 | 0.195 | 0.887 | 0.376 | 0.730 | 1.500 | 0.358 | 0.146 |
-| grounding-dino-t | 0.477 | 0.356 | 0.130 | 0.460 | 0.199 | 0.896 | 0.412 | 0.674 | 1.545 | 0.358 | 0.150 |
+| ens_route | 0.596 | 0.410 | 0.678 | 0.459 | 0.540 | 0.875 | 0.401 | 0.937 | 1.053 | 0.683 | 0.625 |
+| ens_union | 0.579 | 0.392 | 0.669 | 0.447 | 0.519 | 0.882 | 0.395 | 0.768 | 1.299 | 0.670 | 0.610 |
+| ens_best_plus_pear | 0.562 | 0.370 | 0.737 | 0.365 | 0.465 | 0.857 | 0.315 | 0.945 | 1.094 | 0.657 | 0.570 |
+| rfdetr-m-ft | 0.562 | 0.370 | 0.737 | 0.365 | 0.465 | 0.857 | 0.315 | 0.945 | 1.094 | 0.657 | 0.570 |
+| rfdetr-m | 0.512 | 0.351 | 0.579 | 0.448 | 0.491 | 0.886 | 0.397 | 0.724 | 1.477 | 0.384 | 0.368 |
+| rfdetr-s | 0.507 | 0.343 | 0.564 | 0.458 | 0.491 | 0.881 | 0.404 | 0.708 | 1.512 | 0.380 | 0.368 |
+| dfine-m | 0.482 | 0.329 | 0.592 | 0.376 | 0.452 | 0.880 | 0.331 | 0.741 | 1.509 | 0.361 | 0.339 |
+| dfine-s | 0.477 | 0.335 | 0.567 | 0.423 | 0.471 | 0.887 | 0.376 | 0.730 | 1.500 | 0.358 | 0.353 |
+| grounding-dino-t | 0.477 | 0.356 | 0.592 | 0.460 | 0.493 | 0.896 | 0.412 | 0.674 | 1.545 | 0.358 | 0.371 |
 
 ### Empty-scene slice
 
@@ -555,15 +573,42 @@ is [results/leaderboard_empty.csv](results/leaderboard_empty.csv).
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | rfdetr-m-ft | 453 | 124 | 0.274 | 0.071 | 32 | 37 | 27 | 30 | 30 | 0.077 |
 | rfdetr-m-ft+pearfix-emb | 453 | 124 | 0.274 | 0.071 | 32 | 58 | 27 | 30 | 9 | 0.077 |
-| ens_union | 453 | 251 | 0.554 | 0.166 | 75 | 83 | 24 | 144 | 0 | 0.276 |
+| ens_route | 453 | 393 | 0.868 | 0.247 | 112 | 22 | 59 | 290 | 22 | 0.337 |
+| ens_union | 453 | 273 | 0.603 | 0.172 | 78 | 83 | 24 | 144 | 22 | 0.279 |
 | rfdetr-m | 453 | 307 | 0.678 | 0.194 | 88 | 104 | 24 | 179 | 0 | 0.246 |
 | rfdetr-m+pearfix-emb | 453 | 307 | 0.678 | 0.194 | 88 | 97 | 24 | 179 | 7 | 0.246 |
-| ens_best_plus_pear | 453 | 318 | 0.702 | 0.199 | 90 | 104 | 24 | 179 | 11 | 0.262 |
+| ens_best_plus_pear | 453 | 124 | 0.274 | 0.071 | 32 | 37 | 27 | 30 | 30 | 0.077 |
 | dfine-m | 453 | 321 | 0.709 | 0.269 | 122 | 121 | 33 | 167 | 0 | 0.404 |
 | rfdetr-s | 453 | 325 | 0.717 | 0.199 | 90 | 113 | 19 | 193 | 0 | 0.248 |
-| ens_route | 453 | 357 | 0.788 | 0.236 | 107 | 22 | 56 | 279 | 0 | 0.334 |
 | dfine-s | 453 | 504 | 1.113 | 0.342 | 155 | 206 | 59 | 239 | 0 | 0.452 |
 | grounding-dino-t | 453 | 672 | 1.483 | 0.329 | 149 | 223 | 44 | 387 | 18 | 0.257 |
+
+### Normal single-class slice
+
+The 1,429 regular scenes contain exactly one target class and are not in the hard,
+empty or occluded views. This is the clean "easy product photo" view.
+
+| Model | mAP50_3 | mAP50_4 | Macro F1_4 | MAE_4 | Pear AP50 |
+| --- | --- | --- | --- | --- | --- |
+| rfdetr-m-ft | 0.665 | 0.743 | 0.696 | 0.205 | 0.980 |
+| rfdetr-m-ft+pearfix-emb | 0.639 | 0.711 | 0.686 | 0.214 | 0.926 |
+| rfdetr-m+pearfix-emb | 0.658 | 0.579 | 0.559 | 0.327 | 0.341 |
+| dfine-m+pearfix-emb | 0.666 | 0.576 | 0.566 | 0.268 | 0.306 |
+| rfdetr-s+pearfix-emb | 0.650 | 0.575 | 0.557 | 0.329 | 0.351 |
+
+### Mixed-class slice
+
+The 31 mixed scenes contain two or more target classes in one image. mAP is high
+because the boxes are clear; macro F1 is lower because the shared threshold is
+conservative on multi-fruit scenes.
+
+| Model | mAP50_3 | mAP50_4 | Macro F1_4 | MAE_4 | Pear AP50 |
+| --- | --- | --- | --- | --- | --- |
+| rfdetr-m-ft | 0.814 | 0.854 | 0.614 | 1.032 | 0.972 |
+| rfdetr-m-ft+pearfix-emb | 0.724 | 0.737 | 0.553 | 1.081 | 0.776 |
+| rfdetr-m+pearfix-emb | 0.758 | 0.583 | 0.542 | 0.968 | 0.057 |
+| rfdetr-m | 0.758 | 0.569 | 0.502 | 1.000 | 0.000 |
+| rfdetr-s | 0.710 | 0.533 | 0.478 | 0.944 | 0.000 |
 
 ### Occluded view
 
@@ -573,26 +618,27 @@ and the best pear AP under occlusion.
 
 | Model | conf | mAP50_3 | mAP50_4 | Macro F1_4 | Pear AP50 |
 | --- | --- | --- | --- | --- | --- |
-| rfdetr-m-ft | 0.410 | 0.504 | 0.524 | 0.087 | 0.584 |
-| rfdetr-m+pearfix-emb | 0.440 | 0.542 | 0.491 | 0.067 | 0.337 |
-| dfine-s+pearfix-emb | 0.620 | 0.499 | 0.478 | 0.062 | 0.416 |
-| rfdetr-s+pearfix-emb | 0.430 | 0.520 | 0.474 | 0.069 | 0.337 |
-| rfdetr-m | 0.440 | 0.538 | 0.403 | 0.061 | 0.000 |
+| rfdetr-m-ft | 0.410 | 0.504 | 0.524 | 0.449 | 0.584 |
+| rfdetr-m+pearfix-emb | 0.440 | 0.542 | 0.491 | 0.478 | 0.337 |
+| dfine-s+pearfix-emb | 0.620 | 0.499 | 0.478 | 0.468 | 0.416 |
+| rfdetr-m-ft+pearfix-emb | 0.410 | 0.495 | 0.477 | 0.453 | 0.424 |
+| rfdetr-s+pearfix-emb | 0.430 | 0.520 | 0.474 | 0.498 | 0.337 |
+| rfdetr-m | 0.440 | 0.538 | 0.403 | 0.359 | 0.000 |
 
 ### What the numbers say
 
 The four-class fine-tune is the clear winner: **0.675 mAP50_4**, **0.645 macro
 F1_4**, **MAE 0.343**, **0.941 pear AP50** and **0.274 empty FP/img**. It beats the best
 two-stage pipeline (RF-DETR-S + pearfix: 0.501 / 0.541) by a wide margin and is
-also the best model on the hard slice (0.657 mAP50_4, F1 0.353) and under
+also the best single model on the hard slice (0.657 mAP50_4, F1 0.570) and under
 occlusion (0.524 mAP50_4, pear AP 0.584). Pear was the blocker for every
 zero-shot model; the fine-tune moves its AP50 from 0 (closed-set) or 0.35
 (two-stage pearfix) to 0.94.
 
-`ens_route` has the highest three-class mAP50 (0.603) because it can pick a
-different detector per class, but its four-class score collapses (0.452) as soon
-as pear is included at the shared threshold. It is a useful upper bound on
-routing, not a product model.
+`ens_route` has the highest four-class mAP50 (0.687) because it can pick a
+different detector per class, including the fine-tune pear head. Its macro F1
+(0.642) is a hair below the single fine-tune (0.645), and it is more complex to
+ship; treat it as an upper bound on routing, not the product model.
 
 The remaining weak class is **orange** (F1 0.416, AP50 0.424). Orange is the
 smallest-object class in the holdout (46% of boxes under 2% of the image), and
@@ -601,26 +647,31 @@ all above 0.60 AP50. Per-class confidence thresholds would add a further +0.012
 macro F1_4 (0.645 → 0.657) but break the single-threshold protocol used across
 the leaderboard, so they are kept as a product option, not a reported number.
 
-Hard F1 is low because one global threshold is tuned on the overall `val_tune`
-distribution; hard mAP is the threshold-free number to compare.
+Hard F1_3 is lower than the overall F1 because one global threshold is tuned on
+the overall `val_tune` distribution; hard mAP is the threshold-free number to
+compare. The four-class hard F1_4 is 0.570.
 
 ### Ensembles
 
-Three offline ensembles are kept in the same table:
+Two meaningful offline ensembles are kept in the same table:
 
 - per-class route: use the best member per class by per-class F1 on `val_tune`;
 - union + NMS: merge the strongest base models, class-wise NMS at IoU 0.50;
-- best base model + the best pear source (`ens_best_plus_pear`).
+- best base model + the best pear source (`ens_best_plus_pear`). When the best
+  pear source is the fine-tune itself, this row reduces to the fine-tune and is
+  kept only for transparency.
 
 Post-process rows (`+pearfix-emb`, `+boxverifier`) are valid members: they carry
 remapped category ids and a full four-class score. Before that change the
 ensembles looked at base detectors only and their pear AP was 0.
 
-The route ensemble wins the three-class metric because it can pick a different
-detector per class, but with one shared confidence threshold it loses pear
-entirely. A weighted ensemble was prototyped in `ensemble_tune.py` but is not in
-the shipping table: the coordinate-ascent search was too slow to finish reliably
-overnight, and the fine-tune already dominates every four-class view.
+The route ensemble wins the four-class mAP because it can pick a different
+detector per class, including the fine-tune pear head. With one shared threshold
+its macro F1 is still slightly below the single fine-tune, and shipping it would
+add routing complexity for a 0.012 mAP gain. A weighted ensemble was prototyped
+in `ensemble_tune.py` but is not in the shipping table: the coordinate-ascent
+search was too slow to finish reliably overnight, and the fine-tune already
+dominates every four-class view.
 
 ### Secondary check: required 200-photo set
 
@@ -724,8 +775,8 @@ in `docs/benchmark.md`: apple has 1,210 boxes, banana 1,200, orange 1,201 and pe
 | Model | apple F1 | banana F1 | orange F1 | pear F1 | apple AP50 | banana AP50 | orange AP50 | pear AP50 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | rfdetr-m-ft | 0.679 | 0.609 | 0.416 | 0.877 | 0.719 | 0.614 | 0.424 | 0.941 |
-| ens_route | 0.657 | 0.575 | 0.451 | 0 | 0.719 | 0.621 | 0.468 | 0 |
-| ens_union | 0.566 | 0.649 | 0.470 | 0 | 0.608 | 0.683 | 0.464 | 0 |
+| ens_route | 0.658 | 0.568 | 0.450 | 0.892 | 0.719 | 0.621 | 0.468 | 0.941 |
+| ens_union | 0.566 | 0.649 | 0.470 | 0.892 | 0.608 | 0.683 | 0.464 | 0.941 |
 | rfdetr-m | 0.499 | 0.599 | 0.453 | 0 | 0.531 | 0.618 | 0.432 | 0 |
 | rfdetr-s | 0.487 | 0.605 | 0.446 | 0 | 0.513 | 0.618 | 0.430 | 0 |
 | dfine-m | 0.415 | 0.618 | 0.479 | 0 | 0.426 | 0.621 | 0.468 | 0 |
@@ -738,7 +789,7 @@ Run the full suite:
 
 ```bash
 python -m pytest tests -q
-# 23 passed in ~4 s
+# 29 passed in ~4 s
 ```
 
 | Test file | What it checks |
@@ -747,6 +798,7 @@ python -m pytest tests -q
 | `tests/test_holdout.py` | test is disjoint from train/val/dev; hard/empty/val_tune are sub-views; dHash audit has no distance ≤ 8 |
 | `tests/test_submission.py` | 200 photos, 150/50 split, 40 empty frames, per-class minimums |
 | `tests/test_app.py` | pipeline NMS/counts, SQLite history round-trip, batch CSV, KBJU JSON parsing, offscreen UI shell |
+| `tests/test_recipes.py` | recipe corpus, fruit prefilter, TF-IDF retrieval, missing-ingredient logic, fake-LLM RAG |
 
 Additional checks that are not unit tests:
 
@@ -764,6 +816,12 @@ detection table, and the optional KBJU panel.
 
 ![Application window](docs/app_screenshot.png)
 
+The recipe tab uses the same single-image counts. Ollama generates search queries,
+the hybrid index retrieves candidates from the local recipe book, and the LLM
+returns the best matches with a reason and missing ingredients:
+
+![Recipe tab](docs/recipe_screenshot.png)
+
 Detection examples at the frozen threshold 0.41, produced by `rfdetr-m-ft` on four
 held-out test scenes:
 
@@ -779,6 +837,13 @@ FRUIT_MODEL=rfdetr-m-ft python -m app.cli image photo.jpg
 apple: 0  banana: 2  orange: 0  pear: 0
 banana 0.979 [1.94, 22.36, 626.23, 395.32]
 banana 0.870 [6.91, 390.72, 623.7, 617.22]
+```
+
+The recipe path from the CLI:
+
+```bash
+FRUIT_MODEL=rfdetr-m-ft python -m app.cli recipe photo.jpg \
+    --query "быстрый завтрак без духовки" --top 3
 ```
 
 **Known limitations**
@@ -798,6 +863,11 @@ banana 0.870 [6.91, 390.72, 623.7, 617.22]
   clarification), not team-captured photos; it is not presented as our own.
 - Latency (61 ms/image) is measured on a GTX 1660 Ti and is not comparable across
   machines.
+- Recipe RAG depends on retrieval: a good recipe outside the top-k is never shown
+  to the LLM. The model's "why" and "missing" fields are advisory and should be
+  checked by the user.
+- The embedding checkpoint is downloaded on first recipe search. If that download
+  is unavailable, the TF-IDF fallback is weaker on paraphrases.
 
 Concrete failure cases, hard training images and occluded scenes are analysed in
 [docs/hard_examples.md](docs/hard_examples.md); the pear/apple confusion is broken
@@ -815,10 +885,11 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 | [docs/finetune.md](docs/finetune.md) | Four-class RF-DETR-M fine-tune: data subset, training command and evaluation. |
 | [docs/thresholds.md](docs/thresholds.md) | Per-class PR curves: no gain on zero-shot models, +0.012 macro F1 on the fine-tune. |
 | [docs/pear_analysis.md](docs/pear_analysis.md) | Why pear AP is near zero even though the labels are correct: boxes are found but classified as apple, plus pear false positives on other images. |
-| [results/README.md](results/README.md) | Column-by-column description of the overall, hard, empty and occluded leaderboards. |
+| [results/README.md](results/README.md) | Column-by-column description of the overall, normal, hard, empty, mixed and occluded leaderboards. |
 | [datasets/README.md](datasets/README.md) | Download, build, split, duplicate-removal and hard-example rules. |
 | [leaderboard/README.md](leaderboard/README.md) | Model adapters, metric code, threshold tuning, ensembles, the box verifier and how to add a model. |
-| [app/README.md](app/README.md) | PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, configuration and limits. |
+| [app/README.md](app/README.md) | PyQt app: single image, batch folder/CSV, SQLite history, optional local Ollama card, recipe RAG, configuration and limits. |
+| [data/recipes/recipes.json](data/recipes/recipes.json) | Curated team-authored fruit recipe book used by the local RAG. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
 | [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune notes: data inspection, training command and holdout comparison (not executed; the run log and metrics are committed). |
@@ -828,7 +899,7 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 ## Status
 
 - [x] public data downloaded and checked
-- [x] 21,856-image four-class benchmark with overall, hard, empty and occluded views
+- [x] 21,856-image four-class benchmark with overall, normal, hard, empty, mixed and occluded views
 - [x] class-balanced holdout (~1,200 boxes per class), dHash-audited against train/val/dev
 - [x] commercial-licence filter: AGPL/GPL YOLO models excluded from shipping tables
 - [x] evaluation harness with mAP, P/R/F1, IoU@TP/IoU@GT, ROC-AUC and count MAE
@@ -843,7 +914,8 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 - [x] 200-photo submission set with a 150/50 split, 40 empty frames and class minimums
 - [x] one fine-tuning run on the 200-photo submission set (8 epochs, saved weights/config/log)
 - [x] PyQt app with single-image, batch folder/CSV, SQLite history and local Ollama card
-- [x] CLI (`python -m app.cli`) for scripted single-image and batch runs
+- [x] local recipe RAG: LLM query generation, keyword + embedding retrieval, LLM rerank
+- [x] CLI (`python -m app.cli`) for scripted single-image, batch and recipe runs
 
 ## Participants and sources
 

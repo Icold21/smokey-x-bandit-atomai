@@ -100,7 +100,7 @@ def test_ui_shell_starts_without_model(tmp_path):
 
     app = QApplication.instance() or QApplication([])
     win = MainWindow(db_path=tmp_path / "ui.sqlite")
-    assert win.tabs.count() == 2
+    assert win.tabs.count() == 3
     assert win.windowTitle()
     win.close()
     app.processEvents()

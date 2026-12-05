@@ -23,9 +23,9 @@ def test_test_split_does_not_appear_in_training_splits():
                                   for im in gt["images"]}, split
 
 
-def test_hard_and_empty_are_holdout_sub_views():
+def test_hard_empty_normal_mixed_are_holdout_sub_views():
     test_ids = {im["id"] for im in load("test")["images"]}
-    for name in ("hard", "empty"):
+    for name in ("hard", "empty", "normal", "mixed"):
         view = load(name)
         assert {im["id"] for im in view["images"]} <= test_ids, name
 

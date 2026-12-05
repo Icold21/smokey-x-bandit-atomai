@@ -9,6 +9,8 @@ data/app/
 data/box_cls/
 data/finetune/
 data/finetune_sub/
+data/finetune_bal/
+data/finetune_bal8k/
 data/calib/
 data/fruitbench/synthetic/
 results/overnight_bench.log
@@ -42,4 +44,5 @@ scripts/
 .DS_Store
 Thumbs.db
 results/*.log
+results/*.err
 results/train_smoke-*.json
