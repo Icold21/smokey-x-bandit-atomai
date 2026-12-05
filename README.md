@@ -210,10 +210,11 @@ python -m app.cli recipe photo.jpg --query "быстрый завтрак" --top
 python -m app.cli import-recipes book.pdf
 ```
 
-The full end-user guide, including the PyInstaller/Inno Setup build, is in
-[INSTALL.md](INSTALL.md) and [packaging/README.md](packaging/README.md). The
-repository ships build scripts, not compiled binaries; attach the generated
-`FruitLens-Setup.exe` to a release if needed.
+The full end-user guide is in [INSTALL.md](INSTALL.md). A prebuilt
+**`FruitLens-Setup.exe`** (~119 MB bootstrapper) is attached to
+[GitHub Releases](https://github.com/Icold21/smokey-x-bandit-atomai/releases);
+it copies the app and checkpoint, then installs the Python dependencies on the
+target machine. Build details: [packaging/README.md](packaging/README.md).
 
 The optional KBJU card and recipe RAG need a local Ollama only:
 
@@ -981,7 +982,7 @@ down in [docs/pear_analysis.md](docs/pear_analysis.md).
 | [Hugging Face weights](https://huggingface.co/Icold/fruit-lens-rfdetr-m) | Four-class RF-DETR-M fine-tune checkpoints, model card and direct downloads. |
 | [INSTALL.md](INSTALL.md) | End-user install guide, Ollama setup, weight download and troubleshooting. |
 | [scripts/install_windows.ps1](scripts/install_windows.ps1) | One-command Windows setup: venv, PyTorch, requirements, shortcut. |
-| [packaging/](packaging) · [installer/](installer) | PyInstaller build and Inno Setup script for `FruitLens-Setup.exe`. |
+| [packaging/](packaging) · [installer/](installer) | Bootstrapper installer (Inno Setup) and experimental PyInstaller build. |
 | [notebooks/01_dataset.ipynb](notebooks/01_dataset.ipynb) | Executed dataset build and visual QA. |
 | [notebooks/02_leaderboard.ipynb](notebooks/02_leaderboard.ipynb) | Executed leaderboard, hard-label table, empty-scene table and prediction grids. |
 | [notebooks/03_finetune.ipynb](notebooks/03_finetune.ipynb) | Fine-tune notes: data inspection, training command and holdout comparison (not executed; the run log and metrics are committed). |

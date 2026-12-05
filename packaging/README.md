@@ -1,58 +1,54 @@
 # Build the Windows installer
 
-The repository contains the build scripts, not the compiled binaries. Building
-locally produces:
+The released `dist/FruitLens-Setup.exe` is a **bootstrapper** built with Inno
+Setup. It contains the source, recipe books, thresholds and the shipping `v2`
+checkpoint (~119 MB), then runs the local setup on the target machine to create
+`.venv` and install PyTorch/PyQt. Dependencies are not bundled because a CUDA
+PyTorch build is several GB.
 
-- `dist/FruitLens/FruitLens.exe` — portable one-folder app;
-- `dist/FruitLens-Setup.exe` — optional Inno Setup installer.
+## Build the bootstrapper (recommended)
 
-Binary artefacts are intentionally not committed. Attach them to a GitHub
-Release if needed.
-
-## 1. Install the runtime first
+Install [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install_windows.ps1
+winget install JRSoftware.InnoSetup
 ```
 
-## 2. Build the portable app
+From the repository root:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
+# dist\FruitLens-Setup.exe
 ```
 
-This installs PyInstaller into `.venv`, collects PyTorch, transformers,
-RF-DETR, the recipe books, thresholds and the pearfix asset, and writes the
-one-folder build to `dist/FruitLens`.
+The installer:
 
-The build is large (PyTorch plus transformers). Expect several GB and a few
-minutes. The optional fine-tune checkpoint is bundled only when
-`runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth` exists.
+- installs per-user to `%LOCALAPPDATA%\Programs\FruitLens`, no admin rights;
+- copies `app/`, `leaderboard/`, `scripts/`, recipe JSON, threshold JSON and
+  `runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth`;
+- optionally runs `scripts\install_windows.ps1` after installation;
+- creates Start Menu and optional desktop shortcuts.
 
-## 3. Build the setup executable (optional)
-
-Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -MakeSetup
-```
-
-or compile manually:
-
-```powershell
-iscc installer\FruitLens.iss
-```
-
-The installer is per-user (`%LOCALAPPDATA%\Programs\FruitLens`), so it does not
-need administrator rights. User data (SQLite history, cached cards, imported
-PDF recipes, embeddings) is written to `%LOCALAPPDATA%\FruitLens`, not into the
+The target machine needs Python 3.10–3.12. User data (SQLite history, cached
+cards, PDF imports, embeddings) goes to `%LOCALAPPDATA%\FruitLens`, not into the
 installation directory.
 
-## Notes
+## Experimental: fully bundled PyInstaller build
 
-- RF-DETR-S weights download on first detection; the fine-tune needs its
-  checkpoint bundled or placed under `runs/rfdetr/`.
-- Ollama and `qwen3.5:4b` are not bundled. Without them detection still works;
-  the KBJU card and the LLM recipe steps are disabled, and recipe retrieval
-  falls back to TF-IDF.
-- PyInstaller cannot cross-compile: build the Windows installer on Windows.
+`packaging/FruitLens.spec` builds a one-folder app with PyTorch, transformers,
+RF-DETR and the recipe books inside. This is large (several GB), needs about
+10 GB free and is not the release path:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -Portable
+# dist\FruitLens\FruitLens.exe
+```
+
+The spec bundles the fine-tune checkpoint only if
+`runs/rfdetr/fruit-rfdetr-m-v2/checkpoint_best_total.pth` exists. RF-DETR-S
+weights still download on first detection; Ollama is external.
+
+## Release
+
+Attach `dist/FruitLens-Setup.exe` to a GitHub Release. Do not commit the binary;
+`dist/` and `build/` are gitignored.

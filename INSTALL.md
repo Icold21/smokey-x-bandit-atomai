@@ -13,7 +13,27 @@ deterministic recipe retrieval still work.
 - ~5 GB disk for Python packages, plus model weights on first use;
 - Ollama only for the KBJU card and the LLM query/rerank steps.
 
-## Quick install (Windows)
+## Prebuilt installer (Windows)
+
+Download **`FruitLens-Setup.exe`** (about 119 MB) from the
+[GitHub Releases](https://github.com/Icold21/smokey-x-bandit-atomai/releases)
+page and run it. The installer:
+
+1. copies the app, recipe books, thresholds and the `v2` checkpoint to
+   `%LOCALAPPDATA%\Programs\FruitLens`;
+2. optionally runs the local setup to create `.venv` and install PyTorch/PyQt
+   (several GB, downloaded on first install);
+3. creates Start Menu and optional desktop shortcuts.
+
+It needs **Python 3.10–3.12** on the target machine. Dependencies are not
+bundled because a CUDA PyTorch build is several GB; the installer downloads the
+right CUDA or CPU build automatically. The installer is per-user and does not
+require administrator rights.
+
+If Python is missing, install it first from
+[python.org](https://www.python.org/downloads/) with “Add python.exe to PATH”.
+
+## Quick install from source (Windows)
 
 From the repository root:
 
@@ -138,16 +158,24 @@ Other model assets are downloaded from their public sources:
 Rebuilding the fine-tune is optional; the command is in
 [README.md](README.md#model-and-training).
 
-## Installer executable
+## Rebuilding the installer
 
-The repository ships the build scripts, not a compiled `.exe`:
+The released `FruitLens-Setup.exe` is a small bootstrapper built with Inno Setup.
+It contains the source, recipe books, thresholds and the `v2` checkpoint, then
+runs `scripts\install_windows.ps1` on the target machine to install PyTorch and
+the rest. This keeps the installer at ~119 MB instead of several GB.
 
 ```powershell
+# Requires Inno Setup 6 (winget install JRSoftware.InnoSetup)
 powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
-# dist\FruitLens\FruitLens.exe  (portable)
+# dist\FruitLens-Setup.exe
+```
 
-powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -MakeSetup
-# dist\FruitLens-Setup.exe      (requires Inno Setup 6)
+An experimental fully bundled PyInstaller build is also available:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -Portable
+# dist\FruitLens\FruitLens.exe (large; needs ~10 GB free)
 ```
 
 Details: [packaging/README.md](packaging/README.md). The installer is per-user
