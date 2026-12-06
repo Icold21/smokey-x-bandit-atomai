@@ -101,6 +101,20 @@ def main():
                     ["Model", "conf", "mAP50_3", "mAP50_4", "Macro F1_4", "Pear AP50",
                      "Pear F1", "Images", "Boxes"], sort="mAP50_4"))
 
+    organizer_path = RESULTS / "leaderboard_organizer.csv"
+    if organizer_path.exists():
+        organizer = pd.read_csv(organizer_path)
+        for clean_path in sorted(RESULTS.glob("organizer_clean_*.json")):
+            clean = json.load(open(clean_path))["row"]
+            organizer = pd.concat([organizer, pd.DataFrame([clean])], ignore_index=True)
+        organizer["subset"] = organizer["subset"].replace(
+            {"clean": "no overlap", "original": "all originals"})
+        print("\n### ORGANIZER")
+        print(table(organizer, ["model", "subset", "images", "gt_boxes", "mAP50",
+                                "mAP50_95", "precision", "recall", "macro_f1", "mae"],
+                    ["Model", "Subset", "Images", "Boxes", "mAP50", "mAP50:95",
+                     "P", "R", "F1", "MAE"], sort="mAP50"))
+
     print("\n### PER_CLASS")
     rows = []
     for _, r in base.iterrows():

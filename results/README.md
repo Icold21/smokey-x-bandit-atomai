@@ -4,25 +4,38 @@ The primary benchmark is the frozen balanced holdout in `leaderboard.csv`; every
 model decision is based on it. The other tables are views of the same holdout, and
 the 200-photo set is a secondary required check.
 
-Six generated leaderboards:
+Seven generated leaderboards:
 
 - `leaderboard.csv`: overall frozen test, one row per model/ensemble (primary);
 - `leaderboard_normal.csv`: the 1,429 regular single-class scenes;
 - `leaderboard_hard.csv`: the 298 hard-labeled test images;
 - `leaderboard_empty.csv`: the 453 empty scenes;
 - `leaderboard_mixed.csv`: the 31 mixed-class scenes;
-- `leaderboard_occluded.csv`: the 121-image occluded sub-view (report only).
+- `leaderboard_occluded.csv`: the 121-image occluded sub-view (report only);
+- `leaderboard_organizer.csv`: the organisers' external held-out set, original
+  images only (287 photos); written by `leaderboard/eval_organizer.py`.
 
 `submission_val_<model>.json` is a separate quality check on the 50-frame
 validation part of the required 200-photo set (written by
 `leaderboard/eval_submission.py`, not part of the balanced holdout). It stores
 mAP50, mAP50:95, macro precision/recall/F1, count MAE and the per-class breakdown.
 
+`leaderboard_organizer.csv` is the external check on the organisers' set:
+287 original photos (492 boxes), threshold frozen at 0.41, no tuning. The table
+uses the same COCO metrics plus `exact_image_accuracy`, the share of photos whose
+per-class counts match exactly. The 19 photos within 8 dHash bits of the internal
+pool are explained in the README and listed in `organizer_overlap.json`; the
+no-overlap 268-photo view is kept in `organizer_clean_<model>.json` as a secondary
+check, not as a leaderboard row. `organizer_<model>.json` keeps the main per-class
+blocks, protocol and annotation SHA-256. Empty-scene and ROC-AUC columns are empty
+because every image in that set contains fruit.
+
 `leaderboard.csv` is written by `leaderboard/run.py`, `leaderboard/ensembles.py`
 and `leaderboard/pear_classifier.py postprocess`; `leaderboard/box_verifier.py`
 writes per-model JSON rows that are kept separate from the shipping table. The
 hard/empty tables are written by `leaderboard/slices.py`, the occluded table by
-`leaderboard/occluded_eval.py`, and `leaderboard/tables.py` renders the Markdown
+`leaderboard/occluded_eval.py`, the organiser table by
+`leaderboard/eval_organizer.py`, and `leaderboard/tables.py` renders the Markdown
 blocks used in the docs. Do not edit the CSVs by hand.
 
 All box metrics use the frozen `test` holdout and a confidence threshold tuned on
@@ -49,7 +62,9 @@ per class and is audited against train/val/dev for file, group and dHash overlap
 - `mAP50_4`, `mAP50_95_4`, `mAP75_4`, `mAP90_4`, `precision_4`, `recall_4`,
   `macro_f1_4`, `mean_iou_4`, `mean_iou_gt_4`, `mae_4`, `roc_auc_4`: the same
   metrics over all four classes. Closed-set models have no pear head, so their pear
-  AP and F1 are 0;
+  AP and F1 are 0. `roc_auc_4` is image-level presence ranking on the 453 empty
+  scenes vs 1,835 images with fruit; it is threshold-free and is not a box-quality
+  metric;
 - `mAP50_hard`, `mAP50_hard_4`, `macro_f1_hard`, `macro_f1_hard_4`: summary of the
   hard slice (the full table is in `leaderboard_hard.csv`);
 - `empty_fp_per_image`, `empty_fp_rate`, `empty_fp_total`, `empty_images`: summary

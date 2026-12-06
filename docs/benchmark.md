@@ -6,20 +6,23 @@ while the app is being built.
 
 The primary benchmark is the frozen internal balanced holdout: 2,288 test images,
 4,819 boxes, 453 empty scenes and roughly 1,200 boxes per class. The required
-200-photo submission set and the organisers' 100-photo set are secondary checks;
-their sample sizes are too small to select a model, and they never replace the
-holdout numbers.
+200-photo submission set and the organisers' held-out set (367 images, 287
+original photos) are secondary checks; they never replace the holdout numbers.
 
 ## 1. Target
 
 Four classes: apple, banana, orange, pear. Category ids are fixed at 0, 1, 2, 3 in
 every annotation file.
 
-The organisers' hidden set is 100 photos, 20 without fruit, with at least 50
-instances per class. Reported metrics are mAP50, mAP50:95, per-class precision,
-recall and F1, macro F1 over four classes, and mean absolute count error. The
-working IoU is 0.50; the confidence threshold is chosen on our own validation part
-and frozen before the hidden set is opened.
+The organisers' set is 367 images: 287 original photos plus 80 augmented copies.
+None of the originals is empty. The originals carry 492 boxes across apple,
+banana, orange and pear. Reported metrics are mAP50, mAP50:95, per-class
+precision, recall and F1, macro F1 over four classes, mean absolute count error
+and IoU@TP. The working IoU is 0.50; the confidence threshold is chosen on our own
+validation part and frozen before the set is opened. Nineteen originals are
+within 8 dHash bits of our internal pool (OpenImages overlap), so the main score
+stays on all 287 and the 268-photo no-overlap check is reported as a note;
+`results/organizer_overlap.json` lists every match.
 
 The practical limit is a 6 GB laptop GPU. A model that wins by 0.3 mAP but cannot
 run in the app is not useful. Latency is recorded for context, not used as a
@@ -139,8 +142,9 @@ two of these hold:
 
 `empty.json` contains 453 test images with no apple/banana/orange/pear annotation.
 Most are gtekx9, lakshaytyagi01, afsananadia and LVIS frames with other fruits, so
-they are hard negatives, not blank walls. This measures the false-positive rate that
-matters for the 20 empty photos in the organisers' set.
+they are hard negatives, not blank walls. This measures the false-positive rate
+that matters for a real kitchen; the organisers' set turned out to have no empty
+photos, so this remains an internal diagnostic.
 
 `occluded.json` contains 121 test images where a target box overlaps another box
 or a branch/leaf; it is report-only and never used for tuning.

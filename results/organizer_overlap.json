@@ -1,0 +1,124 @@
+{
+ "organizer_images": 287,
+ "benchmark_images": 21856,
+ "max_distance": 8,
+ "at_most_0": 2,
+ "at_most_4": 11,
+ "at_most_8": 19,
+ "matches": [
+  {
+   "organizer": "images/openimages_736ed0a3406af6c7.jpg",
+   "distance": 0,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/736ed0a3406af6c7_jpg.rf.34982732921d57e60940bb1e8934bfb8_90c703.jpg"
+  },
+  {
+   "organizer": "images/openimages_95439bcd8a0862f2.jpg",
+   "distance": 0,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/95439bcd8a0862f2_jpg.rf.1ffecd4b1dd5a183756f787d8b5e389b_add889.jpg"
+  },
+  {
+   "organizer": "images/openimages_8e76bad032bd6c51.jpg",
+   "distance": 1,
+   "split": "train",
+   "benchmark": "lakshaytyagi01/8e76bad032bd6c51_jpg.rf.0ff517c7411abbdbbb94c727d8c32264_91118e.jpg"
+  },
+  {
+   "organizer": "images/openimages_89ed54d428adb296.jpg",
+   "distance": 2,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/89ed54d428adb296_jpg.rf.e285d60dad38f7eb84fad900912ed2b2_c18993.jpg"
+  },
+  {
+   "organizer": "images/openimages_b88d7ed92b910aca.jpg",
+   "distance": 2,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/b88d7ed92b910aca_jpg.rf.b2730be207ee3b1d0bb27aaba25f52b4_6f4a21.jpg"
+  },
+  {
+   "organizer": "images/openimages_ca84a38fc6b6c285.jpg",
+   "distance": 2,
+   "split": "train",
+   "benchmark": "lakshaytyagi01/ca84a38fc6b6c285_jpg.rf.1c2e66f9bd45361f878b1f4531cf1e2d_2c4772.jpg"
+  },
+  {
+   "organizer": "images/openimages_e8ae2612058aa6ee.jpg",
+   "distance": 2,
+   "split": "train",
+   "benchmark": "lakshaytyagi01/e8ae2612058aa6ee_jpg.rf.2cab4480d75592b7cae8b215cbfc781a_8b1862.jpg"
+  },
+  {
+   "organizer": "images/openimages_3c9eccf612faecda.jpg",
+   "distance": 3,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/3c9eccf612faecda_jpg.rf.e7890df96ab141c8dbd0adb5430c2921_db4cd1.jpg"
+  },
+  {
+   "organizer": "images/openimages_6d7f17b17e058de9.jpg",
+   "distance": 3,
+   "split": "test",
+   "benchmark": "lakshaytyagi01/6d7f17b17e058de9_jpg.rf.3210923ea7e627c1cb5f5053cbbcdfc6_4dc6b7.jpg"
+  },
+  {
+   "organizer": "images/openimages_a741179a0cf5aab0.jpg",
+   "distance": 3,
+   "split": "dev",
+   "benchmark": "lakshaytyagi01/a741179a0cf5aab0_jpg.rf.dd840678e5bceb2203157d5e12f759cf_6ddf19.jpg"
+  },
+  {
+   "organizer": "images/openimages_1f846aaff9505c67.jpg",
+   "distance": 4,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/1f846aaff9505c67_jpg.rf.51ee7db5cad76b2a7d36670db8fcdd7a_6a033b.jpg"
+  },
+  {
+   "organizer": "images/openimages_7ec0563820191541.jpg",
+   "distance": 5,
+   "split": "train",
+   "benchmark": "lakshaytyagi01/7ec0563820191541_jpg.rf.58bde4f44bb5a03b0c8318b81f955beb_92e2a9.jpg"
+  },
+  {
+   "organizer": "images/openimages_1b8b2f1fc532cc6d.jpg",
+   "distance": 6,
+   "split": "dev",
+   "benchmark": "lakshaytyagi01/1b8b2f1fc532cc6d_jpg.rf.c77899baccbab5e1e52c9c29aae91d30_ff6494.jpg"
+  },
+  {
+   "organizer": "images/openimages_5674e2873e8da356.jpg",
+   "distance": 6,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/5674e2873e8da356_jpg.rf.43fc8a7fb08ea72d2f61f460372c4f00_ad856e.jpg"
+  },
+  {
+   "organizer": "images/openimages_8c7af225915277bb.jpg",
+   "distance": 6,
+   "split": "test",
+   "benchmark": "lakshaytyagi01/8c7af225915277bb_jpg.rf.94b4c443bd90d73fe04150a9cc193d06_5b1edd.jpg"
+  },
+  {
+   "organizer": "images/openimages_f7fea5f364e984c0.jpg",
+   "distance": 6,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/f7fea5f364e984c0_jpg.rf.ddcbd92d357d4a26e98e8c6cc2ddccf3_58fe47.jpg"
+  },
+  {
+   "organizer": "images/openimages_078821d86db99fc9.jpg",
+   "distance": 7,
+   "split": "val",
+   "benchmark": "lakshaytyagi01/078821d86db99fc9_jpg.rf.624da5f98e23ab0f3df1b6f69aec7ec9_508d47.jpg"
+  },
+  {
+   "organizer": "images/openimages_1ab9d9dd747e1661.jpg",
+   "distance": 7,
+   "split": "train",
+   "benchmark": "lakshaytyagi01/1ab9d9dd747e1661_jpg.rf.0fcc93d12ef7a066f5040c0bc0564245_a2ab4d.jpg"
+  },
+  {
+   "organizer": "images/openimages_dd6a32d6f8679f11.jpg",
+   "distance": 7,
+   "split": "train",
+   "benchmark": "lakshaytyagi01/dd6a32d6f8679f11_jpg.rf.643a04991fbf870605b9fcd0f41ef89f_865f90.jpg"
+  }
+ ]
+}

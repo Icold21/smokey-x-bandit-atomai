@@ -9,6 +9,23 @@ the app finds apples, bananas, oranges and pears, counts them, and then helps yo
 pick a recipe from a local book. A scene can be saved to SQLite and reopened
 later; a folder or CSV can be processed in batch.
 
+On the organisers' held-out set, prediction-only at the frozen 0.41 confidence
+(latency is per photo on a GTX 1660 Ti):
+
+| View | Photos | mAP50 | mAP50:95 | Macro F1 | MAE | IoU@TP | Latency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **all originals** | **287** | **0.763** | **0.618** | **0.721** | **0.226** | **0.915** | **92 ms** |
+| no overlap, secondary | 268 | 0.761 | 0.616 | 0.714 | 0.229 | 0.913 | 92 ms |
+
+The main score is strictly the 287 original photos. 19 of them are within 8
+dHash bits of our internal pool (2 exact copies and 17 at ≤8 bits, mostly
+OpenImages); excluding them leaves 268 photos, shown as the secondary row. The
+difference is under 0.01 mAP, so the headline stays on all 287. `mAP50:95` is
+the COCO average over IoU 0.50–0.95, not AP at 0.95; `mAP50` is AP at IoU 0.50
+and `IoU@TP` is the mean IoU of matched boxes. This external check sits next to
+the internal holdout, which remains the model-selection benchmark. Details:
+[results/leaderboard_organizer.csv](results/leaderboard_organizer.csv).
+
 The recipe part is a local RAG. The detected counts and your request go to a
 local Ollama model, which writes a few search queries. The app then narrows the
 local book with keywords and embeddings, and the model picks the recipes that
@@ -368,10 +385,12 @@ the pear/hard/empty gaps before a model is committed to the app.
 The four classes are fixed: `apple`, `banana`, `orange`, `pear`. Category ids are
 0, 1, 2, 3 and must not be reordered.
 
-The organisers' hidden set is 100 photos: 20 without fruit and at least 50 instances
-per class. We never tune on it. Weights, preprocessing, the confidence threshold and
-the ensemble recipe are frozen before it is opened. The internal benchmark is the
-proxy we use until then.
+The organisers' held-out set is 367 images: 287 original photos plus 80 augmented
+copies, with 492 boxes on the originals. Every original photo contains fruit. We
+never tune on it: weights, preprocessing and the confidence threshold are frozen
+before it is opened. Nineteen originals overlap our internal pool by dHash, so the
+headline uses the 268-photo no-overlap view. The internal benchmark remains the
+model-selection proxy.
 
 ### Data
 
@@ -546,8 +565,12 @@ Two scores are tracked in parallel:
   average.
 
 `ROC-AUC` is computed per image: the score is the maximum confidence on that image,
-positive means at least one target-class box in the ground truth. It is useful for
-the 20 empty photos in the organisers' set, but it does not replace box mAP.
+positive means at least one target-class box in the ground truth. On the internal
+holdout the negatives are 453 empty scenes against 1,835 images with fruit. It is
+threshold-free and not biased by that class ratio, but it is a scene-level
+diagnostic, not a box-quality metric, and the curated empty scenes can make it
+optimistic for a real kitchen. The organisers' set has no empty scenes, so ROC-AUC
+is not defined there. It never replaces box mAP.
 
 ### Protocol
 
@@ -770,7 +793,7 @@ and the best pear AP under occlusion.
 ### What the numbers say
 
 The four-class fine-tune is the clear winner: **0.675 mAP50_4**, **0.645 macro
-F1_4**, **MAE 0.343**, **0.941 pear AP50** and **0.274 empty FP/img**. It beats the best
+F1_4**, **MAE 0.286**, **0.941 pear AP50** and **0.274 empty FP/img**. It beats the best
 two-stage pipeline (RF-DETR-S + pearfix: 0.501 / 0.541) by a wide margin and is
 also the best single model on the hard slice (0.657 mAP50_4, F1 0.570) and under
 occlusion (0.524 mAP50_4, pear AP 0.584). Pear was the blocker for every
@@ -852,16 +875,62 @@ document the pipeline on a deliberately small sample.
 
 ### Organizer set
 
-The 100-photo organiser set opens two hours before the defence, so it has no
-numbers yet. The frozen submission is tag `v1.0`: weights, preprocessing and the
-confidence threshold **0.41** are fixed before the set is opened. Nothing is tuned
-on it.
+The organisers' held-out archive (`to_test.rar`) is COCO detection data: 367
+images, 626 boxes, four classes. It is 287 original photos plus 80 augmented
+copies. The archive's own `info.augmentation.split_note` says to evaluate on the
+original, unaugmented images, so the primary view excludes every `aug_*` file;
+those copies duplicate their parents and are not part of the headline number.
 
-When the set and its format are provided, the run is a prediction-only pass at
-threshold 0.41 (the same `get_boxes` path as `leaderboard/run.py`, with a small
-adapter for the organiser file format), followed by the metric script on their
-reference annotation. No training, threshold search or manual correction is done.
-The organisers announce the exact file format in advance.
+The run is prediction-only: the `rfdetr-m-ft` checkpoint, NMS and the confidence
+threshold **0.41** were frozen before the set was opened. Nothing is trained,
+threshold-searched or hand-corrected on it. Reference annotations:
+`annotations.json`, SHA-256
+`c09e18bd015249651243c29e314e30f2c95c75c4097cf7d9ca35d99816dce8a6`.
+
+| Model | View | Photos | Boxes | mAP50 | mAP50:95 | P | R | Macro F1 | MAE |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| rfdetr-m-ft | all originals | 287 | 492 | 0.763 | 0.618 | 0.765 | 0.699 | 0.721 | 0.226 |
+| rfdetr-m-ft | no overlap | 268 | 450 | 0.761 | 0.616 | 0.757 | 0.694 | 0.714 | 0.229 |
+
+Per class (`AP50` is COCO AP at IoU 0.50; `F1`/`MAE`/`IoU@TP` at the 0.41 working
+point). The main score is all 287 originals; the no-overlap view is the secondary
+check after dropping 19 dHash matches:
+
+| View | Class | Boxes | AP50 | P | R | F1 | MAE | IoU@TP |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| all originals | apple | 132 | 0.796 | 0.671 | 0.742 | 0.705 | 0.272 | 0.890 |
+| all originals | banana | 123 | 0.971 | 0.885 | 0.935 | 0.909 | 0.073 | 0.920 |
+| all originals | orange | 102 | 0.823 | 0.903 | 0.549 | 0.683 | 0.181 | 0.938 |
+| all originals | pear | 135 | 0.460 | 0.602 | 0.570 | 0.586 | 0.380 | 0.911 |
+| no overlap | apple | 116 | 0.800 | 0.654 | 0.733 | 0.691 | 0.276 | 0.888 |
+| no overlap | banana | 115 | 0.977 | 0.885 | 0.939 | 0.911 | 0.071 | 0.919 |
+| no overlap | orange | 84 | 0.804 | 0.882 | 0.536 | 0.667 | 0.168 | 0.935 |
+| no overlap | pear | 135 | 0.464 | 0.606 | 0.570 | 0.588 | 0.403 | 0.911 |
+
+The organiser archive reuses public OpenImages images that also sit in our pool:
+dHash finds 2 exact copies and 19 photos within 8 bits across
+train/val/dev/test. The committed `results/organizer_overlap.json` lists every
+match and the affected split. Excluding those 19 leaves the 268-photo secondary
+row above; the difference is under 0.01 mAP, and the main score stays on all 287
+originals.
+
+The organiser view is easier than the balanced holdout: 199 of 287 photos contain
+one box, every image has fruit, and there are no empty scenes. That is why mAP is
+higher than on the internal benchmark and why ROC-AUC and empty-scene false
+positives are not defined here. Pear remains the weak class (AP50 0.464); the
+internal holdout's 0.941 is orchard/table pear scenes, not pear in any context.
+Latency is 92 ms per photo on a GTX 1660 Ti; the 12 MP originals include JPEG
+decode, while the internal 61 ms figure is dominated by 576 px inference.
+
+Reproduce (the archive is downloaded separately and is not committed):
+
+```bash
+python leaderboard/eval_organizer.py --data /path/to/to_test \
+    --model rfdetr-m-ft --write
+```
+
+`results/leaderboard_organizer.csv` is the source of the table above and
+`results/organizer_rfdetr-m-ft.json` keeps the per-class blocks and protocol.
 
 ## Reproduce
 

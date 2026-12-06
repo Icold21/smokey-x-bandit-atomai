@@ -70,6 +70,16 @@ resolves the newest `checkpoint_best_total.pth` (or `checkpoint_best_ema.pth`)
 under `runs/rfdetr/fruit-rfdetr-m-v2` and maps class ids 0–3 straight through, so
 the standard runner and all tables work unchanged.
 
+`eval_organizer.py` is the prediction-only pass on the organisers' COCO archive.
+It skips the 80 `aug_*` copies, reads the threshold frozen in
+`results/<model>.json`, and writes `results/organizer_<model>.json` plus
+`results/leaderboard_organizer.csv`. `--clean` drops organiser photos whose dHash
+is within 8 bits of an internal benchmark image (the list in
+`results/organizer_overlap.json`, produced by `organizer_overlap.py`) and writes
+only the secondary `organizer_clean_<model>.json`; the leaderboard row stays on
+all 287 originals. This matters because the organiser archive reuses OpenImages
+photos that also occur in our pool.
+
 Adding a model:
 
 1. add an entry to `MODELS` in `models.py`;
